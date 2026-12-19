@@ -1,3 +1,7 @@
 incoming/
 .DS_Store
 *.log
+
+# SQLite temporary files
+*-shm
+*-wal
