@@ -1,0 +1,88 @@
+name: Publish private-repo dashboard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dashboard/**'
+      - 'data/combined.json'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Prepare public site files
+        run: |
+          mkdir -p site/dashboard site/data
+          cp dashboard/index.html site/dashboard/index.html
+          python3 - <<'PY'
+          import csv, json, sqlite3
+          from pathlib import Path
+          source = json.loads(Path('data/combined.json').read_text())
+          focus = {
+              'galaxy_buds4_pro': '버즈4 프로', 'galaxy_buds4': '버즈4',
+              'galaxy_buds_on': '버즈 온', 'galaxy_buds3_fe': '버즈3 FE',
+              'galaxy_watch_ultra2_47_lte': '워치 울트라2',
+              'galaxy_watch9_40_bt': '워치9', 'galaxy_watch9_44_bt': '워치9',
+              'galaxy_watch8': '워치8', 'galaxy_watch8_classic': '워치8 클래식',
+          }
+          channels = {'samsung_com': '삼성닷컴', 'coupang': '쿠팡', 'gmarket': '비인증점',
+                      'naver': '비인증점', '11st': '비인증점', 'ssg': '비인증점',
+                      'kakao_tokdeal': '비인증점', 'kakao_gift': '비인증점',
+                      'kakao_shopping': '비인증점'}
+          db = sqlite3.connect('data/price_monitoring.sqlite3')
+          seller_names = {row[0]: row[1] for row in db.execute('select seller_key, seller_name from sellers')}
+          products = {row[0]: row[1] for row in db.execute('select product_key, model_name from products')}
+          out = []
+          for row in source['prices']:
+              key = row.get('product_key')
+              channel = row.get('channel_key')
+              if key not in focus or channel not in channels:
+                  continue
+              price = row.get('comparable_price')
+              if not price:
+                  continue
+              seller = seller_names.get(row.get('seller_key'), '')
+              group = '해외직구' if ('얼리텍' in seller or '직구' in seller or '해외직구' in row.get('condition_text','')) else channels[channel]
+              out.append({'model': focus[key], 'product_key': key, 'model_name': products.get(key, focus[key]),
+                          'channel': group, 'channel_key': channel,
+                          'seller': seller, 'seller_name': seller,
+                          'observed_at': row['observed_at'], 'comparable_price': price,
+                          'verification_status': row.get('verification_status'),
+                          'is_excluded': row.get('is_excluded'),
+                          'condition_text': row.get('condition_text','')})
+          events = [{'model_name': e.get('model_name'), 'observed_at': e.get('observed_at'),
+                     'external_channel': e.get('external_channel'), 'difference': e.get('difference')}
+                    for e in source.get('events', []) if e.get('model_name') in set(focus.values())]
+          public_manifest = {'as_of': source.get('manifest',{}).get('as_of'),
+                             'coverage': source.get('manifest',{}).get('coverage',{})}
+          Path('site/data/combined.json').write_text(json.dumps({'prices':out,'events':events,'manifest':public_manifest}, ensure_ascii=False))
+          PY
+          cat > site/index.html <<'EOF'
+          <!doctype html><html lang="ko"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=dashboard/"><title>웨어러블 시장 모니터</title><a href="dashboard/">대시보드 열기</a></html>
+          EOF
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
