@@ -33,6 +33,8 @@ def seller_info(conn, observations):
 
 def transform(row,names,products,channels,aliases):
     seller=names.get(row.get('seller_key')) or row.get('seller_name','')
+    if seller.replace(' ','') in ('삼성디지탈파크','삼성디지털파크'):
+        seller='올인포케이'
     channel=row.get('channel_key','')
     if channel=='samsung_com': group='삼성닷컴'
     elif channel=='coupang': group='쿠팡'

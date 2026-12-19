@@ -64,6 +64,9 @@ jobs:
                   if alias.replace(' ', '') in normalized:
                       return '쿠팡' if short == '쿠팡' else 'SOP'
               return '비인증점'
+          def resolved_seller(seller):
+              # The merchant behind Gmarket's 삼성디지탈파크 storefront was verified as 올인포케이.
+              return '올인포케이' if seller.replace(' ', '') in ('삼성디지탈파크','삼성디지털파크') else seller
           def route(channel, row):
               evidence = (row.get('condition_text','') + ' ' + row.get('raw_note','')).lower()
               if channel in ('gmarket','naver'): return '가격비교'
@@ -81,7 +84,7 @@ jobs:
               price = row.get('comparable_price')
               if not price:
                   continue
-              seller = seller_names.get(row.get('seller_key')) or row.get('seller_name','')
+              seller = resolved_seller(seller_names.get(row.get('seller_key')) or row.get('seller_name',''))
               group = classify(row, seller)
               route_type = route(channel, row)
               benefit_text = ' '.join([row.get('condition_text',''), row.get('promotion_text','')])
