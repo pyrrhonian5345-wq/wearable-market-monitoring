@@ -103,6 +103,7 @@ jobs:
                           'url': row.get('url',''),
                           'verification_status': row.get('verification_status'),
                           'is_excluded': row.get('is_excluded'),
+                          'stock_status': row.get('stock_status',''),
                           'condition_text': row.get('condition_text','')})
           events = [{'model_name': e.get('model_name'), 'observed_at': e.get('observed_at'),
                      'external_channel': e.get('external_channel'), 'difference': e.get('difference')}
