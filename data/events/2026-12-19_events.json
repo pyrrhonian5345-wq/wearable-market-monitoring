@@ -1,0 +1,93 @@
+[
+  {
+    "observed_at": "2026-12-19T09:00:00+09:00",
+    "model_name": "갤럭시 워치8 클래식",
+    "variant": "",
+    "external_channel": "G마켓",
+    "seller_key": "gmarket_sellerhubshop_4775817679",
+    "external_price": 399060,
+    "managed_min_price": 512100,
+    "difference": 113040,
+    "condition_text": "46mm BT, 쿠폰가, 무료배송, 비인증점 후보, 전날 17시 대비 동일",
+    "promotion_text": null,
+    "url": "https://item.gmarket.co.kr/Item?goodscode=4775817679"
+  },
+  {
+    "observed_at": "2026-12-19T09:00:00+09:00",
+    "model_name": "갤럭시 워치 울트라2",
+    "variant": "47mm LTE",
+    "external_channel": "카카오 톡딜",
+    "seller_key": "kakao_samsungstoreyk_808847258",
+    "external_price": 860200,
+    "managed_min_price": 969100,
+    "difference": 108900,
+    "condition_text": "47mm LTE 자급제 SM-L715NZ, 톡딜가, 무료배송, 물량 확보 어려워 배송 2~3주 소요 안내 유지, 비인증점 후보, 전날 17시 대비 동일, 역전 지속",
+    "promotion_text": null,
+    "url": "https://store.kakao.com/samsungstoreyk/products/808847258"
+  },
+  {
+    "observed_at": "2026-12-19T09:00:00+09:00",
+    "model_name": "갤럭시 워치 울트라2",
+    "variant": "47mm LTE",
+    "external_channel": "G마켓",
+    "seller_key": "gmarket_beritek_4814329509",
+    "external_price": 910960,
+    "managed_min_price": 969100,
+    "difference": 58140,
+    "condition_text": "쿠폰가, 무료배송, 비인증점 후보, 전날 17시 대비 동일",
+    "promotion_text": null,
+    "url": "https://item.gmarket.co.kr/Item?goodscode=4814329509"
+  },
+  {
+    "observed_at": "2026-12-19T09:00:00+09:00",
+    "model_name": "갤럭시 버즈4",
+    "variant": "",
+    "external_channel": "G마켓",
+    "seller_key": "gmarket_upisystem_4694810287",
+    "external_price": 221160,
+    "managed_min_price": 259000,
+    "difference": 37840,
+    "condition_text": "쿠폰가, 무료배송, 비인증점 후보, 전날 17시 대비 동일, 공식 제이유디지탈 259,000원 대비 차액 37,840원으로 역전 지속(차액 축소)",
+    "promotion_text": null,
+    "url": "https://item.gmarket.co.kr/Item?goodscode=4694810287"
+  },
+  {
+    "observed_at": "2026-12-19T09:00:00+09:00",
+    "model_name": "갤럭시 버즈3 FE",
+    "variant": "",
+    "external_channel": "G마켓",
+    "seller_key": "gmarket_upisystem_4551530859",
+    "external_price": 132720,
+    "managed_min_price": 159000,
+    "difference": 26280,
+    "condition_text": "쿠폰가, 무료배송, 비인증점 후보, 전날 17시 대비 동일",
+    "promotion_text": null,
+    "url": "https://item.gmarket.co.kr/Item?goodscode=4551530859"
+  },
+  {
+    "observed_at": "2026-12-19T09:00:00+09:00",
+    "model_name": "갤럭시 버즈 온",
+    "variant": "",
+    "external_channel": "G마켓",
+    "seller_key": "gmarket_samsungstoreyk_4891120745",
+    "external_price": 284050,
+    "managed_min_price": 299000,
+    "difference": 14950,
+    "condition_text": "쿠폰적용가, 무료배송, 비인증점 후보, 전날 17시 대비 동일, 공식 제이유디지탈 299,000원 대비 14,950원 저렴한 역전 지속; 배송일 안내 본문 미확인",
+    "promotion_text": null,
+    "url": "https://item.gmarket.co.kr/Item?goodscode=4891120745"
+  },
+  {
+    "observed_at": "2026-12-19T09:00:00+09:00",
+    "model_name": "갤럭시 워치9",
+    "variant": "40mm BT",
+    "external_channel": "카카오 톡딜",
+    "seller_key": "kakao_samsungstoreyk_808834007",
+    "external_price": 445200,
+    "managed_min_price": 453990,
+    "difference": 8790,
+    "condition_text": "카카오 톡딜 전용페이지, 40mm BT 동일 규격, 무료배송, 옵션 선택 가능, 비인증점 후보, 전날 17시 대비 동일, 상품평 건수 페이지 미표시",
+    "promotion_text": null,
+    "url": "https://store.kakao.com/samsungstoreyk/products/808834007"
+  }
+]

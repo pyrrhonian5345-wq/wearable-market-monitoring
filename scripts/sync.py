@@ -15,16 +15,17 @@ def digest(path):
 
 def check_manifest(manifest, paths):
     if not isinstance(manifest,dict): return
-    hashes=manifest.get('hashes',manifest.get('파일 해시',{}))
+    hashes=manifest.get('hashes',manifest.get('파일 해시',manifest.get('files',{})))
     if isinstance(hashes,dict):
         for p in paths:
-            expected=hashes.get(p.name)
+            info=hashes.get(p.name,{})
+            expected=info.get('sha256') if isinstance(info,dict) else info
             if expected and str(expected).lower()!=digest(p): raise ValueError(f'{p.name}: manifest 해시 불일치')
-    counts=manifest.get('row_counts',manifest.get('행 수',{}))
+    counts=manifest.get('row_counts',manifest.get('행 수',manifest.get('counts',{})))
     if isinstance(counts,dict):
         for p in paths:
             if p.name.endswith('_prices.csv'):
-                expected=counts.get(p.name,counts.get('prices'))
+                expected=counts.get(p.name,counts.get('prices',counts.get('prices_rows')))
                 if expected is not None:
                     with p.open(encoding='utf-8-sig',newline='') as f: actual=max(0,sum(1 for _ in csv.reader(f))-1)
                     if int(expected)!=actual: raise ValueError(f'{p.name}: 행 수 불일치 ({actual}/{expected})')
@@ -80,7 +81,8 @@ def process(date, bundle):
         src=bundle[key]; payload=json.loads(src.read_text(encoding='utf-8-sig'))
         out=ROOT/FILES[key]/src.name; out.parent.mkdir(parents=True,exist_ok=True); out.write_text(json.dumps(payload,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     if 'report' in bundle:
-        src=bundle['report']; dest=ROOT/'reports'/src.name; dest.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(src,dest)
+        src=bundle['report']; dest=ROOT/'reports'/'daily'/src.name; dest.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(src,dest)
+    mdest=ROOT/'manifests'/manifest_path.name; mdest.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(manifest_path,mdest)
     # Rebuild dashboard input from all dated files, deduplicating by fingerprint.
     all_rows=[]; seen=set()
     for p in sorted((ROOT/'data/prices').glob('*_prices.csv')):

@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "package_type": "일일",
+  "date": "2026-12-19",
+  "subject": "[AI시장조사][일일] 2026-12-19 갤럭시웨어러블",
+  "generated_from": "price_monitoring.sqlite3 (누적 287건)",
+  "counts": {
+    "prices_rows": 21,
+    "latest_snapshot": 71,
+    "events": 7
+  },
+  "files": {
+    "2026-12-19_daily.md": {
+      "bytes": 3041,
+      "sha256": "110a6eeb4b3ce0127551f480f1d5c38979b3928c811b55d4bd2ce11decadf50f"
+    },
+    "2026-12-19_prices.csv": {
+      "bytes": 8728,
+      "sha256": "f43ccfcd3b726374e5310c43d54bf83d397b43c1aea546e83eb96e13a8ddbe4b"
+    },
+    "2026-12-19_latest.json": {
+      "bytes": 62250,
+      "sha256": "73e346731acb1e0008e072305c5d9a595f271d4cf45e2afea386bff6e047a558"
+    },
+    "2026-12-19_events.json": {
+      "bytes": 3898,
+      "sha256": "9e6ebbe933a0bf017b9a4a74f4233d867bbc5eae43bc28cfb952f456077f87b9"
+    }
+  },
+  "coverage": {
+    "checked": [
+      "G마켓",
+      "삼성닷컴",
+      "카카오 톡딜",
+      "Slack #fmkorea",
+      "뽐뿌 색인"
+    ],
+    "unverified": [
+      "쿠팡 오늘가(12/18 밤 확인가 잠정)",
+      "네이버·11번가·SSG·카카오 선물하기/쇼핑 일부 전용페이지",
+      "오프라인 4곳 매장가",
+      "네이버 카페"
+    ]
+  },
+  "notes": [
+    "daily.md 요약은 09:00 점검 기준",
+    "events.json은 모델·판매자별 최신 1건으로 중복 제거, 차액 1,000원 이상만 포함",
+    "search_only 행은 역전 판단에 사용하지 않음",
+    "메일 발송은 사용자 승인 후 수행"
+  ]
+}
