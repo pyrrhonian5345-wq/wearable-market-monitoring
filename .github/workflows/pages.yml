@@ -49,6 +49,21 @@ jobs:
           db = sqlite3.connect('data/price_monitoring.sqlite3')
           seller_names = {row[0]: row[1] for row in db.execute('select seller_key, seller_name from sellers')}
           products = {row[0]: row[1] for row in db.execute('select product_key, model_name from products')}
+          alias_rows = db.execute('select seller_name, aliases from official_sellers').fetchall()
+          official_aliases = []
+          for official, aliases in alias_rows:
+              short = {'쇼마젠시':'쇼마', '올인포케이':'올인포', 'DMAC':'디맥', '제이유디지탈':'제이유', '포디아이':'포디', '엠디텍':'엠디텍', '쿠팡':'쿠팡'}[official]
+              official_aliases.extend((alias.strip().lower(), short) for alias in (aliases or '').split(',') if alias.strip())
+          def classify(row, seller):
+              channel = row.get('channel_key')
+              if channel == 'samsung_com': return '삼성닷컴'
+              if channel == 'coupang': return '쿠팡'
+              if '얼리텍' in seller or '해외직구' in row.get('condition_text','') or '직구' in row.get('condition_text',''): return '해외직구'
+              normalized = seller.lower().replace(' ', '')
+              for alias, short in official_aliases:
+                  if alias.replace(' ', '') in normalized:
+                      return '쿠팡' if short == '쿠팡' else 'SOP'
+              return '비인증점'
           out = []
           for row in source['prices']:
               key = row.get('product_key')
@@ -59,10 +74,11 @@ jobs:
               if not price:
                   continue
               seller = seller_names.get(row.get('seller_key'), '')
-              group = '해외직구' if ('얼리텍' in seller or '직구' in seller or '해외직구' in row.get('condition_text','')) else channels[channel]
+              group = classify(row, seller)
+              short_seller = next((short for alias, short in official_aliases if alias.replace(' ','') in seller.lower().replace(' ','')), seller)
               out.append({'model': focus[key], 'product_key': key, 'model_name': products.get(key, focus[key]),
                           'channel': group, 'channel_key': channel,
-                          'seller': seller, 'seller_name': seller,
+                          'seller': short_seller, 'seller_name': short_seller,
                           'observed_at': row['observed_at'], 'comparable_price': price,
                           'url': row.get('url',''),
                           'verification_status': row.get('verification_status'),
