@@ -69,7 +69,8 @@ jobs:
                           'condition_text': row.get('condition_text','')})
           events = [{'model_name': e.get('model_name'), 'observed_at': e.get('observed_at'),
                      'external_channel': e.get('external_channel'), 'difference': e.get('difference')}
-                    for e in source.get('events', []) if e.get('model_name') in set(focus.values())]
+                    for e in source.get('events', [])
+                    if (e.get('model_name','').replace('갤럭시 ', '') in set(focus.values()))]
           public_manifest = {'as_of': source.get('manifest',{}).get('as_of'),
                              'coverage': source.get('manifest',{}).get('coverage',{})}
           Path('site/data/combined.json').write_text(json.dumps({'prices':out,'events':events,'manifest':public_manifest}, ensure_ascii=False))
