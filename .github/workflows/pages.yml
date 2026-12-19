@@ -83,7 +83,7 @@ jobs:
               if key not in focus or channel not in channels:
                   continue
               price = row.get('comparable_price')
-              if not price:
+              if not price and not row.get('stock_status'):
                   continue
               seller = resolved_seller(row.get('seller_name') or seller_names.get(row.get('seller_key')) or '')
               group = classify(row, seller)
