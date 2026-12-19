@@ -64,6 +64,7 @@ jobs:
                           'channel': group, 'channel_key': channel,
                           'seller': seller, 'seller_name': seller,
                           'observed_at': row['observed_at'], 'comparable_price': price,
+                          'url': row.get('url',''),
                           'verification_status': row.get('verification_status'),
                           'is_excluded': row.get('is_excluded'),
                           'condition_text': row.get('condition_text','')})
