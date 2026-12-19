@@ -66,7 +66,8 @@ jobs:
               return '비인증점'
           def resolved_seller(seller):
               # The merchant behind Gmarket's 삼성디지탈파크 storefront was verified as 올인포케이.
-              return '올인포케이' if seller.replace(' ', '') in ('삼성디지탈파크','삼성디지털파크') else seller
+              normalized = seller.replace(' ', '')
+              return '올인포케이' if '삼성디지탈파크' in normalized or '삼성디지털파크' in normalized else seller
           def route(channel, row):
               evidence = (row.get('condition_text','') + ' ' + row.get('raw_note','')).lower()
               if channel in ('gmarket','naver'): return '가격비교'
