@@ -93,6 +93,7 @@ jobs:
               if channel in ('emart','himart','electromart','samsung_store') and route_type != '오프라인 매장가 근거 확인':
                   route_type = '온라인몰'
               short_seller = next((short for alias, short in official_aliases if alias.replace(' ','') in seller.lower().replace(' ','')), seller)
+              if seller == '올인포케이': short_seller = '올인포'
               out.append({'model': focus[key], 'product_key': key, 'model_name': products.get(key, focus[key]),
                           'channel': group, 'channel_key': channel,
                           'source_type': route_type, 'pickup_benefit': pickup,
