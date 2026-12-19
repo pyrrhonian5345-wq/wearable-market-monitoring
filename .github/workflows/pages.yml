@@ -45,7 +45,7 @@ jobs:
           channels = {'samsung_com': '삼성닷컴', 'coupang': '쿠팡', 'gmarket': '비인증점',
                       'naver': '비인증점', '11st': '비인증점', 'ssg': '비인증점',
                       'kakao_tokdeal': '비인증점', 'kakao_gift': '비인증점',
-                      'kakao_shopping': '비인증점'}
+                      'kakao_shopping': '비인증점', 'emart': '비인증점', 'himart': '비인증점'}
           db = sqlite3.connect('data/price_monitoring.sqlite3')
           seller_names = {row[0]: row[1] for row in db.execute('select seller_key, seller_name from sellers')}
           products = {row[0]: row[1] for row in db.execute('select product_key, model_name from products')}
@@ -64,6 +64,14 @@ jobs:
                   if alias.replace(' ', '') in normalized:
                       return '쿠팡' if short == '쿠팡' else 'SOP'
               return '비인증점'
+          def route(channel, row):
+              evidence = (row.get('condition_text','') + ' ' + row.get('raw_note','')).lower()
+              if channel in ('gmarket','naver'): return '가격비교'
+              if channel in ('emart','himart','electromart','samsung_store'):
+                  # A store price requires a cited blog/community observation, not just a mall page or pickup option.
+                  if any(term in evidence for term in ('블로그','커뮤니티','카페 게시글')): return '오프라인 매장가 근거 확인'
+                  return '온라인몰'
+              return '온라인몰'
           out = []
           for row in source['prices']:
               key = row.get('product_key')
@@ -75,9 +83,16 @@ jobs:
                   continue
               seller = seller_names.get(row.get('seller_key'), '')
               group = classify(row, seller)
+              route_type = route(channel, row)
+              benefit_text = ' '.join([row.get('condition_text',''), row.get('promotion_text','')])
+              pickup = '무료 픽업' if ('픽업' in benefit_text and '무료' in benefit_text) else ('픽업 혜택' if '픽업' in benefit_text else '')
+              # Do not label store visits as verified without a public blog/community reference.
+              if channel in ('emart','himart','electromart','samsung_store') and route_type != '오프라인 매장가 근거 확인':
+                  route_type = '온라인몰'
               short_seller = next((short for alias, short in official_aliases if alias.replace(' ','') in seller.lower().replace(' ','')), seller)
               out.append({'model': focus[key], 'product_key': key, 'model_name': products.get(key, focus[key]),
                           'channel': group, 'channel_key': channel,
+                          'source_type': route_type, 'pickup_benefit': pickup,
                           'seller': short_seller, 'seller_name': short_seller,
                           'observed_at': row['observed_at'], 'comparable_price': price,
                           'url': row.get('url',''),
