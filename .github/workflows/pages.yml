@@ -81,7 +81,7 @@ jobs:
               price = row.get('comparable_price')
               if not price:
                   continue
-              seller = seller_names.get(row.get('seller_key'), '')
+              seller = seller_names.get(row.get('seller_key')) or row.get('seller_name','')
               group = classify(row, seller)
               route_type = route(channel, row)
               benefit_text = ' '.join([row.get('condition_text',''), row.get('promotion_text','')])

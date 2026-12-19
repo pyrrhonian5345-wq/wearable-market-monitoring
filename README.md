@@ -6,8 +6,8 @@
 
 - `data/prices/`: 일자별 증분 패키지와 전체 초기 적재 CSV
 - `data/latest/`, `data/events/`: 일자별 스냅샷과 이벤트
-- `data/price_monitoring.sqlite3`: 306건 초기 DB 사본
-- `data/combined.json`: 대시보드에서 사용하는 누적 관측 데이터
+- `data/price_monitoring.sqlite3`: 306건 초기 DB 사본 (최신 동기화 ZIP에는 DB가 없어 306건 초기 사본으로 보존)
+- `data/combined.json`: 대시보드에서 사용하는 누적 관측 데이터 (2026-12-19 17:00 KST, 369행 기준)
 - `reports/daily/`, `reports/weekly/`: 날짜별 요약
 - `manifests/`: 날짜별 입력 manifest
 - `archive/observations/`, `archive/checks/`, `archive/reports/`: 인수인계 기록 원본
@@ -39,3 +39,10 @@ python3 scripts/sync.py incoming/2026-12-20_daily.md incoming/2026-12-20_prices.
 ## GitHub 갱신
 
 인증된 환경에서 변경 파일을 검토한 뒤 커밋하고 `main`에 푸시합니다. 저장소와 대시보드는 공개로 운영합니다. 인증 토큰·비밀번호·인증 코드는 저장소에 기록하지 않습니다.
+
+
+## ZIP 점검 패키지 자동 동기화
+
+맥미니는 `~/Desktop/ai-market-monitoring/incoming/` 폴더를 5분마다 확인합니다. `wearable-sync-YYYY-MM-DD-HHMM.zip`이 들어오면 CSV 행 수·기준 시각과 점검 기록을 대조하고 원본 관측 JSON/점검 기록을 보관합니다. 누적 CSV의 반복 fingerprint 행은 임의로 제거하지 않습니다. 검증 후 누적 데이터를 갱신하고 비공개/공개 설정을 유지한 채 현재 `main`에 커밋·푸시하여 Pages를 다시 배포합니다.
+
+처리 로그는 `~/Desktop/ai-market-monitoring/logs/wearable-sync.log`에 기록됩니다. 지원 패키지는 누적 `prices-all-날짜-HHMM.csv`, 같은 시각의 `observations-날짜-HHMM.json`, `날짜-HHMM-undercut-check.md` 파일을 포함해야 합니다. manifest가 없는 ZIP은 manifest 부재를 명시한 동기화 기록을 생성합니다.

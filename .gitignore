@@ -5,3 +5,6 @@ incoming/
 # SQLite temporary files
 *-shm
 *-wal
+
+# Local sync lock
+work/*.lock

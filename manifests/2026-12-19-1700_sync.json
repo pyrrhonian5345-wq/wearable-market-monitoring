@@ -1,0 +1,26 @@
+{
+  "package": "wearable-sync-2026-12-19-1700.zip",
+  "manifest_included": false,
+  "as_of": "2026-12-19T17:00:00+09:00",
+  "observations_increment": 21,
+  "cumulative_csv_rows": 369,
+  "period": [
+    "2026-12-15T21:32:00+09:00",
+    "2026-12-19T17:00:00+09:00"
+  ],
+  "files": {
+    "observations-2026-12-19-1700.json": {
+      "bytes": 16974,
+      "sha256": "4ec72e715ebb09acc0b22df6dba4403540e28ed0a10f3484ad436339be370c63"
+    },
+    "2026-12-19-1700-undercut-check.md": {
+      "bytes": 3775,
+      "sha256": "37425a7fe76f1cd28c627287e2a73347e5488d82be66cb90656c9ed900028bff"
+    },
+    "prices-all-2026-12-19-1700.csv": {
+      "bytes": 137959,
+      "sha256": "05b2644c15483d05dc54a391f46cec027a2207bc3958b786cdce8cbe42411d3e"
+    }
+  },
+  "archive_sha256": "bace870af7e64efbc91fa68996b496d0725f9b25be4289fa05dc4128f420d104"
+}
