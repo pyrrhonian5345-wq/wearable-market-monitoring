@@ -29,7 +29,7 @@ function selectModel(m){
  pricedList.forEach(r=>{let c=channel(r);if(CHANNELS.includes(c))(by[c]??=[]).push({date:String(get(r,'날짜','date','observed_at')||''),y:price(r),seller:get(r,'판매자','seller','seller_name','seller_key'),condition:get(r,'condition_text','조건'),sourceType:get(r,'source_type')||'',pickup:get(r,'pickup_benefit')||'',row:r})});
  let dates=[...new Set(list.map(r=>String(get(r,'날짜','date','observed_at')||'')))].sort();
  document.querySelector('#period').textContent=dates.length?`${dateTime(dates[0])} ~ ${dateTime(dates.at(-1))}`:'관측 데이터 없음';
- document.querySelector('#legend').innerHTML=CHANNELS.map(c=>`<span><i style="background:${COLORS[c]}"></i>${c}</span>`).join('')+`<span><i style="background:#e65d5d;border-radius:2px"></i>SOP 미만 비인증 판매자 수 · 오른쪽 축</span>`;
+ document.querySelector('#legend').innerHTML=CHANNELS.map(c=>`<span><i style="background:${COLORS[c]}"></i>${c==='삼성닷컴'?'닷컴':c}</span>`).join('')+`<span><i style="background:#e65d5d;border-radius:2px"></i>비인증점수</span>`;
  let svg=document.querySelector('#chart'),W=900,H=310,L=62,R=62,T=15,B=38;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML='';
  let all=Object.values(by).flat().map(p=>p.y);if(!all.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#69758b">선택한 모델의 관측 데이터가 없습니다</text>`;document.querySelector('#sellerCounts').textContent='';return}
  let min=Math.min(...all)*.94,max=Math.max(...all)*1.04;if(min===max)max=min+1;
