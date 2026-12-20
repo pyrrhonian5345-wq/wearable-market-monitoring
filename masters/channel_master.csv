@@ -1,16 +1,16 @@
-﻿channel_key,channel_name,channel_group,is_managed,is_external,public_group,active
-11st,11번가,managed_ecommerce,1,0,비인증점,1
-coupang,쿠팡,managed_ecommerce,1,0,쿠팡,1
-electromart,일렉트로마트,offline,0,1,비인증점,1
-emart,이마트,offline,0,1,비인증점,1
-gmarket,G마켓,managed_ecommerce,1,0,비인증점,1
-himart,하이마트,offline,0,1,비인증점,1
-kakao_gift,카카오 선물하기,managed_ecommerce,1,0,비인증점,1
-kakao_shopping,카카오쇼핑,managed_ecommerce,1,0,비인증점,1
-kakao_tokdeal,카카오 톡딜,managed_ecommerce,1,0,비인증점,1
-naver,네이버,managed_ecommerce,1,0,비인증점,1
-samsung_com,삼성닷컴,external,0,1,삼성닷컴,1
-samsung_store,삼성스토어,offline,0,1,비인증점,1
-ssg,SSG,managed_ecommerce,1,0,비인증점,1
-unauthorized,비인증점,unauthorized,0,1,비인증점,1
-viral,바이럴 사이트,viral,0,1,비인증점,1
+channel_name,channel_type,managed,notes
+네이버,담당,1,가격비교·스마트스토어
+쿠팡,경쟁유통,1,공식판매처이나 경쟁 유통
+11번가,담당,1,
+G마켓,담당,1,
+카카오톡딜,담당,1,
+카카오선물하기,담당,1,
+카카오쇼핑,담당,1,
+SSG,담당,1,
+삼성닷컴,외부비교,0,닷컴 표기
+이마트,오프라인,0,
+일렉트로마트,오프라인,0,
+하이마트,오프라인,0,
+삼성스토어,오프라인,0,
+옥션,외부비교,0,버드 카탈로그 관측
+롯데ON,외부비교,0,버드 카탈로그 관측
