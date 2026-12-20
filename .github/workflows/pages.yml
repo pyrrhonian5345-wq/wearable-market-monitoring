@@ -6,7 +6,10 @@ on:
     paths:
       - 'dashboard/**'
       - 'data/combined.json'
+      - 'data/prices.csv'
+      - 'data/rankings/**'
       - 'masters/*.csv'
+      - 'scripts/build_combined.py'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -30,127 +33,12 @@ jobs:
         uses: actions/checkout@v4
       - name: Prepare public site files
         run: |
+          python3 scripts/build_combined.py
           mkdir -p site/dashboard site/data/rankings
           cp dashboard/index.html site/dashboard/index.html
+          cp data/combined.json site/data/combined.json
           cp data/rankings/latest.json site/data/rankings/latest.json
           cp data/rankings/history.json site/data/rankings/history.json
-          python3 - <<'PY'
-          import csv, json, sqlite3
-          from pathlib import Path
-          source = json.loads(Path('data/combined.json').read_text())
-          def read_master(name):
-              with open(f'masters/{name}_master.csv', newline='', encoding='utf-8-sig') as f:
-                  return list(csv.DictReader(f))
-          model_master, seller_master, channel_master = (read_master(n) for n in ('model','seller','channel'))
-          focus = {r['product_key']: r.get('short_name') or r['model_name'] for r in model_master
-                   if r.get('product_key') and r.get('active','1') not in ('0','false','False') and r.get('is_focus','1') not in ('0','false','False')}
-          products = {r['product_key']: r['model_name'] for r in model_master if r.get('product_key')}
-          seller_by_key = {r.get('seller_key',''): r for r in seller_master if r.get('seller_key')}
-          seller_names = {r['seller_key']: r.get('seller_name','') for r in seller_master if r.get('seller_key')}
-          channels = {r['channel_key']: r.get('public_group') or '비인증점' for r in channel_master if r.get('channel_key')}
-          alias_rows = [(r.get('seller_name',''),r.get('aliases','')) for r in seller_master if r.get('aliases')]
-          official_aliases = []
-          official_short = {'쇼마젠시':'쇼마', '올인포케이':'올인포', 'DMAC':'디맥', '제이유디지탈':'제이유', '포디아이':'포디', '엠디텍':'엠디텍', '쿠팡':'쿠팡'}
-          for official, aliases in alias_rows:
-              searchable = (official + ' ' + (aliases or '')).lower().replace(' ','')
-              short = next((v for k,v in official_short.items() if k.lower().replace(' ','') in searchable), None)
-              if not short: continue
-              official_aliases.extend((alias.strip().lower(), short) for alias in (aliases or '').split(',') if alias.strip())
-          def classify(row, seller, product_key):
-              channel = row.get('channel_key')
-              master = seller_by_key.get(row.get('seller_key',''), {})
-              mastered = master.get('public_group','')
-              normalized = seller.lower().replace(' ', '')
-              family = 'buds' if product_key.startswith('galaxy_buds') else ('watch' if product_key.startswith('galaxy_watch') else 'all')
-              family_sellers = {
-                  'buds': ('제이유','judigital','포디아이','fodi','엠디텍','mdtech'),
-                  'watch': ('쇼마젠시','쇼마','dmac','디맥','올인포')
-              }
-              for allowed_family, terms in family_sellers.items():
-                  if any(term in normalized for term in terms):
-                      return 'SOP' if family == allowed_family else '비인증점'
-              # A verified seller identity can override a storefront-level alias
-              # (for example, Gmarket 삼성디지탈파크 -> 올인포케이).
-              for alias, short in official_aliases:
-                  if alias.replace(' ', '') in normalized:
-                      if short == '쿠팡': return '쿠팡'
-                      if product_key.startswith('galaxy_buds'):
-                          return 'SOP' if short in ('제이유','포디','엠디텍') else '비인증점'
-                      if product_key.startswith('galaxy_watch'):
-                          return 'SOP' if short in ('쇼마','디맥','올인포') else '비인증점'
-                      return 'SOP'
-              if mastered in ('쿠팡','해외직구','비인증점','삼성닷컴'): return mastered
-              if mastered == 'SOP':
-                  scope = master.get('product_scope') or 'all'
-                  if family != 'all' and scope not in ('all', family): return '비인증점'
-                  return 'SOP'
-              if channel in channels and channels[channel] in ('쿠팡','삼성닷컴'): return channels[channel]
-              if '얼리텍' in seller or '해외직구' in row.get('condition_text','') or '직구' in row.get('condition_text',''): return '해외직구'
-              return '비인증점'
-          def resolved_seller(seller):
-              # The merchant behind Gmarket's 삼성디지탈파크 storefront was verified as 올인포케이.
-              normalized = seller.replace(' ', '')
-              return '올인포케이' if '삼성디지탈파크' in normalized or '삼성디지털파크' in normalized else seller
-          def route(channel, row):
-              evidence = (row.get('condition_text','') + ' ' + row.get('raw_note','')).lower()
-              if channel in ('gmarket','naver'): return '가격비교'
-              if channel in ('emart','himart','electromart','samsung_store'):
-                  # A store price requires a cited blog/community observation, not just a mall page or pickup option.
-                  if any(term in evidence for term in ('블로그','커뮤니티','카페 게시글')): return '오프라인 매장가 근거 확인'
-                  return '온라인몰'
-              return '온라인몰'
-          def field(row, *keys):
-              return next((row[k] for k in keys if row.get(k) not in (None, '')), '')
-          out = []
-          for row in source['prices']:
-              key = row.get('product_key')
-              channel = row.get('channel_key')
-              if key not in focus or channel not in channels:
-                  continue
-              price = row.get('comparable_price')
-              if not price and not row.get('stock_status'):
-                  continue
-              seller = resolved_seller(row.get('seller_name') or seller_names.get(row.get('seller_key')) or '')
-              group = classify(row, seller, key)
-              route_type = route(channel, row)
-              benefit_text = ' '.join([row.get('condition_text',''), row.get('promotion_text','')])
-              pickup = '무료 픽업' if ('픽업' in benefit_text and '무료' in benefit_text) else ('픽업 혜택' if '픽업' in benefit_text else '')
-              # Do not label store visits as verified without a public blog/community reference.
-              if channel in ('emart','himart','electromart','samsung_store') and route_type != '오프라인 매장가 근거 확인':
-                  route_type = '온라인몰'
-              short_seller = next((short for alias, short in official_aliases if alias.replace(' ','') in seller.lower().replace(' ','')), seller)
-              if seller == '올인포케이': short_seller = '올인포'
-              out.append({'model': focus[key], 'product_key': key, 'model_name': products.get(key, focus[key]),
-                          'channel': group, 'channel_key': channel,
-                          'source_type': route_type, 'pickup_benefit': pickup,
-                          'seller': short_seller, 'seller_name': short_seller,
-                          'observed_at': row['observed_at'], 'comparable_price': price,
-                          'url': row.get('url',''),
-                          'verification_status': row.get('verification_status'),
-                          'is_excluded': row.get('is_excluded'),
-                          'stock_status': row.get('stock_status',''),
-                          'business_info': field(row,'business_info','business_information','사업자정보'),
-                          'return_shipping_fee': field(row,'return_shipping_fee','return_fee','반품비'),
-                          'product_condition': field(row,'product_condition','product_status','상품상태'),
-                          'import_route': field(row,'import_route','import_path','수입경로'),
-                          'catalog_rank': field(row,'catalog_rank','catalog_position','카탈로그순위'),
-                          'verification_level': field(row,'verification_level','confidence_level','확인수준'),
-                          'option_details': field(row,'option_details','option_detail','옵션상세'),
-                          'condition_text': row.get('condition_text','')})
-          events = [{'model_name': e.get('model_name'), 'observed_at': e.get('observed_at'),
-                     'external_channel': e.get('external_channel'), 'difference': e.get('difference')}
-                    for e in source.get('events', [])
-                    if (e.get('model_name','').replace('갤럭시 ', '') in set(focus.values()))]
-          public_manifest = {'as_of': source.get('manifest',{}).get('as_of'),
-                             'coverage': source.get('manifest',{}).get('coverage',{})}
-          public_models = [{'product_key': r['product_key'], 'model_name': r['model_name'],
-                            'short_name': r.get('short_name') or r['model_name'], 'variant': r.get('variant',''),
-                            'is_focus': r.get('is_focus','1'), 'active': r.get('active','1'),
-                            'display_order': r.get('display_order','999')}
-                           for r in model_master if r.get('product_key') in focus]
-          public_models.sort(key=lambda r: int(r['display_order']))
-          Path('site/data/combined.json').write_text(json.dumps({'prices':out,'events':events,'manifest':public_manifest,'models':public_models}, ensure_ascii=False))
-          PY
           cat > site/index.html <<'EOF'
           <!doctype html><html lang="ko"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=dashboard/"><title>웨어러블 시장 모니터</title><a href="dashboard/">대시보드 열기</a></html>
           EOF
