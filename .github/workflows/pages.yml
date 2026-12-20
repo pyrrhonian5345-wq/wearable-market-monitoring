@@ -6,6 +6,7 @@ on:
     paths:
       - 'dashboard/**'
       - 'data/combined.json'
+      - 'masters/*.csv'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -122,7 +123,11 @@ jobs:
                     if (e.get('model_name','').replace('갤럭시 ', '') in set(focus.values()))]
           public_manifest = {'as_of': source.get('manifest',{}).get('as_of'),
                              'coverage': source.get('manifest',{}).get('coverage',{})}
-          Path('site/data/combined.json').write_text(json.dumps({'prices':out,'events':events,'manifest':public_manifest}, ensure_ascii=False))
+          public_models = [{'product_key': r['product_key'], 'model_name': r['model_name'],
+                            'short_name': r.get('short_name') or r['model_name'], 'variant': r.get('variant',''),
+                            'is_focus': r.get('is_focus','1'), 'active': r.get('active','1')}
+                           for r in model_master if r.get('product_key') in focus]
+          Path('site/data/combined.json').write_text(json.dumps({'prices':out,'events':events,'manifest':public_manifest,'models':public_models}, ensure_ascii=False))
           PY
           cat > site/index.html <<'EOF'
           <!doctype html><html lang="ko"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=dashboard/"><title>웨어러블 시장 모니터</title><a href="dashboard/">대시보드 열기</a></html>
