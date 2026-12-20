@@ -26,7 +26,8 @@ def seller_info(observations):
     seller_groups={r.get('seller_key',''):r.get('public_group','') for r in sellers}
     for r in sellers:
         official=r.get('seller_name',''); vals=r.get('aliases','')
-        short=next((v for k,v in SHORT.items() if k.lower()==official.lower()),None)
+        searchable=(official+' '+vals).lower().replace(' ','')
+        short=next((v for k,v in SHORT.items() if k.lower().replace(' ','') in searchable),None)
         if short: aliases.extend((a.strip().lower(),short) for a in vals.split(',') if a.strip())
     return names,products,channels,aliases,seller_groups
 

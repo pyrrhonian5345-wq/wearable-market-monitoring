@@ -29,8 +29,9 @@ jobs:
         uses: actions/checkout@v4
       - name: Prepare public site files
         run: |
-          mkdir -p site/dashboard site/data
+          mkdir -p site/dashboard site/data/rankings
           cp dashboard/index.html site/dashboard/index.html
+          cp data/rankings/latest.json site/data/rankings/latest.json
           python3 - <<'PY'
           import csv, json, sqlite3
           from pathlib import Path
@@ -47,8 +48,11 @@ jobs:
           channels = {r['channel_key']: r.get('public_group') or '비인증점' for r in channel_master if r.get('channel_key')}
           alias_rows = [(r.get('seller_name',''),r.get('aliases','')) for r in seller_master if r.get('aliases')]
           official_aliases = []
+          official_short = {'쇼마젠시':'쇼마', '올인포케이':'올인포', 'DMAC':'디맥', '제이유디지탈':'제이유', '포디아이':'포디', '엠디텍':'엠디텍', '쿠팡':'쿠팡'}
           for official, aliases in alias_rows:
-              short = {'쇼마젠시':'쇼마', '올인포케이':'올인포', 'DMAC':'디맥', '제이유디지탈':'제이유', '포디아이':'포디', '엠디텍':'엠디텍', '쿠팡':'쿠팡'}[official]
+              searchable = (official + ' ' + (aliases or '')).lower().replace(' ','')
+              short = next((v for k,v in official_short.items() if k.lower().replace(' ','') in searchable), None)
+              if not short: continue
               official_aliases.extend((alias.strip().lower(), short) for alias in (aliases or '').split(',') if alias.strip())
           def classify(row, seller):
               channel = row.get('channel_key')
