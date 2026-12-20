@@ -6,6 +6,29 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 DATE_FORMAT='%Y-%m-%d'
 FILES={'prices':'data/prices','latest':'data/latest','events':'data/events','report':'reports'}
+OPTIONAL_OBSERVATION_FIELDS=('business_info','stock_status','return_shipping_fee','product_condition','import_route','catalog_rank','verification_level','option_details')
+
+def read_master(name):
+    with (ROOT/'masters'/f'{name}_master.csv').open(encoding='utf-8-sig',newline='') as f: return list(csv.DictReader(f))
+
+def apply_masters(rows):
+    models={r['product_key']:r for r in read_master('model') if r.get('product_key')}
+    sellers={r['seller_key']:r for r in read_master('seller') if r.get('seller_key')}
+    channels={r['channel_key']:r for r in read_master('channel') if r.get('channel_key')}
+    enriched=[]
+    for source in rows:
+        row=dict(source); model=models.get(row.get('product_key',''),{}); seller=sellers.get(row.get('seller_key',''),{}); channel=channels.get(row.get('channel_key',''),{})
+        if model:
+            row['model']=model.get('short_name') or model.get('model_name','')
+            row['model_name']=model.get('model_name','')
+        if seller: row['seller_name']=seller.get('seller_name') or row.get('seller_name','')
+        if channel: row['channel_name']=channel.get('channel_name','')
+        group=seller.get('public_group','')
+        if group not in ('SOP','쿠팡','해외직구','비인증점','삼성닷컴'): group=channel.get('public_group','비인증점')
+        row['public_channel']=group or '비인증점'
+        for key in OPTIONAL_OBSERVATION_FIELDS: row.setdefault(key,'')
+        enriched.append(row)
+    return enriched
 
 def digest(path):
     h=hashlib.sha256()
@@ -94,6 +117,7 @@ def process(date, bundle):
     for p in sorted((ROOT/'data/events').glob('*_events.json')):
         payload=json.loads(p.read_text(encoding='utf-8'))
         events.extend(payload if isinstance(payload,list) else payload.get('events',payload.get('이벤트',[])))
+    all_rows=apply_masters(all_rows)
     combined_data={'prices':all_rows,'events':events,'manifest':manifest}
     (ROOT/'data/combined.json').write_text(json.dumps(combined_data,ensure_ascii=False)+'\n',encoding='utf-8')
     print(f'{date}: {len(incoming)}행 입력, {len(combined)}행 날짜 파일, {len(all_rows)}행 대시보드 데이터')

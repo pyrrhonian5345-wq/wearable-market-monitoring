@@ -1,0 +1,56 @@
+﻿seller_key,channel_key,seller_name,seller_type,aliases,public_group,active
+11st_mdtech_9149678009,11st,삼성공식파트너엠디텍,official,"엠디텍,엠디텍인터네셔널",SOP,1
+11st_official_9149678009,11st,11번가 공식 상품,official,,비인증점,1
+11st_podiai_buds3fe,11st,삼성공식파트너_포디아이,official,포디아이,SOP,1
+coupang,coupang,쿠팡,official,"쿠팡,Coupang",쿠팡,1
+coupang_listing_8903883649,coupang,쿠팡 상품 8903883649,official,"쿠팡,Coupang",쿠팡,1
+coupang_listing_9024163013,coupang,쿠팡 상품 9024163013,official,"쿠팡,Coupang",쿠팡,1
+coupang_listing_9309807812,coupang,쿠팡 상품 9309807812,official,"쿠팡,Coupang",쿠팡,1
+coupang_listing_9375497675,coupang,쿠팡 상품 9375497675,official,"쿠팡,Coupang",쿠팡,1
+coupang_listing_9640634289,coupang,쿠팡 상품 9640634289,official,"쿠팡,Coupang",쿠팡,1
+coupang_listing_9729220370,coupang,쿠팡 상품 9729220370,official,"쿠팡,Coupang",쿠팡,1
+coupang_listing_9729236367,coupang,쿠팡 상품 9729236367,official,"쿠팡,Coupang",쿠팡,1
+emart_mdtek_1000795338875,emart,엠디텍인터내셔널,official,"엠디텍,엠디텍인터네셔널",SOP,1
+gmarket_allinfok_4454115718,gmarket,올인포케이(삼성디지탈파크),official,올인포케이,SOP,1
+gmarket_allinfok_4454115718_classic,gmarket,올인포케이(삼성디지탈파크),official,올인포케이,SOP,1
+gmarket_beritek_4814329509,gmarket,베리텍정보,unauthorized,,비인증점,1
+gmarket_jeiyu_4882687568,gmarket,제이유디지탈,official,제이유디지탈,SOP,1
+gmarket_jeiyu_buds4,gmarket,제이유디지탈,official,제이유디지탈,SOP,1
+gmarket_judigital_4672907903,gmarket,제이유디지탈,official,제이유디지탈,SOP,1
+gmarket_judigital_4882687568,gmarket,제이유디지탈,official,제이유디지탈,SOP,1
+gmarket_official_4672746071,gmarket,G마켓 공식 상품,official,,비인증점,1
+gmarket_official_watch9,gmarket,G마켓 공식 상품,official,,비인증점,1
+gmarket_ritemz_4879421248,gmarket,리템즈,unknown,,비인증점,1
+gmarket_samsungdigitalpark_4454115718,gmarket,삼성디지탈파크,unauthorized,,비인증점,1
+gmarket_samsungstoreyk_4891120745,gmarket,삼성스토어YK,unauthorized,,비인증점,1
+gmarket_sellerhubshop_4775817679,gmarket,셀러허브샵,unauthorized,,비인증점,1
+gmarket_shinsegaemall_4870897791,gmarket,신세계몰,unauthorized,,비인증점,1
+gmarket_twoplus_4757782164,gmarket,two-plus,unauthorized,,비인증점,1
+gmarket_twoplus_direct,gmarket,two-plus,unauthorized,,비인증점,1
+gmarket_upisystem_4551530859,gmarket,유피시스템,unauthorized,,비인증점,1
+gmarket_upisystem_4694810287,gmarket,유피시스템,unauthorized,,비인증점,1
+gmarket_upisystem_4694813778,gmarket,유피시스템,unauthorized,,비인증점,1
+himart_0062489064,himart,하이마트,unauthorized,,비인증점,1
+kakao_dmacshop_572881408,kakao_tokdeal,디맥샵 DMAC,official,"DMAC,디맥",SOP,1
+kakao_gift_samsung_13013046,kakao_gift,삼성전자,unknown,,비인증점,1
+kakao_gift_search_galaxy_buds3_fe,kakao_gift,카카오 선물하기(검색 표시),unknown,,비인증점,1
+kakao_gift_search_galaxy_buds4,kakao_gift,카카오 선물하기(검색 표시),unknown,,비인증점,1
+kakao_gift_search_galaxy_buds_on,kakao_gift,카카오 선물하기(검색 표시),unknown,,비인증점,1
+kakao_gift_search_galaxy_watch9_40_bt,kakao_gift,카카오 선물하기(검색 표시),unknown,,비인증점,1
+kakao_gift_search_galaxy_watch_ultra2_47_lte,kakao_gift,카카오 선물하기(검색 표시),unknown,,비인증점,1
+kakao_hgmarket_787996832,kakao_tokdeal,호갱마켓,unauthorized,,비인증점,1
+kakao_samsungstoreyk_808834007,kakao_tokdeal,삼성스토어YK,unauthorized,,비인증점,1
+kakao_samsungstoreyk_808847258,kakao_tokdeal,삼성스토어YK,unauthorized,,비인증점,1
+kakao_tshopping_824411272,kakao_tokdeal,오늘의쇼핑,unknown,,비인증점,1
+kakao_tshopping_830496347,kakao_tokdeal,오늘의쇼핑,unauthorized,,비인증점,1
+naver_allinfok_watch8,naver,올인포케이,official,올인포케이,SOP,1
+naver_allinfok_watch8classic,naver,올인포케이,official,올인포케이,SOP,1
+naver_fodi_12375845362,naver,포디아이,official,포디아이,SOP,1
+naver_gaegaetong_watch9,naver,가개통 매물,unauthorized,,비인증점,1
+naver_mdtech_ultra2,naver,엠디텍,official,"엠디텍,엠디텍인터네셔널",SOP,1
+naver_mdtech_watch9,naver,엠디텍,official,"엠디텍,엠디텍인터네셔널",SOP,1
+naver_official_buds4pro,naver,[공식]삼성전자 갤럭시 버즈4 프로,unknown,,비인증점,1
+naver_shomagency_13655619525,naver,쇼마젠시,official,쇼마젠시,SOP,1
+samsung_com,samsung_com,삼성닷컴,unauthorized,,삼성닷컴,1
+samsung_com_official,samsung_com,삼성닷컴,official,,삼성닷컴,1
+ssg_samsungyk_1000887395418,ssg,(주)삼성전자YK,unauthorized,,비인증점,1

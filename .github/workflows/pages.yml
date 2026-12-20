@@ -35,29 +35,27 @@ jobs:
           import csv, json, sqlite3
           from pathlib import Path
           source = json.loads(Path('data/combined.json').read_text())
-          focus = {
-              'galaxy_buds4_pro': '버즈4 프로', 'galaxy_buds4': '버즈4',
-              'galaxy_buds_on': '버즈 온', 'galaxy_buds3_fe': '버즈3 FE',
-              'galaxy_watch_ultra2_47_lte': '워치 울트라2',
-              'galaxy_watch9_40_bt': '워치9', 'galaxy_watch9_44_bt': '워치9',
-              'galaxy_watch8': '워치8', 'galaxy_watch8_classic': '워치8 클래식',
-          }
-          channels = {'samsung_com': '삼성닷컴', 'coupang': '쿠팡', 'gmarket': '비인증점',
-                      'naver': '비인증점', '11st': '비인증점', 'ssg': '비인증점',
-                      'kakao_tokdeal': '비인증점', 'kakao_gift': '비인증점',
-                      'kakao_shopping': '비인증점', 'emart': '비인증점', 'himart': '비인증점'}
-          db = sqlite3.connect('data/price_monitoring.sqlite3')
-          seller_names = {row[0]: row[1] for row in db.execute('select seller_key, seller_name from sellers')}
-          products = {row[0]: row[1] for row in db.execute('select product_key, model_name from products')}
-          alias_rows = db.execute('select seller_name, aliases from official_sellers').fetchall()
+          def read_master(name):
+              with open(f'masters/{name}_master.csv', newline='', encoding='utf-8-sig') as f:
+                  return list(csv.DictReader(f))
+          model_master, seller_master, channel_master = (read_master(n) for n in ('model','seller','channel'))
+          focus = {r['product_key']: r.get('short_name') or r['model_name'] for r in model_master
+                   if r.get('product_key') and r.get('active','1') not in ('0','false','False') and r.get('is_focus','1') not in ('0','false','False')}
+          products = {r['product_key']: r['model_name'] for r in model_master if r.get('product_key')}
+          seller_by_key = {r.get('seller_key',''): r for r in seller_master if r.get('seller_key')}
+          seller_names = {r['seller_key']: r.get('seller_name','') for r in seller_master if r.get('seller_key')}
+          channels = {r['channel_key']: r.get('public_group') or '비인증점' for r in channel_master if r.get('channel_key')}
+          alias_rows = [(r.get('seller_name',''),r.get('aliases','')) for r in seller_master if r.get('aliases')]
           official_aliases = []
           for official, aliases in alias_rows:
               short = {'쇼마젠시':'쇼마', '올인포케이':'올인포', 'DMAC':'디맥', '제이유디지탈':'제이유', '포디아이':'포디', '엠디텍':'엠디텍', '쿠팡':'쿠팡'}[official]
               official_aliases.extend((alias.strip().lower(), short) for alias in (aliases or '').split(',') if alias.strip())
           def classify(row, seller):
               channel = row.get('channel_key')
-              if channel == 'samsung_com': return '삼성닷컴'
-              if channel == 'coupang': return '쿠팡'
+              master = seller_by_key.get(row.get('seller_key',''), {})
+              mastered = master.get('public_group','')
+              if mastered in ('SOP','쿠팡','해외직구','비인증점','삼성닷컴'): return mastered
+              if channel in channels and channels[channel] in ('쿠팡','삼성닷컴'): return channels[channel]
               if '얼리텍' in seller or '해외직구' in row.get('condition_text','') or '직구' in row.get('condition_text',''): return '해외직구'
               normalized = seller.lower().replace(' ', '')
               for alias, short in official_aliases:
@@ -76,6 +74,8 @@ jobs:
                   if any(term in evidence for term in ('블로그','커뮤니티','카페 게시글')): return '오프라인 매장가 근거 확인'
                   return '온라인몰'
               return '온라인몰'
+          def field(row, *keys):
+              return next((row[k] for k in keys if row.get(k) not in (None, '')), '')
           out = []
           for row in source['prices']:
               key = row.get('product_key')
@@ -104,6 +104,13 @@ jobs:
                           'verification_status': row.get('verification_status'),
                           'is_excluded': row.get('is_excluded'),
                           'stock_status': row.get('stock_status',''),
+                          'business_info': field(row,'business_info','business_information','사업자정보'),
+                          'return_shipping_fee': field(row,'return_shipping_fee','return_fee','반품비'),
+                          'product_condition': field(row,'product_condition','product_status','상품상태'),
+                          'import_route': field(row,'import_route','import_path','수입경로'),
+                          'catalog_rank': field(row,'catalog_rank','catalog_position','카탈로그순위'),
+                          'verification_level': field(row,'verification_level','confidence_level','확인수준'),
+                          'option_details': field(row,'option_details','option_detail','옵션상세'),
                           'condition_text': row.get('condition_text','')})
           events = [{'model_name': e.get('model_name'), 'observed_at': e.get('observed_at'),
                      'external_channel': e.get('external_channel'), 'difference': e.get('difference')}
