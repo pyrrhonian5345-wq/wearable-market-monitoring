@@ -1,23 +1,23 @@
-﻿product_key,model_name,short_name,variant,is_focus,active
-airpods_pro3,에어팟 프로3,에어팟 프로3,,0,1
-apple_watch_se3_40,애플워치 SE3,애플워치 SE3,40mm,0,1
-apple_watch_series12_42,애플워치 시리즈12,애플워치 시리즈12,42mm,0,1
-bose_qc_ultra2,보스 QC 울트라2,보스 QC 울트라2,,0,1
-galaxy_buds3_fe,갤럭시 버즈3 FE,버즈3 FE,,1,1
-galaxy_buds4,갤럭시 버즈4,버즈4,,1,1
-galaxy_buds4_pro,갤럭시 버즈4 프로,버즈4 프로,,1,1
-galaxy_buds_on,갤럭시 버즈 온,버즈 온,,1,1
-galaxy_watch8,갤럭시 워치8,갤럭시 워치8 (구형 통합키),,0,0
-galaxy_watch8_40_bt,갤럭시 워치8,워치8 40mm 블루투스,40mm BT,1,1
-galaxy_watch8_40_lte,갤럭시 워치8,워치8 40mm LTE,40mm LTE,1,1
-galaxy_watch8_44_bt,갤럭시 워치8,워치8 44mm 블루투스,44mm BT,1,1
-galaxy_watch8_44_lte,갤럭시 워치8,워치8 44mm LTE,44mm LTE,1,1
-galaxy_watch8_classic,갤럭시 워치8 클래식,갤럭시 워치8 클래식 (구형 통합키),,0,0
-galaxy_watch8_classic_46_bt,갤럭시 워치8 클래식,워치8 클래식 46mm 블루투스,46mm BT,1,1
-galaxy_watch8_classic_46_lte,갤럭시 워치8 클래식,워치8 클래식 46mm LTE,46mm LTE,1,1
-galaxy_watch9_40_bt,갤럭시 워치9,워치9 40mm 블루투스,40mm BT,1,1
-galaxy_watch9_40_lte,갤럭시 워치9,워치9 40mm LTE,40mm LTE,1,1
-galaxy_watch9_44_bt,갤럭시 워치9,워치9 44mm 블루투스,44mm BT,1,1
-galaxy_watch9_44_lte,갤럭시 워치9,워치9 44mm LTE,44mm LTE,1,1
-galaxy_watch_ultra2_47_lte,갤럭시 워치 울트라2,워치 울트라2,47mm LTE,1,1
-sony_wf_1000xm6,소니 WF-1000XM6,소니 WF-1000XM6,,0,1
+﻿product_key,model_name,short_name,variant,is_focus,active,display_order
+galaxy_buds4_pro,갤럭시 버즈4 프로,버즈4 프로,,1,1,1
+galaxy_buds4,갤럭시 버즈4,버즈4,,1,1,2
+galaxy_buds_on,갤럭시 버즈 온,버즈 온,,1,1,3
+galaxy_buds3_fe,갤럭시 버즈3 FE,버즈3 FE,,1,1,4
+galaxy_watch_ultra2_47_lte,갤럭시 워치 울트라2,워치 울트라2,47mm LTE,1,1,5
+galaxy_watch9_44_bt,갤럭시 워치9,워치9 44mm BT,44mm BT,1,1,6
+galaxy_watch9_44_lte,갤럭시 워치9,워치9 44mm LTE,44mm LTE,1,1,7
+galaxy_watch9_40_bt,갤럭시 워치9,워치9 40mm BT,40mm BT,1,1,8
+galaxy_watch9_40_lte,갤럭시 워치9,워치9 40mm LTE,40mm LTE,1,1,9
+galaxy_watch8_classic_46_bt,갤럭시 워치8 클래식,워치8 클래식 46mm BT,46mm BT,1,1,10
+galaxy_watch8_classic_46_lte,갤럭시 워치8 클래식,워치8 클래식 46mm LTE,46mm LTE,1,1,11
+galaxy_watch8_44_bt,갤럭시 워치8,워치8 44mm BT,44mm BT,1,1,12
+galaxy_watch8_44_lte,갤럭시 워치8,워치8 44mm LTE,44mm LTE,1,1,13
+galaxy_watch8_40_bt,갤럭시 워치8,워치8 40mm BT,40mm BT,1,1,14
+galaxy_watch8_40_lte,갤럭시 워치8,워치8 40mm LTE,40mm LTE,1,1,15
+airpods_pro3,에어팟 프로3,에어팟 프로3,,0,1,999
+apple_watch_se3_40,애플워치 SE3,애플워치 SE3,40mm,0,1,999
+apple_watch_series12_42,애플워치 시리즈12,애플워치 시리즈12,42mm,0,1,999
+bose_qc_ultra2,보스 QC 울트라2,보스 QC 울트라2,,0,1,999
+galaxy_watch8,갤럭시 워치8,갤럭시 워치8 (구형 통합키),,0,0,999
+galaxy_watch8_classic,갤럭시 워치8 클래식,갤럭시 워치8 클래식 (구형 통합키),,0,0,999
+sony_wf_1000xm6,소니 WF-1000XM6,소니 WF-1000XM6,,0,1,999

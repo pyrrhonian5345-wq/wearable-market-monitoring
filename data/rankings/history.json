@@ -1,0 +1,130 @@
+[
+  {
+    "observed_at": "2026-12-20T10:55:00+09:00",
+    "source_note": "사용자 제공 네이버 가격비교 확인값",
+    "catalog_seller_list_includes_ads": false,
+    "models": [
+      {
+        "product_key": "galaxy_buds4_pro",
+        "model": "버즈4 프로",
+        "sop_ad_status": "present",
+        "sop_ads": [
+          {
+            "seller": "엠디텍",
+            "rank_start": 1,
+            "rank_end": 2
+          }
+        ],
+        "organic_rank": null,
+        "competitor_ads": [
+          "쿠팡",
+          "크로켓 · 해외직구"
+        ],
+        "competitor_position_note": "SOP 광고 1~2위 뒤에 노출"
+      },
+      {
+        "product_key": "galaxy_buds4",
+        "model": "버즈4",
+        "sop_ad_status": "present",
+        "sop_ads": [
+          {
+            "seller": "포디아이",
+            "rank_start": 1,
+            "rank_end": 2
+          }
+        ],
+        "organic_rank": null,
+        "competitor_ads": [
+          "크로켓 · 해외직구"
+        ],
+        "competitor_position_note": "SOP 광고 1~2위 뒤에 노출"
+      },
+      {
+        "product_key": "galaxy_buds_on",
+        "model": "버즈 온",
+        "sop_ad_status": "unknown",
+        "sop_ads": [],
+        "organic_rank": null,
+        "competitor_ads": [],
+        "competitor_position_note": ""
+      },
+      {
+        "product_key": "galaxy_buds3_fe",
+        "model": "버즈3 FE",
+        "sop_ad_status": "unknown",
+        "sop_ads": [],
+        "organic_rank": null,
+        "competitor_ads": [],
+        "competitor_position_note": ""
+      },
+      {
+        "product_key": "galaxy_watch_ultra2_47_lte",
+        "model": "워치 울트라2",
+        "sop_ad_status": "unknown",
+        "sop_ads": [],
+        "organic_rank": null,
+        "competitor_ads": [],
+        "competitor_position_note": ""
+      },
+      {
+        "product_key": "galaxy_watch9",
+        "model": "워치9",
+        "sop_ad_status": "present",
+        "sop_ads": [
+          {
+            "seller": "DMAC",
+            "rank_start": null,
+            "rank_end": null
+          },
+          {
+            "seller": "쇼마젠시",
+            "rank_start": null,
+            "rank_end": null
+          },
+          {
+            "seller": "올인포케이",
+            "rank_start": null,
+            "rank_end": null
+          }
+        ],
+        "organic_rank": null,
+        "competitor_ads": [],
+        "competitor_position_note": "SOP 광고 독점 상위"
+      },
+      {
+        "product_key": "galaxy_watch8",
+        "model": "워치8",
+        "sop_ad_status": "unknown",
+        "sop_ads": [],
+        "organic_rank": null,
+        "competitor_ads": [],
+        "competitor_position_note": ""
+      },
+      {
+        "product_key": "galaxy_watch8_classic",
+        "model": "워치8 클래식",
+        "sop_ad_status": "present",
+        "sop_ads": [
+          {
+            "seller": "쇼마젠시",
+            "rank_start": null,
+            "rank_end": null
+          },
+          {
+            "seller": "DMAC",
+            "rank_start": null,
+            "rank_end": null
+          },
+          {
+            "seller": "올인포케이",
+            "rank_start": null,
+            "rank_end": null
+          }
+        ],
+        "organic_rank": null,
+        "competitor_ads": [],
+        "competitor_position_note": "SOP 광고 독점 상위"
+      }
+    ]
+  }
+]

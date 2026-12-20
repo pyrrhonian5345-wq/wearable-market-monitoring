@@ -33,6 +33,7 @@ jobs:
           mkdir -p site/dashboard site/data/rankings
           cp dashboard/index.html site/dashboard/index.html
           cp data/rankings/latest.json site/data/rankings/latest.json
+          cp data/rankings/history.json site/data/rankings/history.json
           python3 - <<'PY'
           import csv, json, sqlite3
           from pathlib import Path
@@ -55,17 +56,27 @@ jobs:
               short = next((v for k,v in official_short.items() if k.lower().replace(' ','') in searchable), None)
               if not short: continue
               official_aliases.extend((alias.strip().lower(), short) for alias in (aliases or '').split(',') if alias.strip())
-          def classify(row, seller):
+          def classify(row, seller, product_key):
               channel = row.get('channel_key')
               master = seller_by_key.get(row.get('seller_key',''), {})
               mastered = master.get('public_group','')
-              if mastered in ('SOP','쿠팡','해외직구','비인증점','삼성닷컴'): return mastered
+              if mastered in ('쿠팡','해외직구','비인증점','삼성닷컴'): return mastered
+              if mastered == 'SOP':
+                  family = 'buds' if product_key.startswith('galaxy_buds') else ('watch' if product_key.startswith('galaxy_watch') else 'all')
+                  scope = master.get('product_scope') or 'all'
+                  if family != 'all' and scope not in ('all', family): return '비인증점'
+                  return 'SOP'
               if channel in channels and channels[channel] in ('쿠팡','삼성닷컴'): return channels[channel]
               if '얼리텍' in seller or '해외직구' in row.get('condition_text','') or '직구' in row.get('condition_text',''): return '해외직구'
               normalized = seller.lower().replace(' ', '')
               for alias, short in official_aliases:
                   if alias.replace(' ', '') in normalized:
-                      return '쿠팡' if short == '쿠팡' else 'SOP'
+                      if short == '쿠팡': return '쿠팡'
+                      if product_key.startswith('galaxy_buds'):
+                          return 'SOP' if short in ('제이유','포디','엠디텍') else '비인증점'
+                      if product_key.startswith('galaxy_watch'):
+                          return 'SOP' if short in ('쇼마','디맥','올인포') else '비인증점'
+                      return 'SOP'
               return '비인증점'
           def resolved_seller(seller):
               # The merchant behind Gmarket's 삼성디지탈파크 storefront was verified as 올인포케이.
@@ -91,7 +102,7 @@ jobs:
               if not price and not row.get('stock_status'):
                   continue
               seller = resolved_seller(row.get('seller_name') or seller_names.get(row.get('seller_key')) or '')
-              group = classify(row, seller)
+              group = classify(row, seller, key)
               route_type = route(channel, row)
               benefit_text = ' '.join([row.get('condition_text',''), row.get('promotion_text','')])
               pickup = '무료 픽업' if ('픽업' in benefit_text and '무료' in benefit_text) else ('픽업 혜택' if '픽업' in benefit_text else '')
@@ -125,8 +136,10 @@ jobs:
                              'coverage': source.get('manifest',{}).get('coverage',{})}
           public_models = [{'product_key': r['product_key'], 'model_name': r['model_name'],
                             'short_name': r.get('short_name') or r['model_name'], 'variant': r.get('variant',''),
-                            'is_focus': r.get('is_focus','1'), 'active': r.get('active','1')}
+                            'is_focus': r.get('is_focus','1'), 'active': r.get('active','1'),
+                            'display_order': r.get('display_order','999')}
                            for r in model_master if r.get('product_key') in focus]
+          public_models.sort(key=lambda r: int(r['display_order']))
           Path('site/data/combined.json').write_text(json.dumps({'prices':out,'events':events,'manifest':public_manifest,'models':public_models}, ensure_ascii=False))
           PY
           cat > site/index.html <<'EOF'
