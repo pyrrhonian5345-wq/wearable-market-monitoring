@@ -34,7 +34,7 @@ KEY_TO_SELLER = {
     'gmarket_allinfok_': '올인포케이', 'naver_allinfok_': '올인포케이',
     'gmarket_samsungdigitalpark_': '올인포케이', 'gmarket_twoplus': 'two-plus',
     'gmarket_hongkongphone_': 'HKPHONE', 'naver_hkphone_': 'HKPHONE',
-    'gmarket_official_': 'G마켓 공식 상품', 'gmarket_official_watch9': 'G마켓 공식 상품',
+    'gmarket_official_watch9': 'G마켓 공식 상품', 'gmarket_official_': 'G마켓 공식 상품',
     '11st_official_': '11번가 공식 상품', 'gmarket_shinsegaemall_': '신세계몰',
     'ssg_samsungyk_': '(주)삼성전자YK', 'gmarket_ritemz_': '리템즈',
     'naver_gaegaetong_': '가개통 매물', 'kakao_tshopping_': '오늘의쇼핑',
@@ -102,7 +102,10 @@ def main():
     by_model_key = {r.get('model_key', ''): r for r in models_raw}
     models = []
     for order, key in enumerate(DISPLAY_ORDER, 1):
-        source_key = 'galaxy_watch_ultra2' if key == 'galaxy_watch_ultra2_47_lte' else key
+        source_key = key
+        if key == 'galaxy_watch_ultra2_47_lte': source_key = 'galaxy_watch_ultra2'
+        elif key == 'galaxy_watch8_40_bt': source_key = 'galaxy_watch8'
+        elif key == 'galaxy_watch8_classic_46_bt': source_key = 'galaxy_watch8_classic'
         m = by_model_key.get(source_key)
         if not m:
             continue
@@ -126,6 +129,8 @@ def main():
     prices = []
     for r in raw:
         key = KEY_ALIASES.get(r.get('product_key', ''), r.get('product_key', ''))
+        if key not in model_by_key:
+            continue
         seller = seller_for(r.get('seller_key', ''))
         channel = channel_group({**r, 'product_key': key}, seller)
         model = model_by_key.get(key)
