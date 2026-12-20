@@ -61,6 +61,14 @@ jobs:
               master = seller_by_key.get(row.get('seller_key',''), {})
               mastered = master.get('public_group','')
               normalized = seller.lower().replace(' ', '')
+              family = 'buds' if product_key.startswith('galaxy_buds') else ('watch' if product_key.startswith('galaxy_watch') else 'all')
+              family_sellers = {
+                  'buds': ('제이유','judigital','포디아이','fodi','엠디텍','mdtech'),
+                  'watch': ('쇼마젠시','쇼마','dmac','디맥','올인포')
+              }
+              for allowed_family, terms in family_sellers.items():
+                  if any(term in normalized for term in terms):
+                      return 'SOP' if family == allowed_family else '비인증점'
               # A verified seller identity can override a storefront-level alias
               # (for example, Gmarket 삼성디지탈파크 -> 올인포케이).
               for alias, short in official_aliases:
@@ -73,7 +81,6 @@ jobs:
                       return 'SOP'
               if mastered in ('쿠팡','해외직구','비인증점','삼성닷컴'): return mastered
               if mastered == 'SOP':
-                  family = 'buds' if product_key.startswith('galaxy_buds') else ('watch' if product_key.startswith('galaxy_watch') else 'all')
                   scope = master.get('product_scope') or 'all'
                   if family != 'all' and scope not in ('all', family): return '비인증점'
                   return 'SOP'
