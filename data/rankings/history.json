@@ -388,5 +388,190 @@
         ]
       }
     ]
+  },
+  {
+    "observed_at": "2026-12-21T23:59:00+09:00",
+    "models": [
+      {
+        "product_key": "galaxy_buds4_pro",
+        "model_name": "버즈4 프로",
+        "exposures": [
+          {
+            "seller": "엠디텍",
+            "rank": 1,
+            "is_ad": true,
+            "price": 359000
+          },
+          {
+            "seller": "카탈로그",
+            "rank": 1,
+            "is_ad": false,
+            "price": 314470
+          },
+          {
+            "seller": "제이유디지탈",
+            "rank": 5,
+            "is_ad": false,
+            "price": 359000
+          }
+        ]
+      },
+      {
+        "product_key": "galaxy_buds4",
+        "model_name": "버즈4",
+        "exposures": [
+          {
+            "seller": "포디아이",
+            "rank": 1,
+            "is_ad": true,
+            "price": 259000
+          },
+          {
+            "seller": "카탈로그",
+            "rank": 1,
+            "is_ad": false,
+            "price": 221000
+          },
+          {
+            "seller": "엠디텍",
+            "rank": 4,
+            "is_ad": false,
+            "price": 259000
+          }
+        ]
+      },
+      {
+        "product_key": "galaxy_buds_on",
+        "model_name": "버즈 온",
+        "exposures": [
+          {
+            "seller": "제이유디지탈",
+            "rank": 1,
+            "is_ad": true,
+            "price": 299000
+          },
+          {
+            "seller": "카탈로그",
+            "rank": 1,
+            "is_ad": false,
+            "price": 298660
+          }
+        ]
+      },
+      {
+        "product_key": "galaxy_buds3_fe",
+        "model_name": "버즈3 FE",
+        "exposures": [
+          {
+            "seller": "포디아이",
+            "rank": 1,
+            "is_ad": false,
+            "price": 159000
+          },
+          {
+            "seller": "카탈로그",
+            "rank": 2,
+            "is_ad": false,
+            "price": 132870
+          },
+          {
+            "seller": "제이유디지탈",
+            "rank": 3,
+            "is_ad": false,
+            "price": 159000
+          }
+        ]
+      },
+      {
+        "product_key": "galaxy_watch_ultra2",
+        "model_name": "워치 울트라2",
+        "exposures": [
+          {
+            "seller": "DMAC",
+            "rank": 1,
+            "is_ad": true,
+            "price": 969100
+          },
+          {
+            "seller": "올인포케이",
+            "rank": 1,
+            "is_ad": false,
+            "price": 969100
+          },
+          {
+            "seller": "쇼마젠시",
+            "rank": 5,
+            "is_ad": false,
+            "price": 969100
+          }
+        ]
+      },
+      {
+        "product_key": "galaxy_watch9",
+        "model_name": "워치9",
+        "exposures": [
+          {
+            "seller": "DMAC",
+            "rank": 1,
+            "is_ad": true,
+            "price": 499000
+          },
+          {
+            "seller": "올인포케이",
+            "rank": 1,
+            "is_ad": false,
+            "price": 499000
+          },
+          {
+            "seller": "쇼마젠시",
+            "rank": 3,
+            "is_ad": false,
+            "price": 499000
+          }
+        ]
+      },
+      {
+        "product_key": "galaxy_watch8",
+        "model_name": "워치8",
+        "exposures": [
+          {
+            "seller": "DMAC",
+            "rank": 1,
+            "is_ad": true,
+            "price": 388760
+          },
+          {
+            "seller": "올인포케이",
+            "rank": 1,
+            "is_ad": false,
+            "price": 388760
+          }
+        ]
+      },
+      {
+        "product_key": "galaxy_watch8_classic",
+        "model_name": "워치8 클래식",
+        "exposures": [
+          {
+            "seller": "올인포케이",
+            "rank": 1,
+            "is_ad": true,
+            "price": 527940
+          },
+          {
+            "seller": "DMAC",
+            "rank": 2,
+            "is_ad": true,
+            "price": 527940
+          },
+          {
+            "seller": "쇼마젠시",
+            "rank": 5,
+            "is_ad": false,
+            "price": 527940
+          }
+        ]
+      }
+    ]
   }
 ]
