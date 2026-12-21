@@ -1,12 +1,9 @@
-model_key,model_name,category,model_code,list_price_krw,focus,excluded,notes
+﻿model_key,model_name,category,model_code,list_price_krw,focus,excluded,notes
 galaxy_buds4_pro,갤럭시 버즈4 프로,버즈,SM-R640N,359000,1,0,해외직구 SM-R640 구분
 galaxy_buds4,갤럭시 버즈4,버즈,SM-R540N,259000,1,0,"SOP 248,900원은 종료된 10,000원 쿠폰 포함 표기라 실적용가 미확정(2026-12-21 버드)"
 galaxy_buds_on,갤럭시 버즈 온,버즈,SM-U600N,330000,1,0,"정가 330,000·SOP/삼성닷컴 299,000(2026-12-21 버드 검색노출)"
 galaxy_buds3_fe,갤럭시 버즈3 FE,버즈,SM-R420N,159000,1,0,"SOP 148,900원은 종료된 10,000원 쿠폰 포함 표기라 실적용가 미확정, 삼성닷컴 139,000(2026-12-21 버드)"
 galaxy_watch_ultra2,갤럭시 워치 울트라2,워치,,969100,1,0,"47mm LTE 기준, BT 표기 행은 통신방식 상이 주의(2026-12-21 버드)"
-galaxy_watch9,갤럭시 워치9,워치,,499000,1,0,40mm BT 기준 44mm 539000
-galaxy_watch8,갤럭시 워치8,워치,,,1,0,40/44mm 옵션 구분
-galaxy_watch8_classic,갤럭시 워치8 클래식,워치,,569000,1,0,"46mm BT 정가 569,000·SOP 쿠폰가 507,940~512,100(2026-12-21 버드 검색노출)"
 galaxy_watch9_40_bt,갤럭시 워치9 40mm 블루투스,워치,,499000,1,0,사이즈·통신 구분
 galaxy_watch9_40_lte,갤럭시 워치9 40mm LTE,워치,,,1,0,사이즈·통신 구분
 galaxy_watch9_44_bt,갤럭시 워치9 44mm 블루투스,워치,,539000,1,0,사이즈·통신 구분
