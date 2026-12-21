@@ -9,6 +9,9 @@ PRICE_FILE = ROOT / 'data/prices.csv'
 COMBINED_FILE = ROOT / 'data/combined.json'
 MODEL_FILE = ROOT / 'masters/model_master.csv'
 SELLER_FILE = ROOT / 'masters/seller_master.csv'
+AD_FILE = ROOT / 'data/ad_exposure.csv'
+RANK_LATEST_FILE = ROOT / 'data/rankings/latest.json'
+RANK_HISTORY_FILE = ROOT / 'data/rankings/history.json'
 
 DISPLAY_ORDER = [
     'galaxy_buds4_pro', 'galaxy_buds4', 'galaxy_buds_on', 'galaxy_buds3_fe',
@@ -97,7 +100,58 @@ def source_type(channel_key, row):
     return '온라인몰'
 
 
+def rank_snapshot(rows):
+    if not rows:
+        return None
+    dates = sorted({r.get('observed_at', '')[:10] for r in rows if r.get('observed_at')})
+    if not dates:
+        return None
+    day = dates[-1]
+    on_day = [r for r in rows if r.get('observed_at', '').startswith(day)]
+    groups = {}
+    for r in on_day:
+        key = r.get('model', '')
+        item = groups.setdefault(key, {'product_key': '', 'model': key, 'sop_ads': [], 'competitor_ads': []})
+        rank = int(r.get('ad_rank') or 99)
+        seller = r.get('seller', '')
+        kind = 'overseas' if any(x in seller for x in ('크로켓', '얼리텍', 'HKPHONE')) else ('coupang' if '쿠팡' in seller else 'sop')
+        item['sop_ad_status'] = 'present'
+        if kind == 'sop':
+            item['sop_ads'].append({'seller': seller, 'rank_start': rank, 'rank_end': rank})
+        else:
+            item['competitor_ads'].append(seller + (' · 해외직구' if kind == 'overseas' else ''))
+    for item in groups.values():
+        item['product_key'] = next((k for k, v in {
+            'galaxy_buds4_pro': '버즈4 프로', 'galaxy_buds4': '버즈4', 'galaxy_buds_on': '버즈 온',
+            'galaxy_buds3_fe': '버즈3 FE', 'galaxy_watch_ultra2_47_lte': '워치 울트라2',
+            'galaxy_watch9': '워치9', 'galaxy_watch8': '워치8',
+            'galaxy_watch8_classic': '워치8 클래식'}.items() if v == item['model']), '')
+        item['sop_ads'] = list({(x['seller'], x['rank_start'], x['rank_end']): x for x in item['sop_ads']}.values())
+        item['sop_ads'].sort(key=lambda x: (x['rank_start'], x['seller']))
+        item['competitor_ads'] = sorted(set(item['competitor_ads']))
+        item['organic_rank'] = None
+        item['competitor_position_note'] = ''
+    latest_time = max(str(r.get('observed_at', '')) for r in on_day).replace(' ', 'T')
+    return {'observed_at': latest_time + ':00+09:00',
+            'source_note': 'data/ad_exposure.csv', 'catalog_seller_list_includes_ads': False,
+            'models': list(groups.values())}
+
+
+def build_rankings():
+    ad_rows = read_csv(AD_FILE) if AD_FILE.exists() else []
+    snapshot = rank_snapshot(ad_rows)
+    if not snapshot:
+        return
+    history = json.loads(RANK_HISTORY_FILE.read_text(encoding='utf-8')) if RANK_HISTORY_FILE.exists() else []
+    by_day = {str(x.get('observed_at', ''))[:10]: x for x in history if x.get('observed_at')}
+    by_day[snapshot['observed_at'][:10]] = snapshot
+    history = [by_day[k] for k in sorted(by_day)]
+    RANK_HISTORY_FILE.write_text(json.dumps(history, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    RANK_LATEST_FILE.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+
+
 def main():
+    build_rankings()
     models_raw = read_csv(MODEL_FILE)
     by_model_key = {r.get('model_key', ''): r for r in models_raw}
     models = []
