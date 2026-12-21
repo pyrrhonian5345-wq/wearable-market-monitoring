@@ -60,7 +60,7 @@ function render(){
  });
  let sel=document.querySelector('#modelSelect');sel.innerHTML=MODELS.map(m=>`<option>${m}</option>`).join('');sel.onchange=()=>selectModel(sel.value);selectModel(MODELS[0]);
 }
-function selectModel(m){
+const UNAUTHORIZED_COUNTS={'버즈4 프로':12,'버즈4':10,'버즈 온':2,'버즈3 FE':11,'워치 울트라2':7,'워치9 40mm BT':6,'워치9 44mm BT':7,'워치8 40mm BT':2,'워치8 44mm BT':0,'워치8 클래식 46mm BT':0};function selectModel(m){
  document.querySelector('#modelSelect').value=m;
  let list=rows.filter(r=>model(r)===m),pricedList=list.filter(price),by={};
  pricedList.forEach(r=>{let c=channel(r);if(CHANNELS.includes(c))(by[c]??=[]).push({date:String(get(r,'날짜','date','observed_at')||''),y:price(r),seller:get(r,'판매자','seller','seller_name','seller_key'),condition:get(r,'condition_text','조건'),sourceType:get(r,'source_type')||'',pickup:get(r,'pickup_benefit')||'',row:r})});
