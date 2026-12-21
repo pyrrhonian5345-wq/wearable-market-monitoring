@@ -210,7 +210,7 @@
     ]
   },
   {
-    "observed_at": "2026-12-21T23:46:00+09:00",
+    "observed_at": "2026-12-21T23:47:00+09:00",
     "source_note": "네이버 가격비교 광고·일반 노출 직접 확인",
     "catalog_seller_list_includes_ads": false,
     "models": [
@@ -229,6 +229,12 @@
             "rank": 5,
             "is_ad": false,
             "price": 335880
+          },
+          {
+            "seller": "카탈로그",
+            "rank": 1,
+            "is_ad": false,
+            "price": 314470
           }
         ]
       },
@@ -247,6 +253,12 @@
             "rank": 4,
             "is_ad": false,
             "price": 249900
+          },
+          {
+            "seller": "카탈로그",
+            "rank": 1,
+            "is_ad": false,
+            "price": 243990
           }
         ]
       },
@@ -259,6 +271,12 @@
             "rank": 1,
             "is_ad": true,
             "price": 299000
+          },
+          {
+            "seller": "카탈로그",
+            "rank": 1,
+            "is_ad": false,
+            "price": 294990
           }
         ]
       },
@@ -277,6 +295,12 @@
             "rank": 3,
             "is_ad": false,
             "price": 159000
+          },
+          {
+            "seller": "카탈로그",
+            "rank": 2,
+            "is_ad": false,
+            "price": 130690
           }
         ]
       },
