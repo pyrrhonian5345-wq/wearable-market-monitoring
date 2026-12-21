@@ -120,7 +120,8 @@ def rank_snapshot(rows):
         family_sop = watch_sop if '워치' in key else buds_sop
         if kind == 'seller' and seller in family_sop:
             item['sop_ad_status'] = 'present'
-            item['sop_ads'].append({'seller': seller, 'rank_start': rank, 'rank_end': rank})
+            item['sop_ads'].append({'seller': seller, 'rank_start': rank, 'rank_end': rank,
+                                    'price': int(r['price']) if r.get('price', '').isdigit() else None})
         else:
             item.setdefault('non_sop_ads', []).append(seller)
             if kind == 'overseas' or kind == 'coupang':

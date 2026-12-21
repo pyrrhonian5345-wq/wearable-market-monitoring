@@ -139,7 +139,8 @@
           {
             "seller": "엠디텍",
             "rank_start": 1,
-            "rank_end": 1
+            "rank_end": 1,
+            "price": 358900
           }
         ],
         "competitor_ads": [],
@@ -154,7 +155,8 @@
           {
             "seller": "포디아이",
             "rank_start": 1,
-            "rank_end": 1
+            "rank_end": 1,
+            "price": 259000
           }
         ],
         "competitor_ads": [],
@@ -169,7 +171,8 @@
           {
             "seller": "쇼마젠시",
             "rank_start": 1,
-            "rank_end": 1
+            "rank_end": 1,
+            "price": 527940
           }
         ],
         "competitor_ads": [],
@@ -184,7 +187,8 @@
           {
             "seller": "제이유디지탈",
             "rank_start": 1,
-            "rank_end": 1
+            "rank_end": 1,
+            "price": 299000
           }
         ],
         "competitor_ads": [],
