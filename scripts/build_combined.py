@@ -109,17 +109,29 @@ def rank_snapshot(rows):
     day = dates[-1]
     on_day = [r for r in rows if r.get('observed_at', '').startswith(day)]
     groups = {}
+    buds_sop = {'엠디텍', '제이유디지탈', '포디아이'}
+    watch_sop = {'쇼마젠시', 'DMAC', '올인포케이'}
     for r in on_day:
         key = r.get('model', '')
         item = groups.setdefault(key, {'product_key': '', 'model': key, 'sop_ads': [], 'competitor_ads': []})
         rank = int(r.get('ad_rank') or 99)
         seller = r.get('seller', '')
-        kind = 'overseas' if any(x in seller for x in ('크로켓', '얼리텍', 'HKPHONE')) else ('coupang' if '쿠팡' in seller else 'sop')
-        item['sop_ad_status'] = 'present'
-        if kind == 'sop':
+        kind = 'overseas' if any(x in seller for x in ('크로켓', '얼리텍', 'HKPHONE')) else ('coupang' if '쿠팡' in seller else 'seller')
+        family_sop = watch_sop if '워치' in key else buds_sop
+        if kind == 'seller' and seller in family_sop:
+            item['sop_ad_status'] = 'present'
             item['sop_ads'].append({'seller': seller, 'rank_start': rank, 'rank_end': rank})
         else:
-            item['competitor_ads'].append(seller + (' · 해외직구' if kind == 'overseas' else ''))
+            item.setdefault('non_sop_ads', []).append(seller)
+            if kind == 'overseas' or kind == 'coupang':
+                item['competitor_ads'].append(seller + (' · 해외직구' if kind == 'overseas' else ''))
+    for item in groups.values():
+        if not item['sop_ads']:
+            item['sop_ad_status'] = 'confirmed_absent'
+        if item.get('non_sop_ads'):
+            item['competitor_ads'] = sorted(set(item['competitor_ads'] + item['non_sop_ads']))
+            del item['non_sop_ads']
+        item['sop_ad_status'] = item.get('sop_ad_status', 'confirmed_absent')
     for item in groups.values():
         item['product_key'] = next((k for k, v in {
             'galaxy_buds4_pro': '버즈4 프로', 'galaxy_buds4': '버즈4', 'galaxy_buds_on': '버즈 온',
@@ -180,6 +192,7 @@ def main():
     sellers = read_csv(SELLER_FILE)
     seller_types = {r.get('seller_name', ''): r.get('seller_type', '') for r in sellers}
     raw = read_csv(PRICE_FILE)
+    ad_exposure = read_csv(AD_FILE) if AD_FILE.exists() else []
     prices = []
     for r in raw:
         key = KEY_ALIASES.get(r.get('product_key', ''), r.get('product_key', ''))
@@ -212,7 +225,8 @@ def main():
     as_of = max((r.get('observed_at', '') for r in raw), default='')
     manifest = {'as_of': as_of, 'source_file': 'data/prices.csv', 'row_count': len(raw),
                 'coverage': {'checked': [], 'unverified': ['이번 CSV에는 조사 범위 manifest가 없어 포함된 관측 행만 반영했습니다.']}}
-    combined = {'prices': prices, 'events': previous.get('events', []), 'manifest': manifest, 'models': models}
+    combined = {'prices': prices, 'events': previous.get('events', []), 'manifest': manifest,
+                'models': models, 'ad_exposure': ad_exposure}
     COMBINED_FILE.write_text(json.dumps(combined, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     print(f"built {COMBINED_FILE}: {len(prices)} price rows, {len(models)} dashboard models, as_of {as_of}")
 

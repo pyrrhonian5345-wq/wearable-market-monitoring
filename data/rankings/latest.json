@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-21T17:00:00+09:00",
+  "observed_at": "2026-12-21T22:35:00+09:00",
   "source_note": "data/ad_exposure.csv",
   "catalog_seller_list_includes_ads": false,
   "models": [
@@ -45,6 +45,32 @@
       ],
       "competitor_ads": [],
       "sop_ad_status": "present",
+      "organic_rank": null,
+      "competitor_position_note": ""
+    },
+    {
+      "product_key": "galaxy_buds_on",
+      "model": "버즈 온",
+      "sop_ads": [
+        {
+          "seller": "제이유디지탈",
+          "rank_start": 1,
+          "rank_end": 1
+        }
+      ],
+      "competitor_ads": [],
+      "sop_ad_status": "present",
+      "organic_rank": null,
+      "competitor_position_note": ""
+    },
+    {
+      "product_key": "galaxy_buds3_fe",
+      "model": "버즈3 FE",
+      "sop_ads": [],
+      "competitor_ads": [
+        "삼성모바일특판"
+      ],
+      "sop_ad_status": "confirmed_absent",
       "organic_rank": null,
       "competitor_position_note": ""
     }
