@@ -404,13 +404,13 @@
           },
           {
             "seller": "카탈로그",
-            "rank": 1,
+            "rank": 2,
             "is_ad": false,
             "price": 314470
           },
           {
             "seller": "제이유디지탈",
-            "rank": 5,
+            "rank": 3,
             "is_ad": false,
             "price": 359000
           }
@@ -429,13 +429,13 @@
           },
           {
             "seller": "카탈로그",
-            "rank": 1,
+            "rank": 2,
             "is_ad": false,
             "price": 221000
           },
           {
             "seller": "엠디텍",
-            "rank": 4,
+            "rank": 3,
             "is_ad": false,
             "price": 259000
           }
@@ -454,7 +454,7 @@
           },
           {
             "seller": "카탈로그",
-            "rank": 1,
+            "rank": 2,
             "is_ad": false,
             "price": 298660
           }
@@ -498,13 +498,13 @@
           },
           {
             "seller": "올인포케이",
-            "rank": 1,
+            "rank": 2,
             "is_ad": false,
             "price": 969100
           },
           {
             "seller": "쇼마젠시",
-            "rank": 5,
+            "rank": 3,
             "is_ad": false,
             "price": 969100
           }
@@ -523,13 +523,13 @@
           },
           {
             "seller": "올인포케이",
-            "rank": 1,
+            "rank": 2,
             "is_ad": false,
             "price": 539000
           },
           {
             "seller": "쇼마젠시",
-            "rank": 2,
+            "rank": 3,
             "is_ad": false,
             "price": 539000
           }
@@ -547,7 +547,7 @@
           },
           {
             "seller": "올인포케이",
-            "rank": 1,
+            "rank": 2,
             "is_ad": false,
             "price": 499000
           },
@@ -565,7 +565,7 @@
         "exposures": [
           {
             "seller": "올인포케이",
-            "rank": 5,
+            "rank": 1,
             "is_ad": false,
             "price": 425880
           }
@@ -583,7 +583,7 @@
           },
           {
             "seller": "올인포케이",
-            "rank": 1,
+            "rank": 2,
             "is_ad": false,
             "price": 388760
           }
@@ -607,7 +607,7 @@
           },
           {
             "seller": "쇼마젠시",
-            "rank": 5,
+            "rank": 3,
             "is_ad": false,
             "price": 527940
           }
