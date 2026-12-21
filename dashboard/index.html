@@ -44,7 +44,7 @@ function renderRankHistory(history){
    const unique=[...new Map(entries.map(x=>[x.kind+'|'+x.name,x])).values()];if(!unique.length)return '<td class="rank-empty">—</td>';return `<td>${unique.map(x=>x.kind==='none'?`<span class="rank-status">${x.name}</span>`:x.kind==='absent'?`<span class="rank-absent">${x.name}</span>`:`<span class="rank-seller" style="--seller-bg:${rankColors[x.kind]||rankColors.unauthorized}">${x.name}${x.price?` ${won(x.price)}`:''}${x.is_ad?'<br><small>(광고)</small>':''}</span>`).join('')}</td>`}).join('');return `<tr><th scope="row">${slot.label}</th>${cells}</tr>`}).join('');
   return `<article class="rankcard"><h3>${label}</h3><div class="ranktable-wrap"><table class="ranktable"><thead><tr><th scope="col">노출 순위</th>${dates.map(d=>`<th scope="col"><span>${d.label}</span><small>${d.weekday}</small></th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></article>`}).join('');
 }
-fetch('https://api.github.com/repos/pyrrhonian5345-wq/wearable-market-monitoring/contents/data/rankings/history.json?ref=main&v='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json'}}).then(r=>r.ok?r.json():Promise.reject()).then(renderRankHistory).catch(()=>renderRankHistory([]));
+fetch('../data/rankings/history.json?v='+Date.now()).then(r=>r.ok?r.json():Promise.reject()).then(renderRankHistory).catch(()=>renderRankHistory([]));
 
 function render(){
  let groups={};rows.forEach(r=>{let m=model(r),c=channel(r),p=price(r);if(!m)return;(groups[m]??={})[c]??=[];groups[m][c].push({p,d:get(r,'observed_at','date'),seller:get(r,'seller','seller_name','seller_key'),row:r})});
