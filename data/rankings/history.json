@@ -512,8 +512,32 @@
         "model": "워치 울트라2"
       },
       {
-        "product_key": "galaxy_watch9",
-        "model_name": "워치9",
+        "product_key": "galaxy_watch9_44_bt",
+        "model": "워치9 44mm BT",
+        "exposures": [
+          {
+            "seller": "DMAC",
+            "rank": 1,
+            "is_ad": true,
+            "price": 539000
+          },
+          {
+            "seller": "올인포케이",
+            "rank": 1,
+            "is_ad": false,
+            "price": 539000
+          },
+          {
+            "seller": "쇼마젠시",
+            "rank": 2,
+            "is_ad": false,
+            "price": 539000
+          }
+        ]
+      },
+      {
+        "product_key": "galaxy_watch9_40_bt",
+        "model": "워치9 40mm BT",
         "exposures": [
           {
             "seller": "DMAC",
@@ -533,12 +557,23 @@
             "is_ad": false,
             "price": 499000
           }
-        ],
-        "model": "워치9"
+        ]
       },
       {
-        "product_key": "galaxy_watch8",
-        "model_name": "워치8",
+        "product_key": "galaxy_watch8_44_bt",
+        "model": "워치8 44mm BT",
+        "exposures": [
+          {
+            "seller": "올인포케이",
+            "rank": 5,
+            "is_ad": false,
+            "price": 425880
+          }
+        ]
+      },
+      {
+        "product_key": "galaxy_watch8_40_bt",
+        "model": "워치8 40mm BT",
         "exposures": [
           {
             "seller": "DMAC",
@@ -552,12 +587,11 @@
             "is_ad": false,
             "price": 388760
           }
-        ],
-        "model": "워치8"
+        ]
       },
       {
-        "product_key": "galaxy_watch8_classic",
-        "model_name": "워치8 클래식",
+        "product_key": "galaxy_watch8_classic_46_bt",
+        "model": "워치8 클래식 46mm BT",
         "exposures": [
           {
             "seller": "올인포케이",
@@ -577,8 +611,7 @@
             "is_ad": false,
             "price": 527940
           }
-        ],
-        "model": "워치8 클래식"
+        ]
       }
     ]
   }

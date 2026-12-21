@@ -35,7 +35,7 @@ function renderRankHistory(history){
  const [yy,mm,dd]=anchor.split('-').map(Number),dates=[];for(let i=6;i>=0;i--){const d=new Date(Date.UTC(yy,mm-1,dd-i));dates.push({key:d.toISOString().slice(0,10),label:new Intl.DateTimeFormat('ko-KR',{timeZone:'UTC',month:'numeric',day:'numeric'}).format(d),weekday:new Intl.DateTimeFormat('ko-KR',{timeZone:'UTC',weekday:'short'}).format(d)})}
  const latest=byDay.get(anchor);document.querySelector('#rankAsOf').textContent=`확인 ${dateTime(latest.observed_at)}`;
  const models=new Map();for(const snap of byDay.values())for(const m of snap.models||[])models.set(m.product_key,m);
- const order=['galaxy_buds4_pro','galaxy_buds4','galaxy_buds_on','galaxy_buds3_fe','galaxy_watch_ultra2_47_lte','galaxy_watch9','galaxy_watch8','galaxy_watch8_classic'];
+ const order=['galaxy_buds4_pro','galaxy_buds4','galaxy_buds_on','galaxy_buds3_fe','galaxy_watch_ultra2_47_lte','galaxy_watch9_44_bt','galaxy_watch9_40_bt','galaxy_watch8_classic_46_bt','galaxy_watch8_44_bt','galaxy_watch8_40_bt'];
  root.innerHTML=order.filter(k=>models.has(k)).map(key=>{const label=models.get(key).model, rows=[];for(let rank=1;rank<=5;rank++)rows.push({rank,label:`${rank}위`});rows.push({rank:null,label:'순위 미확인'});
   const body=rows.map(slot=>{const cells=dates.map(date=>{const snap=byDay.get(date.key),m=(snap?.models||[]).find(x=>x.product_key===key);if(!m)return '<td class="rank-empty">—</td>';let entries=[];
    const exposures=(m.exposures&&m.exposures.length)?m.exposures:(m.sop_ads||[]).map(ad=>({seller:ad.seller,rank:ad.rank_start,rank_end:ad.rank_end,price:ad.price,is_ad:true}));
