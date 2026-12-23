@@ -10408,6 +10408,558 @@
    "is_excluded": "0",
    "exclusion_reason": null,
    "condition_text": "검색노출, SOP 미확인"
+  },
+  {
+   "product_key": "galaxy_buds4_pro",
+   "channel": "네이버",
+   "seller": "제이유디지탈",
+   "seller_key": "naver_제이유디지탈_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "358900",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds4_pro",
+   "channel": "11번가",
+   "seller": "11번가",
+   "seller_key": "11st_11번가_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "319990",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds4_pro",
+   "channel": "G마켓",
+   "seller": "신세계백화점",
+   "seller_key": "gmarket_신세계백화점_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "308420",
+   "url": "https://www.gmarket.co.kr/",
+   "verification_status": "search_exposure",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds4_pro",
+   "channel": "SSG",
+   "seller": "신세계백화점",
+   "seller_key": "ssg_신세계백화점_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "333870",
+   "url": "https://www.ssg.com/",
+   "verification_status": "search_exposure",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds4_pro",
+   "channel": "쿠팡",
+   "seller": "쿠팡",
+   "seller_key": "coupang_쿠팡_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "333870",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds4_pro",
+   "channel": "삼성닷컴",
+   "seller": "삼성닷컴",
+   "seller_key": "samsung_com_삼성닷컴_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "339000",
+   "url": "https://www.samsung.com/sec/event/2026-holiday-sale/",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds4_pro",
+   "channel": "네이버",
+   "seller": "크로켓",
+   "seller_key": "naver_크로켓_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "199400",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "1",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds4",
+   "channel": "11번가",
+   "seller": "11번가",
+   "seller_key": "11st_11번가_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "225440",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds4",
+   "channel": "네이버",
+   "seller": "호갱전자",
+   "seller_key": "naver_호갱전자_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "235000",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds4",
+   "channel": "쿠팡",
+   "seller": "쿠팡",
+   "seller_key": "coupang_쿠팡_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "239000",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds4",
+   "channel": "삼성닷컴",
+   "seller": "삼성닷컴",
+   "seller_key": "samsung_com_삼성닷컴_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "239000",
+   "url": "https://www.samsung.com/sec/event/2026-holiday-sale/",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds4",
+   "channel": "G마켓",
+   "seller": "유피",
+   "seller_key": "gmarket_유피_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "221160",
+   "url": "https://www.gmarket.co.kr/",
+   "verification_status": "search_exposure",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds4",
+   "channel": "네이버",
+   "seller": "엘라컴퍼니",
+   "seller_key": "naver_엘라컴퍼니_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "177510",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "search_exposure",
+   "is_excluded": "1",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds_on",
+   "channel": "네이버",
+   "seller": "포디아이",
+   "seller_key": "naver_포디아이_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "299000",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds_on",
+   "channel": "G마켓",
+   "seller": "삼성스토어YK",
+   "seller_key": "gmarket_삼성스토어YK_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "284050",
+   "url": "https://item.gmarket.co.kr/Item?goodscode=4891120745",
+   "verification_status": "verified",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds_on",
+   "channel": "네이버",
+   "seller": "미립이네",
+   "seller_key": "naver_미립이네_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "296800",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds_on",
+   "channel": "쿠팡",
+   "seller": "쿠팡",
+   "seller_key": "coupang_쿠팡_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "298410",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds3_fe",
+   "channel": "네이버",
+   "seller": "포디아이",
+   "seller_key": "naver_포디아이_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "158900",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds3_fe",
+   "channel": "G마켓",
+   "seller": "신세계백화점",
+   "seller_key": "gmarket_신세계백화점_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "128740",
+   "url": "https://item.gmarket.co.kr/Item?goodscode=4661596371",
+   "verification_status": "verified",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds3_fe",
+   "channel": "네이버",
+   "seller": "미립이네",
+   "seller_key": "naver_미립이네_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "129380",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds3_fe",
+   "channel": "쿠팡",
+   "seller": "쿠팡",
+   "seller_key": "coupang_쿠팡_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "132880",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds3_fe",
+   "channel": "SSG",
+   "seller": "신세계백화점",
+   "seller_key": "ssg_신세계백화점_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "137380",
+   "url": "https://www.ssg.com/",
+   "verification_status": "search_exposure",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds3_fe",
+   "channel": "G마켓",
+   "seller": "얼리텍",
+   "seller_key": "gmarket_얼리텍_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "116500",
+   "url": "https://www.gmarket.co.kr/",
+   "verification_status": "search_exposure",
+   "is_excluded": "1",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_buds3_fe",
+   "channel": "SSG",
+   "seller": "SSG닷컴",
+   "seller_key": "ssg_SSG닷컴_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "115350",
+   "url": "https://www.ssg.com/",
+   "verification_status": "search_exposure",
+   "is_excluded": "1",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch_ultra2_47_lte",
+   "channel": "네이버",
+   "seller": "DMAC",
+   "seller_key": "naver_DMAC_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "969100",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch_ultra2_47_lte",
+   "channel": "G마켓",
+   "seller": "베리텍정보통신",
+   "seller_key": "gmarket_베리텍정보통신_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "910960",
+   "url": "https://item.gmarket.co.kr/Item?goodscode=4814329509",
+   "verification_status": "verified",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch_ultra2_47_lte",
+   "channel": "삼성닷컴",
+   "seller": "삼성닷컴",
+   "seller_key": "samsung_com_삼성닷컴_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "939100",
+   "url": "https://www.samsung.com/sec/event/2026-holiday-sale/",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch_ultra2_47_lte",
+   "channel": "G마켓",
+   "seller": "얼리텍",
+   "seller_key": "gmarket_얼리텍_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "640140",
+   "url": "https://www.gmarket.co.kr/",
+   "verification_status": "search_exposure",
+   "is_excluded": "1",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch_ultra2_47_lte",
+   "channel": "네이버",
+   "seller": "Helloglobal",
+   "seller_key": "naver_Helloglobal_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "669000",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "search_exposure",
+   "is_excluded": "1",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch9_44_bt",
+   "channel": "네이버",
+   "seller": "DMAC",
+   "seller_key": "naver_DMAC_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "539000",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch9_44_bt",
+   "channel": "삼성닷컴",
+   "seller": "삼성닷컴",
+   "seller_key": "samsung_com_삼성닷컴_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "509800",
+   "url": "https://www.samsung.com/sec/event/2026-holiday-sale/",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch9_44_lte",
+   "channel": "삼성닷컴",
+   "seller": "삼성닷컴",
+   "seller_key": "samsung_com_삼성닷컴_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "539800",
+   "url": "https://www.samsung.com/sec/event/2026-holiday-sale/",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch9_40_bt",
+   "channel": "네이버",
+   "seller": "DMAC",
+   "seller_key": "naver_DMAC_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "499000",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch9_40_bt",
+   "channel": "삼성닷컴",
+   "seller": "삼성닷컴",
+   "seller_key": "samsung_com_삼성닷컴_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "469100",
+   "url": "https://www.samsung.com/sec/event/2026-holiday-sale/",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch9_40_lte",
+   "channel": "삼성닷컴",
+   "seller": "삼성닷컴",
+   "seller_key": "samsung_com_삼성닷컴_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "499100",
+   "url": "https://www.samsung.com/sec/event/2026-holiday-sale/",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch8_classic_46_bt",
+   "channel": "네이버",
+   "seller": "쇼마젠시",
+   "seller_key": "naver_쇼마젠시_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "527940",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch8_classic_46_bt",
+   "channel": "G마켓",
+   "seller": "셀러허브샵",
+   "seller_key": "gmarket_셀러허브샵_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "406520",
+   "url": "https://www.gmarket.co.kr/",
+   "verification_status": "search_exposure",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch8_classic_46_bt",
+   "channel": "네이버",
+   "seller": "롯데ON",
+   "seller_key": "naver_롯데ON_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "416250",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch8_classic_46_bt",
+   "channel": "쿠팡",
+   "seller": "쿠팡",
+   "seller_key": "coupang_쿠팡_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "507940",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch8_classic_46_bt",
+   "channel": "삼성닷컴",
+   "seller": "삼성닷컴",
+   "seller_key": "samsung_com_삼성닷컴_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "569000",
+   "url": "https://www.samsung.com/sec/event/2026-holiday-sale/",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch8_classic_46_bt",
+   "channel": "11번가",
+   "seller": "얼리텍",
+   "seller_key": "11st_얼리텍_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "379520",
+   "url": "https://www.11st.co.kr/",
+   "verification_status": "search_exposure",
+   "is_excluded": "1",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch8_classic_46_lte",
+   "channel": "11번가",
+   "seller": "삼성디지탈파크",
+   "seller_key": "11st_삼성디지탈파크_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "539550",
+   "url": "https://www.11st.co.kr/",
+   "verification_status": "search_exposure",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch8_40_bt",
+   "channel": "네이버",
+   "seller": "얼리텍",
+   "seller_key": "naver_얼리텍_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "305310",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "search_exposure",
+   "is_excluded": "1",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch8_40_bt",
+   "channel": "네이버",
+   "seller": "디지털스토어9",
+   "seller_key": "naver_디지털스토어9_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "351450",
+   "url": "https://search.shopping.naver.com/catalog/59061283797",
+   "verification_status": "search_exposure",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch8_40_bt",
+   "channel": "삼성닷컴",
+   "seller": "삼성닷컴",
+   "seller_key": "samsung_com_삼성닷컴_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "419000",
+   "url": "https://www.samsung.com/sec/event/2026-holiday-sale/",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
+  },
+  {
+   "product_key": "galaxy_watch8_44_bt",
+   "channel": "삼성닷컴",
+   "seller": "삼성닷컴",
+   "seller_key": "samsung_com_삼성닷컴_20261223_1100",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "comparable_price": "459000",
+   "url": "https://www.samsung.com/sec/event/2026-holiday-sale/",
+   "verification_status": "catalog",
+   "is_excluded": "0",
+   "stock_status": ""
   }
  ],
  "models": [
@@ -10515,6 +11067,125 @@
    "seller": "엠디텍",
    "ad_rank": "1",
    "price": "358900"
+  },
+  {
+   "observed_at": "2026-12-23 11:00",
+   "model": "버즈4 프로",
+   "seller": "제이유디지탈 (광고)",
+   "ad_rank": "1",
+   "price": "358900"
+  },
+  {
+   "observed_at": "2026-12-23 11:00",
+   "model": "버즈4 프로",
+   "seller": "제이유디지탈 (광고)",
+   "ad_rank": "2",
+   "price": "358900"
+  },
+  {
+   "observed_at": "2026-12-23 11:00",
+   "model": "버즈4 프로",
+   "seller": "크로켓 (광고)",
+   "ad_rank": "3",
+   "price": "199400"
+  },
+  {
+   "observed_at": "2026-12-23 11:00",
+   "model": "버즈4 프로",
+   "seller": "쿠팡 (광고)",
+   "ad_rank": "4",
+   "price": "335000"
+  },
+  {
+   "observed_at": "2026-12-23 11:00",
+   "model": "버즈4 프로",
+   "seller": "쿠팡",
+   "ad_rank": "5",
+   "price": "333870"
+  },
+  {
+   "observed_at": "2026-12-23 11:00",
+   "model": "버즈 온",
+   "seller": "포디아이 (광고)",
+   "ad_rank": "1",
+   "price": "299000"
+  },
+  {
+   "observed_at": "2026-12-23 11:00",
+   "model": "버즈 온",
+   "seller": "미립이네",
+   "ad_rank": "2",
+   "price": "296800"
+  },
+  {
+   "observed_at": "2026-12-23 11:00",
+   "model": "버즈 온",
+   "seller": "쿠팡",
+   "ad_rank": "3",
+   "price": "298410"
+  },
+  {
+   "observed_at": "2026-12-23 11:00",
+   "model": "버즈 온",
+   "seller": "맥앤브랜디",
+   "ad_rank": "4",
+   "price": "298990"
+  },
+  {
+   "observed_at": "2026-12-23 11:00",
+   "model": "버즈3 FE",
+   "seller": "포디아이 (광고)",
+   "ad_rank": "1",
+   "price": "158900"
+  },
+  {
+   "observed_at": "2026-12-23 11:00",
+   "model": "버즈3 FE",
+   "seller": "포디아이 (광고)",
+   "ad_rank": "2",
+   "price": "158900"
+  },
+  {
+   "observed_at": "2026-12-23 11:00",
+   "model": "버즈3 FE",
+   "seller": "쿠팡 (광고)",
+   "ad_rank": "3",
+   "price": "132880"
+  },
+  {
+   "observed_at": "2026-12-23 11:00",
+   "model": "버즈3 FE",
+   "seller": "미립이네",
+   "ad_rank": "4",
+   "price": "129380"
+  },
+  {
+   "observed_at": "2026-12-23 11:00",
+   "model": "버즈3 FE",
+   "seller": "포디아이",
+   "ad_rank": "5",
+   "price": "158900"
+  },
+  {
+   "observed_at": "2026-12-23 11:00",
+   "model": "워치8 클래식 46mm BT",
+   "seller": "쿠팡",
+   "ad_rank": "1",
+   "price": "507940"
+  },
+  {
+   "observed_at": "2026-12-23 11:00",
+   "model": "워치8 클래식 46mm BT",
+   "seller": "쇼마젠시",
+   "ad_rank": "2",
+   "price": "527940"
+  },
+  {
+   "observed_at": "2026-12-23 11:00",
+   "model": "워치8 클래식 46mm BT",
+   "seller": "롯데ON",
+   "ad_rank": "3",
+   "price": "416250"
   }
  ],
  "unauthorized_counts": [
@@ -10860,6 +11531,76 @@
    "sop_price": 299000,
    "option": "기본",
    "catalog_url": "https://search.shopping.naver.com/catalog/62160793767",
+   "basis": "naver_catalog_initial"
+  },
+  {
+   "product_key": "galaxy_buds4_pro",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "count": 0,
+   "sellers": [],
+   "sop_seller": "제이유디지탈",
+   "sop_price": 358900,
+   "option": "카탈로그 최초 화면",
+   "basis": "naver_catalog_initial"
+  },
+  {
+   "product_key": "galaxy_buds_on",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "count": 0,
+   "sellers": [],
+   "sop_seller": "포디아이",
+   "sop_price": 299000,
+   "option": "카탈로그 최초 화면",
+   "basis": "naver_catalog_initial"
+  },
+  {
+   "product_key": "galaxy_buds3_fe",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "count": 0,
+   "sellers": [],
+   "sop_seller": "포디아이",
+   "sop_price": 158900,
+   "option": "카탈로그 최초 화면",
+   "basis": "naver_catalog_initial"
+  },
+  {
+   "product_key": "galaxy_watch_ultra2_47_lte",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "count": 0,
+   "sellers": [],
+   "sop_seller": "DMAC",
+   "sop_price": 969100,
+   "option": "카탈로그 최초 화면",
+   "basis": "naver_catalog_initial"
+  },
+  {
+   "product_key": "galaxy_watch9_44_bt",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "count": 0,
+   "sellers": [],
+   "sop_seller": "DMAC",
+   "sop_price": 539000,
+   "option": "카탈로그 최초 화면",
+   "basis": "naver_catalog_initial"
+  },
+  {
+   "product_key": "galaxy_watch9_40_bt",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "count": 0,
+   "sellers": [],
+   "sop_seller": "DMAC",
+   "sop_price": 499000,
+   "option": "카탈로그 최초 화면",
+   "basis": "naver_catalog_initial"
+  },
+  {
+   "product_key": "galaxy_watch8_classic_46_bt",
+   "observed_at": "2026-12-23T11:00:00+09:00",
+   "count": 0,
+   "sellers": [],
+   "sop_seller": "쇼마젠시",
+   "sop_price": 527940,
+   "option": "카탈로그 최초 화면",
    "basis": "naver_catalog_initial"
   }
  ]
