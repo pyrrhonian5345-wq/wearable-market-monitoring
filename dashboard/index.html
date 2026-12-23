@@ -1420,6 +1420,8 @@ fetch("../data/combined.json?v="+Date.now()).then(r=>r.json()).then(d=>{
    }).join(''):`<tr><td colspan="8">선택한 모델(${m})의 ${sSel.value} 관측이 없습니다.</td></tr>`;
  }
  gSel.value='SOP'; fillSellers('포디아이'); draw();
+ let lastModel=mSel?mSel.value:'';
+ setInterval(()=>{if(mSel&&mSel.value&&mSel.value!==lastModel){lastModel=mSel.value;if(gSel.value==='SOP'){const prefer=lastModel.startsWith('워치')?'DMAC':'포디아이';if([...sSel.options].map(o=>o.value).includes(prefer))sSel.value=prefer;}draw();}},300);
  gSel.onchange=()=>{fillSellers();draw();};
  sSel.onchange=draw;
  if(mSel)mSel.addEventListener('change',()=>{if(gSel.value==='SOP'){const m=mSel.value;const prefer=m.startsWith('워치')?'DMAC':'포디아이';const opts=[...sSel.options].map(o=>o.value);if(opts.includes(prefer))sSel.value=prefer;}draw();});
