@@ -12,7 +12,7 @@
 #sellerTable td[contenteditable],#modelTable td[contenteditable]{min-width:90px}
 #sellerTable td[contenteditable]:focus,#modelTable td[contenteditable]:focus{outline:2px solid #7aa2ff;background:#fffbea}
 .rank-seller{display:inline-block;padding:3px 7px;border-radius:7px;background:var(--seller-bg);margin:2px}
-</style><style>th[colspan]{text-align:center}th,td{border-right:1px solid #e9edf3}</style><style>table{border-collapse:collapse}th,td{border:1px solid #d7dde8!important}th[colspan],th[rowspan]{text-align:center;vertical-align:middle}</style><style>#models td{text-align:right}#models td:first-child{text-align:left}thead th{text-align:center!important}</style><style>#models td:nth-child(4),#models td:nth-child(7),#models td:nth-child(11){text-align:left}</style></head><body><h1>갤럭시 웨어러블 시장 모니터링</h1><nav id="masterTabs" style="display:flex;gap:8px;margin:16px 0"><button data-tab="main">시장 모니터링</button><button onclick="document.getElementById('tab-seller-trend').hidden=false">제품/판매자별 가격 추이</button><button data-tab="seller">판매자 마스터</button><button data-tab="model">모델 마스터</button></nav>
+</style><style>th[colspan]{text-align:center}th,td{border-right:1px solid #e9edf3}</style><style>table{border-collapse:collapse}th,td{border:1px solid #d7dde8!important}th[colspan],th[rowspan]{text-align:center;vertical-align:middle}</style><style>#models td{text-align:right}#models td:first-child{text-align:left}thead th{text-align:center!important}</style><style>#models td:nth-child(4),#models td:nth-child(7),#models td:nth-child(11){text-align:left}</style></head><body><h1>갤럭시 웨어러블 시장 모니터링</h1><nav id="masterTabs" style="display:flex;gap:8px;margin:16px 0"><button data-tab="main">시장 모니터링</button><button data-tab="trend">제품/판매자별 가격 추이</button><button data-tab="seller">판매자 마스터</button><button data-tab="model">모델 마스터</button></nav>
 <section id="tab-seller" class="panel" hidden><h2>판매자 마스터</h2><p class="notice">셀을 눌러 수정하고 행을 추가할 수 있습니다. 수정 후 CSV 내려받기로 최종본을 저장해 주세요.</p><button id="addSeller">행 추가</button> <button id="openSeller">로컬 파일 열기</button> <button id="saveSeller">로컬 파일에 저장</button> <button id="dlSeller">CSV 내려받기</button> <button id="bakSeller">사본 저장</button> <button id="restoreSeller">직전 버전 원복</button> <button id="delSeller">선택 행 삭제</button><div class="tablewrap"><table id="sellerTable"></table></div></section>
 <section id="tab-model" class="panel" hidden><h2>모델 마스터</h2><p class="notice">출고가를 직접 수정해 가격과 비교할 수 있습니다. 수정 후 CSV 내려받기로 최종본을 저장해 주세요.</p><button id="addModel">행 추가</button> <button id="openModel">로컬 파일 열기</button> <button id="saveModel">로컬 파일에 저장</button> <button id="dlModel">CSV 내려받기</button> <button id="bakModel">사본 저장</button> <button id="restoreModel">직전 버전 원복</button> <button id="delModel">선택 행 삭제</button><div class="tablewrap"><table id="modelTable"></table></div></section>
 
@@ -85,8 +85,8 @@ fetch('../data/combined.json?v='+Date.now()).then(r=>r.ok?r.json():Promise.rejec
 </script>
 <script>
 (function(){
- const main=[...document.body.children].filter(e=>!['masterTabs','tab-seller','tab-model'].includes(e.id)&&e.tagName!=='H1'&&e.tagName!=='SCRIPT');
- document.querySelectorAll('#masterTabs button').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;main.forEach(e=>e.hidden=t!=='main');document.querySelector('#tab-seller').hidden=t!=='seller';document.querySelector('#tab-model').hidden=t!=='model'});
+ const main=[...document.body.children].filter(e=>!['masterTabs','tab-seller','tab-model','tab-seller-trend'].includes(e.id)&&e.tagName!=='H1'&&e.tagName!=='SCRIPT');
+ document.querySelectorAll('#masterTabs button').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;main.forEach(e=>e.hidden=t!=='main');document.querySelector('#tab-seller').hidden=t!=='seller';document.querySelector('#tab-model').hidden=t!=='model';document.querySelector('#tab-seller-trend').hidden=t!=='trend'});
  function parseCSV(t){let rows=[],row=[],cur='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){let c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){cur+='"';i++}else q=false}else cur+=c}else if(c=='"')q=true;else if(c==','){row.push(cur);cur=''}else if(c=='\n'){row.push(cur);rows.push(row);row=[];cur=''}else if(c!='\r')cur+=c}if(cur||row.length){row.push(cur);rows.push(row)}return rows}
  function render(id,rows,labels){const tb=document.querySelector(id);tb.innerHTML='<thead><tr>'+rows[0].map((c,i)=>`<th>${labels?.[c]||c}</th>`).join('')+'</tr></thead><tbody>'+rows.slice(1).map(r=>'<tr>'+rows[0].map((_,i)=>`<td contenteditable="true">${(r[i]||'').replace(/</g,'&lt;')}</td>`).join('')+'</tr>').join('')+'</tbody>'}
  function download(id,name){const rows=[...document.querySelectorAll(id+' tr')].map(tr=>[...(tr.querySelector('.rowcheck')?[...tr.children].slice(1):tr.children)].map(td=>'"'+td.innerText.replace(/"/g,'""')+'"').join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\n')],{type:'text/csv'}));a.download=name;a.click()}
@@ -1371,4 +1371,43 @@ fetch('../data/combined.json?v='+Date.now()).then(r=>r.ok?r.json():Promise.rejec
     ]
   }
 ]
-;</script><script>fetch('../data/rankings/history.json?v='+Date.now()).then(r=>r.json()).then(renderRankHistory).catch(()=>renderRankHistory(window.__HISTORY||[]))</script><div id="tab-seller-trend" class="tab-panel"><section class="panel"><div class="controls"><h2 style="margin:0">모델 가격 추이</h2><select id="modelSelect" aria-label="모델 선택"></select><span id="period" class="label"></span></div><div class="legend" id="legend"></div><svg class="chart" id="chart" role="img" aria-label="구분자별 가격 시계열 차트"></svg></section><section id="seller-trend"><h2>제품/판매자별 가격 추이</h2><label>판매자 그룹 <select id="st-group"><option>SOP</option><option>비인증점</option><option>해외직구</option><option>가개통</option></select></label> <label>판매자 <select id="st-seller"></select></label> <label>제품 <select id="st-model"></select></label><table border="1"><thead><tr><th>일자</th><th>출고가</th><th>판매가</th><th>차액</th><th>%</th><th>배송비</th><th>반품 교환비</th><th>비고</th></tr></thead><tbody id="st-body"></tbody></table></section></div><script>fetch("../data/combined.json").then(r=>r.json()).then(d=>{let rows=d.prices||d.rows||[];let sellers=[...new Set(rows.map(r=>r.seller_name).filter(Boolean))].sort();let models=[...new Set(rows.map(r=>r.model||r.product_key).filter(Boolean))].sort();let ss=document.getElementById("st-seller"),ms=document.getElementById("st-model");ss.innerHTML=sellers.map(x=>`<option>${x}</option>`).join("");ms.innerHTML=models.map(x=>`<option>${x}</option>`).join("");function draw(){let f=rows.filter(r=>r.seller_name==ss.value&&(r.model||r.product_key)==ms.value);document.getElementById("st-body").innerHTML=f.map(r=>{let ship=r.list_price||"",price=r.benefit_price||r.price||"";let diff=ship&&price?price-ship:"";let pct=ship&&price?((price/ship-1)*100).toFixed(1)+"%":"";return `<tr><td>${(r.observed_at||"").slice(0,10)}</td><td>${ship}</td><td>${price}</td><td>${diff}</td><td>${pct}</td><td>${r.shipping_fee??""}</td><td></td><td>${r.exclusion_reason||r.condition_text||""}</td></tr>`}).join("")}ss.onchange=ms.onchange=draw;draw()})</script></body></html>
+;</script><script>fetch('../data/rankings/history.json?v='+Date.now()).then(r=>r.json()).then(renderRankHistory).catch(()=>renderRankHistory(window.__HISTORY||[]))</script><div id="tab-seller-trend" class="tab-panel" hidden><section class="panel"><div class="controls"><h2 style="margin:0">모델 가격 추이</h2><select id="modelSelect" aria-label="모델 선택"></select><span id="period" class="label"></span></div><div class="legend" id="legend"></div><svg class="chart" id="chart" role="img" aria-label="구분자별 가격 시계열 차트"></svg></section><section id="seller-trend"><h2>제품/판매자별 가격 추이 · <span id="st-model-label">버즈4 프로</span></h2><label>판매자 그룹 <select id="st-group"><option selected>SOP</option><option>비인증점</option><option>해외직구</option><option>가개통</option></select></label> <label>판매자 <select id="st-seller"></select></label><table border="1"><thead><tr><th>일자</th><th>출고가</th><th>판매가</th><th>차액</th><th>%</th><th>배송비</th><th>반품 교환비</th><th>비고</th></tr></thead><tbody id="st-body"></tbody></table></section></div><script>
+fetch("../data/combined.json?v="+Date.now()).then(r=>r.json()).then(d=>{
+ const rows=d.prices||d.rows||[];
+ const SOP=['쇼마젠시','올인포케이','DMAC','제이유디지탈','포디아이','엠디텍'];
+ const LIST={'버즈4 프로':359000,'버즈4':259000,'버즈 온':299000,'버즈3 FE':159000,'워치 울트라2':969100,'워치9 44mm BT':539000,'워치9 44mm LTE':569800,'워치9 40mm BT':499000,'워치9 40mm LTE':529100,'워치8 클래식 46mm BT':569000,'워치8 클래식 46mm LTE':599500,'워치8 44mm BT':459000,'워치8 44mm LTE':489500,'워치8 40mm BT':419000,'워치8 40mm LTE':449900};
+ const sellerOf=r=>String(r.seller||r.seller_name||'').trim();
+ const modelOf=r=>(typeof model==='function'?model(r):'')||r.model||'';
+ const priceOf=r=>Number(r.comparable_price||r.final_price_krw||r.price||r.benefit_price||r.observed_price)||null;
+ function groupOf(r){
+   const name=sellerOf(r), raw=String(r.channel||r['구분자']||'');
+   if(SOP.includes(name)||raw==='SOP'||r.seller_type==='official')return 'SOP';
+   if(/가개통/.test(raw)||/helloglobal|시아폰/i.test(name))return '가개통';
+   if(typeof channel==='function'){const c=channel(r); if(['해외직구','비인증점'].includes(c))return c; return c;}
+   return '비인증점';
+ }
+ const gSel=document.getElementById('st-group'), sSel=document.getElementById('st-seller'), mSel=document.getElementById('modelSelect');
+ const fmt=v=>v==null||v===''?'':new Intl.NumberFormat('ko-KR').format(Number(v));
+ function fillSellers(prefer){
+   const sellers=[...new Set(rows.filter(r=>groupOf(r)===gSel.value).map(sellerOf).filter(n=>n&&n!=='공식판매처'&&!/^[0-9]+$/.test(n)&&!n.includes('_')&&!/^[a-z]+$/.test(n)))].sort((a,b)=>a.localeCompare(b,'ko'));
+   sSel.innerHTML=sellers.map(x=>`<option>${x}</option>`).join('');
+   if(prefer&&sellers.includes(prefer))sSel.value=prefer;
+   else if(gSel.value==='SOP'&&sellers.includes('포디아이'))sSel.value='포디아이';
+ }
+ function draw(){
+   const m=(mSel&&mSel.value)||'버즈4 프로';
+   document.getElementById('st-model-label').textContent=m;
+   const f=rows.filter(r=>groupOf(r)===gSel.value&&sellerOf(r)===sSel.value&&modelOf(r)===m&&priceOf(r))
+     .sort((a,b)=>String(a.observed_at||'').localeCompare(String(b.observed_at||'')));
+   const list=LIST[m]||null;
+   document.getElementById('st-body').innerHTML=f.length?f.map(r=>{
+     const price=priceOf(r), diff=list?price-list:null, pct=list?((price/list-1)*100).toFixed(1).replace('-','△')+'%':'';
+     return `<tr><td>${String(r.observed_at||'').slice(0,16).replace('T',' ')}</td><td>${fmt(list)}</td><td>${fmt(price)}</td><td>${diff==null?'':fmt(diff)}</td><td>${pct}</td><td>${fmt(r.shipping_fee)}</td><td>${fmt(r.return_fee||r.return_exchange_fee)}</td><td>${r.condition_text||''}</td></tr>`;
+   }).join(''):`<tr><td colspan="8">선택한 모델(${m})의 ${sSel.value} 관측이 없습니다.</td></tr>`;
+ }
+ gSel.value='SOP'; fillSellers('포디아이'); draw();
+ gSel.onchange=()=>{fillSellers();draw();};
+ sSel.onchange=draw;
+ if(mSel)mSel.addEventListener('change',draw);
+});
+</script></body></html>
