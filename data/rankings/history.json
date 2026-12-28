@@ -5800,7 +5800,7 @@
   },
   {
     "observed_at": "2026-12-28T08:32:00+09:00",
-    "source_note": "네이버 가격비교 랭킹순 08:32 직접 확인",
+    "source_note": "네이버 가격비교 랭킹순 08:32~08:39 직접 확인, 액세서리 제외 본품 기준",
     "models": [
       {
         "product_key": "galaxy_buds4_pro",
@@ -5923,7 +5923,7 @@
           {
             "seller": "옥션",
             "rank": 6,
-            "price": 36030,
+            "price": 313500,
             "is_ad": false
           }
         ]
@@ -6059,39 +6059,39 @@
         "model": "워치9 40mm BT",
         "exposures": [
           {
-            "seller": "브랜드 카탈로그",
+            "seller": "올인포케이",
             "rank": 1,
-            "price": 395000,
+            "price": 499000,
             "is_ad": false
           },
           {
-            "seller": "삼성닷컴",
+            "seller": "쇼마젠시",
             "rank": 2,
             "price": 499000,
-            "is_ad": true
-          },
-          {
-            "seller": "삼성닷컴",
-            "rank": 3,
-            "price": 499000,
-            "is_ad": true
-          },
-          {
-            "seller": "쿠팡",
-            "rank": 4,
-            "price": 479400,
-            "is_ad": true
-          },
-          {
-            "seller": "브랜드 카탈로그",
-            "rank": 5,
-            "price": 400000,
             "is_ad": false
           },
           {
-            "seller": "옥션",
+            "seller": "DMAC",
+            "rank": 3,
+            "price": 499000,
+            "is_ad": false
+          },
+          {
+            "seller": "G마켓",
+            "rank": 4,
+            "price": 323000,
+            "is_ad": false
+          },
+          {
+            "seller": "DMAC",
+            "rank": 5,
+            "price": 559000,
+            "is_ad": false
+          },
+          {
+            "seller": "얼리텍",
             "rank": 6,
-            "price": 308750,
+            "price": 314900,
             "is_ad": false
           }
         ]
@@ -6101,39 +6101,39 @@
         "model": "워치8 클래식 46mm BT",
         "exposures": [
           {
-            "seller": "캘릭스",
+            "seller": "DMAC",
             "rank": 1,
-            "price": 34900,
-            "is_ad": true
+            "price": 551930,
+            "is_ad": false
           },
           {
-            "seller": "캘릭스",
+            "seller": "올인포케이",
             "rank": 2,
-            "price": 29900,
+            "price": 551930,
             "is_ad": true
           },
           {
-            "seller": "투명샵",
+            "seller": "쇼마젠시",
             "rank": 3,
-            "price": 19900,
+            "price": 551930,
             "is_ad": true
           },
           {
-            "seller": "타임라운지",
+            "seller": "DMAC",
             "rank": 4,
-            "price": 8790,
+            "price": 551930,
             "is_ad": true
           },
           {
-            "seller": "브랜드 카탈로그",
+            "seller": "쿠팡",
             "rank": 5,
             "price": 498000,
             "is_ad": false
           },
           {
-            "seller": "BESTCOMPANY",
+            "seller": "올인포케이",
             "rank": 6,
-            "price": 522000,
+            "price": 551930,
             "is_ad": false
           }
         ]
@@ -6143,40 +6143,40 @@
         "model": "워치8 44mm BT",
         "exposures": [
           {
-            "seller": "브랜드 카탈로그",
+            "seller": "올인포케이",
             "rank": 1,
-            "price": 395460,
-            "is_ad": false
+            "price": 445230,
+            "is_ad": true
           },
           {
-            "seller": "브랜드 카탈로그",
+            "seller": "DMAC",
             "rank": 2,
-            "price": 395460,
+            "price": 445230,
             "is_ad": false
           },
           {
             "seller": "쿠팡",
             "rank": 3,
-            "price": 395460,
-            "is_ad": true
+            "price": 368000,
+            "is_ad": false
           },
           {
             "seller": "쿠팡",
             "rank": 4,
-            "price": 281840,
-            "is_ad": true
+            "price": 368000,
+            "is_ad": false
+          },
+          {
+            "seller": "필소굿일렉 스토어",
+            "rank": 5,
+            "price": 449000,
+            "is_ad": false
           },
           {
             "seller": "쿠팡",
-            "rank": 5,
-            "price": 276110,
-            "is_ad": true
-          },
-          {
-            "seller": "DMAC",
             "rank": 6,
-            "price": 445230,
-            "is_ad": true
+            "price": 395460,
+            "is_ad": false
           }
         ]
       },
@@ -6185,40 +6185,40 @@
         "model": "워치8 40mm BT",
         "exposures": [
           {
-            "seller": "브랜드 카탈로그",
+            "seller": "올인포케이",
             "rank": 1,
-            "price": 359990,
-            "is_ad": false
+            "price": 406430,
+            "is_ad": true
           },
           {
-            "seller": "브랜드 카탈로그",
+            "seller": "올인포케이",
             "rank": 2,
-            "price": 349000,
+            "price": 406430,
             "is_ad": false
           },
           {
-            "seller": "필소굿일렉 스토어",
+            "seller": "올인포케이",
             "rank": 3,
-            "price": 405000,
+            "price": 406430,
             "is_ad": false
           },
           {
-            "seller": "필소굿일렉 스토어",
+            "seller": "DMAC",
             "rank": 4,
-            "price": 405000,
+            "price": 406430,
             "is_ad": false
           },
           {
-            "seller": "쿠팡",
+            "seller": "얼리텍",
             "rank": 5,
-            "price": 368000,
-            "is_ad": true
+            "price": 276900,
+            "is_ad": false
           },
           {
-            "seller": "쿠팡",
+            "seller": "BESTCOMPANY",
             "rank": 6,
-            "price": 368000,
-            "is_ad": true
+            "price": 394000,
+            "is_ad": false
           }
         ]
       }
