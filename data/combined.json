@@ -26164,6 +26164,46 @@
       "url": "",
       "verification_status": "search_only",
       "is_excluded": "0"
+    },
+    {
+      "product_key": "galaxy_watch8_40_bt",
+      "channel": "G마켓",
+      "seller": "폰유즈",
+      "observed_at": "2026-12-31T21:55:00+09:00",
+      "comparable_price": "285510",
+      "url": "https://item.gmarket.co.kr/Item?goodscode=4896592780",
+      "verification_status": "verified",
+      "is_excluded": "0"
+    },
+    {
+      "product_key": "galaxy_buds4_pro",
+      "channel": "카카오 톡딜",
+      "seller": "오늘의 쇼핑",
+      "observed_at": "2027-01-01T00:23:00+09:00",
+      "comparable_price": "317000",
+      "url": "https://store.kakao.com/tshopping/products/824411272",
+      "verification_status": "verified",
+      "is_excluded": "0"
+    },
+    {
+      "product_key": "galaxy_watch_ultra2_47_lte",
+      "channel": "카카오 톡딜",
+      "seller": "삼성스토어YK",
+      "observed_at": "2027-01-01T00:23:00+09:00",
+      "comparable_price": "972800",
+      "url": "https://store.kakao.com/samsungstoreyk/products/808847258",
+      "verification_status": "verified",
+      "is_excluded": "0"
+    },
+    {
+      "product_key": "galaxy_buds_on",
+      "channel": "네이버",
+      "seller": "미립이네",
+      "observed_at": "2027-01-01T00:23:00+09:00",
+      "comparable_price": "291000",
+      "url": "https://smartstore.naver.com/miripp/products/13923590988",
+      "verification_status": "verified",
+      "is_excluded": "0"
     }
   ],
   "models": [
@@ -31710,6 +31750,118 @@
       "seller": "DMAC",
       "ad_rank": "5",
       "price": "406430"
+    },
+    {
+      "observed_at": "2027-01-01 00:23",
+      "model": "버즈4 프로",
+      "seller": "엠디텍",
+      "ad_rank": "2",
+      "price": "338900"
+    },
+    {
+      "observed_at": "2027-01-01 00:23",
+      "model": "버즈4 프로",
+      "seller": "엠디텍",
+      "ad_rank": "5",
+      "price": "338900"
+    },
+    {
+      "observed_at": "2027-01-01 00:23",
+      "model": "버즈4",
+      "seller": "포디아이",
+      "ad_rank": "1",
+      "price": "259000"
+    },
+    {
+      "observed_at": "2027-01-01 00:23",
+      "model": "버즈4",
+      "seller": "포디아이",
+      "ad_rank": "2",
+      "price": "259000"
+    },
+    {
+      "observed_at": "2027-01-01 00:23",
+      "model": "버즈4",
+      "seller": "포디아이",
+      "ad_rank": "5",
+      "price": "259000"
+    },
+    {
+      "observed_at": "2027-01-01 00:23",
+      "model": "버즈3 FE",
+      "seller": "제이유디지탈",
+      "ad_rank": "1",
+      "price": "159000"
+    },
+    {
+      "observed_at": "2027-01-01 00:23",
+      "model": "버즈3 FE",
+      "seller": "제이유디지탈",
+      "ad_rank": "2",
+      "price": "159000"
+    },
+    {
+      "observed_at": "2027-01-01 00:23",
+      "model": "버즈3 FE",
+      "seller": "엠디텍",
+      "ad_rank": "3",
+      "price": "154230"
+    },
+    {
+      "observed_at": "2027-01-01 00:23",
+      "model": "버즈3 FE",
+      "seller": "포디아이",
+      "ad_rank": "5",
+      "price": "154230"
+    },
+    {
+      "observed_at": "2027-01-01 00:23",
+      "model": "워치 울트라2",
+      "seller": "올인포케이",
+      "ad_rank": "1",
+      "price": "969100"
+    },
+    {
+      "observed_at": "2027-01-01 00:23",
+      "model": "워치 울트라2",
+      "seller": "DMAC",
+      "ad_rank": "4",
+      "price": "969100"
+    },
+    {
+      "observed_at": "2027-01-01 00:23",
+      "model": "워치 울트라2",
+      "seller": "DMAC",
+      "ad_rank": "5",
+      "price": "969100"
+    },
+    {
+      "observed_at": "2027-01-01 00:23",
+      "model": "워치 울트라2",
+      "seller": "올인포케이",
+      "ad_rank": "6",
+      "price": "969100"
+    },
+    {
+      "observed_at": "2027-01-01 00:23",
+      "model": "워치9 44mm BT",
+      "seller": "DMAC",
+      "ad_rank": "5",
+      "price": "539000"
+    },
+    {
+      "observed_at": "2027-01-01 00:23",
+      "model": "워치9 44mm BT",
+      "seller": "올인포케이",
+      "ad_rank": "6",
+      "price": "539000"
+    },
+    {
+      "observed_at": "2027-01-01 00:23",
+      "model": "워치9 40mm BT",
+      "seller": "DMAC",
+      "ad_rank": "5",
+      "price": "499000"
     }
   ],
   "unauthorized_counts": [

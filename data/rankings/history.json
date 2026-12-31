@@ -10033,5 +10033,431 @@
         ]
       }
     ]
+  },
+  {
+    "observed_at": "2027-01-01T00:23:00+09:00",
+    "source_note": "네이버 가격비교 본품만 광고+일반 통합 순위 2027-01-01 00:23~00:24 맥미니 Chrome 직접 확인, 액세서리·타사·사이즈/통신 불일치 제외",
+    "models": [
+      {
+        "product_key": "galaxy_buds4_pro",
+        "model": "버즈4 프로",
+        "exposures": [
+          {
+            "seller": "크로켓",
+            "rank": 1,
+            "price": 199900,
+            "is_ad": true
+          },
+          {
+            "seller": "엠디텍",
+            "rank": 2,
+            "price": 338900,
+            "is_ad": true
+          },
+          {
+            "seller": "브랜드 카탈로그",
+            "rank": 3,
+            "price": 323990,
+            "is_ad": false
+          },
+          {
+            "seller": "쿠팡",
+            "rank": 4,
+            "price": 331200,
+            "is_ad": true
+          },
+          {
+            "seller": "엠디텍",
+            "rank": 5,
+            "price": 338900,
+            "is_ad": false
+          },
+          {
+            "seller": "쿠팡",
+            "rank": 6,
+            "price": 333870,
+            "is_ad": true
+          }
+        ]
+      },
+      {
+        "product_key": "galaxy_buds4",
+        "model": "버즈4",
+        "exposures": [
+          {
+            "seller": "포디아이",
+            "rank": 1,
+            "price": 259000,
+            "is_ad": true
+          },
+          {
+            "seller": "포디아이",
+            "rank": 2,
+            "price": 259000,
+            "is_ad": true
+          },
+          {
+            "seller": "브랜드 카탈로그",
+            "rank": 3,
+            "price": 226780,
+            "is_ad": false
+          },
+          {
+            "seller": "쿠팡",
+            "rank": 4,
+            "price": 259000,
+            "is_ad": true
+          },
+          {
+            "seller": "포디아이",
+            "rank": 5,
+            "price": 259000,
+            "is_ad": true
+          },
+          {
+            "seller": "쿠팡",
+            "rank": 6,
+            "price": 261450,
+            "is_ad": true
+          }
+        ]
+      },
+      {
+        "product_key": "galaxy_buds_on",
+        "model": "버즈 온",
+        "exposures": [
+          {
+            "seller": "브랜드 카탈로그",
+            "rank": 1,
+            "price": 291000,
+            "is_ad": false
+          },
+          {
+            "seller": "쿠팡",
+            "rank": 2,
+            "price": 291000,
+            "is_ad": false
+          },
+          {
+            "seller": "맥앤브랜디",
+            "rank": 3,
+            "price": 298990,
+            "is_ad": false
+          },
+          {
+            "seller": "옥션",
+            "rank": 4,
+            "price": 318780,
+            "is_ad": false
+          },
+          {
+            "seller": "롯데ON",
+            "rank": 5,
+            "price": 326400,
+            "is_ad": false
+          },
+          {
+            "seller": "옥션",
+            "rank": 6,
+            "price": 330000,
+            "is_ad": false
+          }
+        ]
+      },
+      {
+        "product_key": "galaxy_buds3_fe",
+        "model": "버즈3 FE",
+        "exposures": [
+          {
+            "seller": "제이유디지탈",
+            "rank": 1,
+            "price": 159000,
+            "is_ad": true
+          },
+          {
+            "seller": "제이유디지탈",
+            "rank": 2,
+            "price": 159000,
+            "is_ad": true
+          },
+          {
+            "seller": "엠디텍",
+            "rank": 3,
+            "price": 154230,
+            "is_ad": false
+          },
+          {
+            "seller": "브랜드 카탈로그",
+            "rank": 4,
+            "price": 131600,
+            "is_ad": false
+          },
+          {
+            "seller": "포디아이",
+            "rank": 5,
+            "price": 154230,
+            "is_ad": false
+          },
+          {
+            "seller": "쿠팡",
+            "rank": 6,
+            "price": 133990,
+            "is_ad": true
+          }
+        ]
+      },
+      {
+        "product_key": "galaxy_watch_ultra2_47_lte",
+        "model": "워치 울트라2",
+        "exposures": [
+          {
+            "seller": "올인포케이",
+            "rank": 1,
+            "price": 969100,
+            "is_ad": false
+          },
+          {
+            "seller": "쿠팡",
+            "rank": 2,
+            "price": 885270,
+            "is_ad": false
+          },
+          {
+            "seller": "G마켓",
+            "rank": 3,
+            "price": 646950,
+            "is_ad": false
+          },
+          {
+            "seller": "DMAC",
+            "rank": 4,
+            "price": 969100,
+            "is_ad": false
+          },
+          {
+            "seller": "DMAC",
+            "rank": 5,
+            "price": 969100,
+            "is_ad": false
+          },
+          {
+            "seller": "올인포케이",
+            "rank": 6,
+            "price": 969100,
+            "is_ad": false
+          }
+        ]
+      },
+      {
+        "product_key": "galaxy_watch9_44_bt",
+        "model": "워치9 44mm BT",
+        "exposures": [
+          {
+            "seller": "브랜드 카탈로그",
+            "rank": 1,
+            "price": 449000,
+            "is_ad": false
+          },
+          {
+            "seller": "쿠팡",
+            "rank": 2,
+            "price": 539000,
+            "is_ad": true
+          },
+          {
+            "seller": "쿠팡",
+            "rank": 3,
+            "price": 505320,
+            "is_ad": true
+          },
+          {
+            "seller": "쿠팡",
+            "rank": 4,
+            "price": 510130,
+            "is_ad": true
+          },
+          {
+            "seller": "DMAC",
+            "rank": 5,
+            "price": 539000,
+            "is_ad": true
+          },
+          {
+            "seller": "올인포케이",
+            "rank": 6,
+            "price": 539000,
+            "is_ad": false
+          }
+        ]
+      },
+      {
+        "product_key": "galaxy_watch9_40_bt",
+        "model": "워치9 40mm BT",
+        "exposures": [
+          {
+            "seller": "브랜드 카탈로그",
+            "rank": 1,
+            "price": 410000,
+            "is_ad": false
+          },
+          {
+            "seller": "브랜드 카탈로그",
+            "rank": 2,
+            "price": 410000,
+            "is_ad": false
+          },
+          {
+            "seller": "쿠팡",
+            "rank": 3,
+            "price": 474050,
+            "is_ad": true
+          },
+          {
+            "seller": "쿠팡",
+            "rank": 4,
+            "price": 499000,
+            "is_ad": true
+          },
+          {
+            "seller": "DMAC",
+            "rank": 5,
+            "price": 499000,
+            "is_ad": true
+          },
+          {
+            "seller": "유피시스템",
+            "rank": 6,
+            "price": 452000,
+            "is_ad": false
+          }
+        ]
+      },
+      {
+        "product_key": "galaxy_watch8_classic_46_bt",
+        "model": "워치8 클래식 46mm BT",
+        "exposures": [
+          {
+            "seller": "브랜드 카탈로그",
+            "rank": 1,
+            "price": 498000,
+            "is_ad": false
+          },
+          {
+            "seller": "브랜드 카탈로그",
+            "rank": 2,
+            "price": 409510,
+            "is_ad": false
+          },
+          {
+            "seller": "쿠팡",
+            "rank": 3,
+            "price": 498000,
+            "is_ad": false
+          },
+          {
+            "seller": "BESTCOMPANY",
+            "rank": 4,
+            "price": 522000,
+            "is_ad": false
+          },
+          {
+            "seller": "11번가",
+            "rank": 5,
+            "price": 573120,
+            "is_ad": false
+          },
+          {
+            "seller": "나인스타 상패공장",
+            "rank": 6,
+            "price": 510000,
+            "is_ad": false
+          }
+        ]
+      },
+      {
+        "product_key": "galaxy_watch8_44_bt",
+        "model": "워치8 44mm BT",
+        "exposures": [
+          {
+            "seller": "브랜드 카탈로그",
+            "rank": 1,
+            "price": 408000,
+            "is_ad": false
+          },
+          {
+            "seller": "브랜드 카탈로그",
+            "rank": 2,
+            "price": 408000,
+            "is_ad": false
+          },
+          {
+            "seller": "스마트베이비",
+            "rank": 3,
+            "price": 370000,
+            "is_ad": false
+          },
+          {
+            "seller": "쿠팡해외",
+            "rank": 4,
+            "price": 276110,
+            "is_ad": false
+          },
+          {
+            "seller": "sm뷰티가전",
+            "rank": 5,
+            "price": 574000,
+            "is_ad": false
+          },
+          {
+            "seller": "sm뷰티가전",
+            "rank": 6,
+            "price": 454000,
+            "is_ad": false
+          }
+        ]
+      },
+      {
+        "product_key": "galaxy_watch8_40_bt",
+        "model": "워치8 40mm BT",
+        "exposures": [
+          {
+            "seller": "브랜드 카탈로그",
+            "rank": 1,
+            "price": 349000,
+            "is_ad": false
+          },
+          {
+            "seller": "브랜드 카탈로그",
+            "rank": 2,
+            "price": 359990,
+            "is_ad": false
+          },
+          {
+            "seller": "필소굿일렉 스토어",
+            "rank": 3,
+            "price": 389000,
+            "is_ad": false
+          },
+          {
+            "seller": "필소굿일렉 스토어",
+            "rank": 4,
+            "price": 389000,
+            "is_ad": false
+          },
+          {
+            "seller": "G마켓",
+            "rank": 5,
+            "price": 297790,
+            "is_ad": false
+          },
+          {
+            "seller": "삼성닷컴",
+            "rank": 6,
+            "price": 419000,
+            "is_ad": false
+          }
+        ]
+      }
+    ]
   }
 ]
