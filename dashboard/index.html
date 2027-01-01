@@ -1499,6 +1499,9 @@ function draw(){
 #tab-regression .rg-summary-table thead th:first-child,#tab-regression .rg-wearable thead th:first-child,#tab-regression .rg-comp-table thead th:first-child{text-align:left!important}
 #tab-regression #rg-forecast-table td.num,#tab-regression #rg-monthly-table td.num{text-align:right!important;padding-right:18px!important;font-variant-numeric:tabular-nums}
 #tab-regression #rg-forecast-table thead th,#tab-regression #rg-monthly-table thead th{text-align:center!important}
+#tab-regression .rg-wearable tr.rg-w-ratio td{text-align:right!important;padding:0 18px 3px 4px!important;font-size:12px;color:#64748b;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap}
+#tab-regression .rg-wearable tr.rg-w-total td{border-bottom:0!important}
+#tab-regression .rg-wearable tr.rg-w-ratio-total td{border-bottom:1px solid #e2e8f0!important}
 @media(max-width:760px){#tab-regression .rg-summary-table tbody td:not(:first-child),#tab-regression .rg-wearable tbody td:not(:first-child),#tab-regression .rg-comp-table tbody td:not(:first-child),#tab-regression #rg-forecast-table td.num,#tab-regression #rg-monthly-table td.num{padding-right:10px!important}}
 </style>
 <div id="tab-regression" hidden>
@@ -1957,6 +1960,18 @@ function renderWearableTotals(){
  const weekStarts=Array.from({length:8},(_,i)=>{const d=new Date(firstMonday);d.setUTCDate(d.getUTCDate()+i*7);return d});
  const models=MODELS.length?MODELS:Object.keys(LIST_PRICES);
  const pastStart=new Date(w0Monday);pastStart.setUTCDate(pastStart.getUTCDate()-28);
+ const f58Start=new Date(firstMonday);f58Start.setUTCDate(f58Start.getUTCDate()+28);
+ // Same 4 Mon-Sun weeks one year earlier (52 weeks back keeps weekdays
+ // aligned). Only used when that period is essentially complete
+ // (>=26 of 28 days entered), mirroring the monthly YoY rule.
+ const yearAgoAgg=(frows,start)=>{
+  const from=new Date(start);from.setUTCDate(from.getUTCDate()-364);
+  const to=new Date(from);to.setUTCDate(to.getUTCDate()+28);
+  const rows=frows.filter(r=>r.date>=dstr(from)&&r.date<dstr(to));
+  return {qty:rows.reduce((a,r)=>a+r.qty,0),
+   amount:rows.some(r=>r.amount!=null)?rows.reduce((a,r)=>a+(r.amount||0),0):null,
+   days:rows.length};
+ };
  const perModel=models.map(model=>{
   const frows=sopTotalRows(model);
   if(!pendingByModel[model]){
@@ -1973,21 +1988,39 @@ function renderWearableTotals(){
   const fc=frows.length>=3?forecastForModel(model,rates,w0Monday,weekStarts,todayDs):null;
   const seg=arr=>arr&&arr.length?{qty:arr.reduce((a,w)=>a+w.weekly,0),
    amount:arr.some(w=>w.amount!=null)?arr.reduce((a,w)=>a+(w.amount||0),0):null}:{qty:0,amount:null};
-  return {model,past,f14:seg(fc&&fc.weeks.slice(0,4)),f58:seg(fc&&fc.weeks.slice(4,8))};
+  return {model,past,f14:seg(fc&&fc.weeks.slice(0,4)),f58:seg(fc&&fc.weeks.slice(4,8)),
+   yoyPast:yearAgoAgg(frows,pastStart),yoyF14:yearAgoAgg(frows,firstMonday),yoyF58:yearAgoAgg(frows,f58Start)};
  });
  const agg=list=>['past','f14','f58'].map(k=>({qty:list.reduce((a,x)=>a+x[k].qty,0),
   amount:list.some(x=>x[k].amount!=null)?list.reduce((a,x)=>a+(x[k].amount||0),0):null}));
- const rowsData=[
-  ['전체',agg(perModel)],
-  ['버즈',agg(perModel.filter(x=>x.model.startsWith('버즈')))],
-  ['워치',agg(perModel.filter(x=>x.model.startsWith('워치')))]
+ // YoY base is only comparable when every model in the group has a
+ // complete year-ago period; otherwise the ratio would mix coverage
+ // changes with growth, so it shows '-'.
+ const aggYoy=list=>['yoyPast','yoyF14','yoyF58'].map(k=>
+  list.length&&list.every(x=>x[k].days>=26)
+   ?{qty:list.reduce((a,x)=>a+x[k].qty,0),
+     amount:list.some(x=>x[k].amount!=null)?list.reduce((a,x)=>a+(x[k].amount||0),0):null}
+   :null);
+ const groups=[
+  ['전체',perModel],
+  ['버즈',perModel.filter(x=>x.model.startsWith('버즈'))],
+  ['워치',perModel.filter(x=>x.model.startsWith('워치'))]
  ];
  const fmtEok=v=>v==null||!isFinite(v)?'-':(v/100000000).toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
  const fmtK=v=>v==null||!isFinite(v)?'-':(v/1000).toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
+ const fmtPct=(v,base)=>v==null||base==null||!(base>0)?'-':((x=>x<0?'△'+Math.abs(x).toFixed(1)+'%':x.toFixed(1)+'%')((v/base-1)*100));
  const cell=v=>`<td><span class="rg-w-amt">${fmtEok(v.amount)}억원</span></td><td><span class="rg-w-qty">${fmtK(v.qty)}천대</span></td>`;
+ // One slim ratio row under each group: future segments show 과거비
+ // (vs past 4 weeks) and 전년비 (vs same weeks a year ago), each as
+ // 금액 · 수량; the past segment only has 전년비.
+ const ratioCell=(v,past,yoy,isPast)=>`<td class="rg-w-ratio-cell" colspan="2">${isPast?'':`과거비 ${fmtPct(v.amount,past.amount)} · ${fmtPct(v.qty,past.qty)}<br>`}전년비 ${fmtPct(v.amount,yoy&&yoy.amount)} · ${fmtPct(v.qty,yoy&&yoy.qty)}</td>`;
  const segHead=a=>`<th class="rg-seg-head" colspan="2">${a}</th>`;
  box.innerHTML='<table><colgroup><col style="width:10%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"></colgroup><thead><tr><th class="rg-corner" rowspan="2">웨어러블</th>'+segHead('과거 4주')+segHead('미래 1~4주')+segHead('미래 5~8주')+'</tr><tr>'+'<th class="rg-sub-head">금액</th><th class="rg-sub-head">수량</th>'.repeat(3)+'</tr></thead><tbody>'+
-  rowsData.map(([label,vals],i)=>`<tr${i===0?' class="rg-w-total"':''}><td>${label}</td>${vals.map(cell).join('')}</tr>`).join('')+
+  groups.map(([label,list],i)=>{
+   const vals=agg(list),yoy=aggYoy(list);
+   return `<tr${i===0?' class="rg-w-total"':''}><td rowspan="2">${label}</td>${vals.map(cell).join('')}</tr>`+
+    `<tr class="rg-w-ratio${i===0?' rg-w-ratio-total':''}">`+vals.map((v,si)=>ratioCell(v,vals[0],yoy[si],si===0)).join('')+'</tr>';
+  }).join('')+
   '</tbody></table>';
 }
 function draw(){
