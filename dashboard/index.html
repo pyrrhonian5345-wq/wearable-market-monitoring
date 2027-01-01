@@ -1587,8 +1587,7 @@ function competitorMinOn(model,date,maxAge=45){
 const COMPETITOR_GROUPS=[
  {key:'coupang',label:'쿠팡비'},
  {key:'unauthorized',label:'어뷰저비'},
- {key:'import',label:'직구비'},
- {key:'dotcom',label:'닷컴비'}
+ {key:'import',label:'직구비'}
 ];
 function competitorGroup(r){
  const seller=String(r.seller||''),channel=String(r.channel||'');
@@ -2207,12 +2206,12 @@ function draw(){
   '</tbody></table>';
  renderWearableTotals();
   const pastRows=pastWeeks.map(w=>`<tr><td>W${w.week} (${w.label})</td><td>실적</td><td class="num">${w.rate==null?'-':w.rate.toFixed(1)}</td><td class="num">${w.sop?fmt(w.sop):'-'}</td>${groupIndexCells(w.indices)}<td class="num">${fmt(w.daily)}</td><td class="num">${fmt(w.qty)}</td><td class="num">${fmtMillion(w.amount)}</td></tr>`).join('');
-  $('rg-forecast-table').innerHTML='<table><thead><tr><th>주차</th><th>구분</th><th class="num">SOP 할인율(%)</th><th class="num">SOP 가격(원)</th><th class="num">쿠팡비</th><th class="num">어뷰저비</th><th class="num">직구비</th><th class="num">닷컴비</th><th class="num">일판매량(개)</th><th class="num">주판매량(개)</th><th class="num">금액(백만원)</th></tr></thead><tbody>'+
+  $('rg-forecast-table').innerHTML='<table><thead><tr><th>주차</th><th>구분</th><th class="num">SOP 할인율(%)</th><th class="num">SOP 가격(원)</th><th class="num">쿠팡비</th><th class="num">어뷰저비</th><th class="num">직구비</th><th class="num">일판매량(개)</th><th class="num">주판매량(개)</th><th class="num">금액(백만원)</th></tr></thead><tbody>'+
     pastRows+
-    `<tr><td><strong>W-4~W-1 합계</strong></td><td><strong>실적</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num"><strong>${fmt(pastTotal/28)}</strong></td><td class="num"><strong>${fmt(pastTotal)}</strong></td><td class="num"><strong>${fmtMillion(pastAmount)}</strong></td></tr>`+
+    `<tr><td><strong>W-4~W-1 합계</strong></td><td><strong>실적</strong></td><td></td><td></td><td></td><td></td><td></td><td class="num"><strong>${fmt(pastTotal/28)}</strong></td><td class="num"><strong>${fmt(pastTotal)}</strong></td><td class="num"><strong>${fmtMillion(pastAmount)}</strong></td></tr>`+
     `<tr style="background:#f1f5f9"><td>W+0 (${currentWeek.label})</td><td>당주 환산 예상</td><td class="num">${currentWeek.rate==null?'-':currentWeek.rate.toFixed(1)}</td><td class="num">${currentWeek.sop?fmt(currentWeek.sop):'-'}</td>${groupIndexCells(currentWeek.indices)}<td class="num">${currentWeek.forecast==null?'-':fmt(currentWeek.forecast/7)}</td><td class="num">${currentWeek.forecast==null?'입력 없음':`환산 예상 ${fmt(currentWeek.forecast)}<br><span class="label">실적 ${fmt(currentWeek.qty)} + 잔여 예상 ${fmt(currentWeek.remaining)}</span>`}</td><td class="num">${fmtMillion(currentWeek.amount)}</td></tr>`+
     weeks.map(w=>`<tr><td>W+${w.week} (${w.label})</td><td>예상</td><td class="num">${w.rate.toFixed(1)}</td><td class="num">${fmt(w.price)}</td>${groupIndexCells(w.indices)}<td class="num">${fmt(w.daily)}</td><td class="num">${fmt(w.weekly)}</td><td class="num">${fmtMillion(w.amount)}</td></tr>`).join('')+
-    `<tr><td><strong>W+1~W+8 합계</strong></td><td><strong>예상</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num"><strong>${fmt(total/56)}</strong></td><td class="num"><strong>${fmt(total)}</strong></td><td class="num"><strong>${fmtMillion(sumAmount(weeks))}</strong></td></tr></tbody></table>`;
+    `<tr><td><strong>W+1~W+8 합계</strong></td><td><strong>예상</strong></td><td></td><td></td><td></td><td></td><td></td><td class="num"><strong>${fmt(total/56)}</strong></td><td class="num"><strong>${fmt(total)}</strong></td><td class="num"><strong>${fmtMillion(sumAmount(weeks))}</strong></td></tr></tbody></table>`;
   // Monthly management view (monthly closing) alongside the weekly SCM
   // view above. Current month = elapsed actual + remaining-day forecast;
   // future months allocate each forecast week to calendar dates by weekday
