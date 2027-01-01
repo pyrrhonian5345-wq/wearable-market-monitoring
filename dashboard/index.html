@@ -1541,6 +1541,23 @@ function draw(){
 #tab-regression .rg-comp-table td.rg-comp-volume{text-align:right!important;padding-right:18px!important;font-size:15px;font-weight:700;color:#172033;font-variant-numeric:tabular-nums}
 @media(max-width:760px){#tab-regression .rg-comp-segs .rg-comp-seg-value,#tab-regression .rg-comp-table td.rg-comp-volume{padding-right:10px!important}}
 </style>
+
+<style>
+/* 계층·색상 통일: 웨어러블(전체) 아래 버즈/워치, 헤더 회색 한 가지, 데이터 흰 배경 */
+#tab-regression .rg-wearable thead th,#tab-regression .rg-summary-table thead th{background:#e2e8f0!important;color:#172033!important;text-align:center!important;border-bottom:1px solid #cbd5e1!important}
+#tab-regression .rg-wearable thead th.rg-seg-head,#tab-regression .rg-summary-table thead th.rg-seg-head{border-bottom:0!important}
+#tab-regression .rg-wearable tbody td,#tab-regression .rg-summary-table tbody td{background:#ffffff!important}
+#tab-regression .rg-wearable td.rg-w-hierarchy{writing-mode:vertical-rl;letter-spacing:3px;text-align:center!important;vertical-align:middle!important;font-size:15px;font-weight:850;color:#172033;background:#e2e8f0!important;border-right:2px solid #94a3b8!important;padding:6px 2px!important}
+#tab-regression .rg-wearable td.rg-w-group-label{text-align:center!important;vertical-align:middle!important;font-size:14px;font-weight:700;color:#334155;border-right:1px solid #cbd5e1!important;white-space:nowrap}
+#tab-regression .rg-wearable tr.rg-w-total td{background:#f1f5f9!important}
+#tab-regression .rg-wearable tr.rg-w-total td.rg-w-group-label{font-size:15px;font-weight:850;color:#172033}
+#tab-regression .rg-wearable tr.rg-w-sub td.rg-w-group-label{font-weight:650;color:#475569}
+#tab-regression .rg-wearable tr.rg-w-ratio-total td{border-bottom:2px solid #94a3b8!important}
+#tab-regression .rg-wearable tr.rg-w-ratio td{border-bottom:1px solid #e2e8f0!important}
+#tab-regression .rg-wearable tr.rg-w-ratio-last td{border-bottom:0!important}
+#tab-regression .rg-summary-table tr.rg-s-main td,#tab-regression .rg-summary-table tr.rg-s-avg td,#tab-regression .rg-summary-table tr.rg-s-comp td{background:#ffffff!important}
+#tab-regression .rg-summary-table tr.rg-s-section td{background:#e2e8f0!important}
+</style>
 <div id="tab-regression" hidden>
 <section class="panel">
 <h2 style="margin:0;font-size:22px">판매량·가격 분석</h2>
@@ -2052,11 +2069,13 @@ function renderWearableTotals(){
  // segment only has 전년비.
  const ratioCell=(v,past,yoy,isPast)=>`<td class="rg-w-ratio-cell rg-w-col-amt">${isPast?'':`과거4주비 ${fmtPct(v.amount,past.amount)}<br>`}전년비 ${fmtPct(v.amount,yoy&&yoy.amount)}</td><td class="rg-w-ratio-cell rg-w-col-qty">${isPast?'':`과거4주비 ${fmtPct(v.qty,past.qty)}<br>`}전년비 ${fmtPct(v.qty,yoy&&yoy.qty)}</td>`;
  const segHead=a=>`<th class="rg-seg-head" colspan="2">${a}</th>`;
- box.innerHTML='<table><colgroup><col style="width:10%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"></colgroup><thead><tr><th class="rg-corner" rowspan="2">웨어러블</th>'+segHead('과거 4주')+segHead('미래 1~4주')+segHead('미래 5~8주')+'</tr><tr>'+'<th class="rg-sub-head rg-w-col-amt">금액</th><th class="rg-sub-head rg-w-col-qty">수량</th>'.repeat(3)+'</tr></thead><tbody>'+
+ box.innerHTML='<table><colgroup><col style="width:4%"><col style="width:6%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"></colgroup><thead><tr><th class="rg-corner" colspan="2" rowspan="2">구분</th>'+segHead('과거 4주')+segHead('미래 1~4주')+segHead('미래 5~8주')+'</tr><tr>'+'<th class="rg-sub-head rg-w-col-amt">금액</th><th class="rg-sub-head rg-w-col-qty">수량</th>'.repeat(3)+'</tr></thead><tbody>'+
   groups.map(([label,list],i)=>{
    const vals=agg(list),yoy=aggYoy(list);
-   return `<tr${i===0?' class="rg-w-total"':''}><td rowspan="2">${label}</td>${vals.map(cell).join('')}</tr>`+
-    `<tr class="rg-w-ratio${i===0?' rg-w-ratio-total':''}">`+vals.map((v,si)=>ratioCell(v,vals[0],yoy[si],si===0)).join('')+'</tr>';
+   const hier=i===0?'<td class="rg-w-hierarchy" rowspan="6">웨어러블</td>':'';
+   const shown=i===0?'전체':'└ '+label;
+   return `<tr${i===0?' class="rg-w-total"':' class="rg-w-sub"'}>${hier}<td class="rg-w-group-label" rowspan="2">${shown}</td>${vals.map(cell).join('')}</tr>`+
+    `<tr class="rg-w-ratio${i===0?' rg-w-ratio-total':i===2?' rg-w-ratio-last':''}">`+vals.map((v,si)=>ratioCell(v,vals[0],yoy[si],si===0)).join('')+'</tr>';
   }).join('')+
   '</tbody></table>';
 }
