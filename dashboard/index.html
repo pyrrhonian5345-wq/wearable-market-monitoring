@@ -1431,40 +1431,35 @@ fetch("../data/combined.json?v="+Date.now()).then(r=>r.json()).then(d=>{
  if(mSel)mSel.addEventListener('change',()=>{if(gSel.value==='SOP'){const m=mSel.value;const prefer=m.startsWith('워치')?'DMAC':'포디아이';fillSellers(prefer);}draw();});
 });
 </script>
+<style>#rg-future-table table{width:100%;table-layout:fixed}#rg-future-table th:first-child,#rg-future-table td:first-child{width:150px}#rg-future-table td{padding:2px!important}#rg-future-table input.rg-future-value{width:100%!important;height:42px;box-sizing:border-box;font-size:17px;text-align:right;padding:4px 8px;border:1px solid #cbd5e1;border-radius:4px}#rg-future-table th{font-size:15px;padding:6px 2px}</style>
 <div id="tab-regression" hidden>
 <section class="panel"><h2>판매량·가격 분석</h2>
-<p class="notice" id="rg-sample-note" style="color:#b4232c;font-weight:700">현재 표시 데이터는 동작 확인용 샘플입니다. 매일 SOP 6곳·쿠팡·삼성닷컴 모델별 수량을 사내 GitHub의 data/sales.csv에 업로드하면 자동으로 교체됩니다.</p>
-<div class="controls"><label>모델 <select id="rg-model"></select></label><span class="label"><strong>예측 대상: 모델별 SOP 총량</strong>(SOP 6곳 합계) · 삼성닷컴·쿠팡은 비교용</span><span id="rg-status" class="label"></span></div>
+<p class="notice" id="rg-sample-note" style="color:#b4232c;font-weight:700">샘플 데이터</p>
+<div class="controls"><label>모델 <select id="rg-model"></select></label><span class="label">SOP 총량</span><span id="rg-status" class="label"></span></div>
 <div id="rg-stats" class="cards" style="margin-top:16px"></div>
 <h3>SOP 총량·가격 추이 (이중축)</h3><svg id="rg-trend" class="chart" role="img" aria-label="가격 판매량 이중축 추이"></svg>
 <div class="legend"><span><i style="background:#2563eb"></i>가격(왼쪽 축)</span><span><i style="background:#e65d5d"></i>SOP 총 판매량(오른쪽 축)</span><span><i style="background:#7c3aed"></i>직구 일평균 유입·결제 주차 기준(오른쪽 축)</span></div>
-<h3>W-4~W-1 실적 · W+0 당주 환산 예상 · W+1~W+8 SOP 할인율 시나리오 예상 셀아웃</h3>
-<p class="notice" style="font-weight:700">전제: 경쟁 유통(쿠팡·삼성닷컴·해외직구·비인증점)은 현재 가격을 유지합니다. SOP 가격만 아래 출고가 대비 할인율로 바꿔 모델별 SOP 총량을 계산합니다. 주차는 월요일~일요일 한 주이며, 오늘을 포함한 이번 주는 W+0, 전주는 W-1, 차주는 W+1로 표기합니다. 과거 실적은 W-4~W-1, 미래 예측은 W+1~W+8입니다. W+0은 월요일부터 경과한 일별 실적을 7일 전체로 환산한 당주 예상 수량입니다.</p>
-<p class="notice"><strong>W+0 환산 방식</strong>: 과거 입력 판매량에서 요일별 평균 비중(월~일 가중치)을 계산합니다. 당주 예상 = 경과일 실적 합 ÷ 경과일 요일 가중치 합 × 전체 주 가중치 합. 그래프와 표에서는 경과일 실적과 잔여일 환산 예상 부분을 구분해 표시합니다.</p>
-<p class="notice"><strong>가격 경쟁 지수</strong> = SOP 가격 ÷ 경쟁 최저가(쿠팡·삼성닷컴·비인증점·해외직구 중 최저) × 100. 100이면 동가, 100 초과면 SOP가 경쟁 최저가보다 비쌉니다.</p>
+<h3>셀아웃 실적·예상</h3>
 <div id="rg-scenario-meta" class="notice"></div>
-<div class="controls" style="margin:10px 0"><strong>입력 방식</strong><label><input type="radio" name="rg-input-mode" value="discount" checked> 할인율(%)</label><label><input type="radio" name="rg-input-mode" value="price"> 예상 가격(원)</label><span class="label">둘 중 하나를 선택해 아래 표(모델 × W+1~W+8)에 입력한 뒤 예측 버튼을 눌러주세요. 선택 모델 예상 수량만 갱신됩니다.</span></div>
+<div class="controls" style="margin:10px 0"><strong>입력 방식</strong><label><input type="radio" name="rg-input-mode" value="discount" checked> 할인율(%)</label><label><input type="radio" name="rg-input-mode" value="price"> 예상 가격(원)</label></div>
 <div id="rg-future-table" class="tablewrap" style="margin-top:10px"></div>
 <div style="margin-top:12px">
-<label class="label" for="rg-paste-input"><strong>엑셀 표 붙여넣기</strong> · 모델 행 × W+1~W+8 표를 그대로 붙여넣으세요 (표 셀에 직접 붙여넣어도 됩니다)</label>
-<textarea id="rg-paste-input" rows="4" style="width:100%;font:inherit;margin-top:6px" placeholder="예) 할인율: 5%	5%	7%	7%	10%	10%	10%	12%
-예) 예상 가격: 338,900	338,900	333,900	333,900	323,100	323,100	323,100	315,900
-예) 모델별 행: 버즈4 프로	5%	5%	7%	7%	10%	10%	10%	12%"></textarea>
-<div class="controls" style="margin-top:8px"><button id="rg-paste-apply" type="button">붙여넣은 값을 입력칸에 넣기</button><span id="rg-paste-status" class="label" role="status">탭·줄바꿈·쉼표 구분, %와 천 단위 쉼표를 인식합니다. 붙여넣은 뒤 예측 버튼을 눌러야 반영됩니다.</span></div>
+<label class="label" for="rg-paste-input"><strong>엑셀 붙여넣기</strong></label>
+<textarea id="rg-paste-input" rows="4" style="width:100%;font:inherit;margin-top:6px" placeholder=""></textarea>
+<div class="controls" style="margin-top:8px"><button id="rg-paste-apply" type="button">입력칸에 넣기</button><span id="rg-paste-status" class="label" role="status"></span></div>
 </div>
-<div class="controls" style="margin-top:12px"><button id="rg-predict" type="button" style="font-weight:700;padding:8px 22px">예측</button><button id="rg-discount-reset" type="button">현재 값으로 초기화</button><span id="rg-predict-status" class="label" role="status">현재 입력값으로 예측한 결과입니다.</span></div>
+<div class="controls" style="margin-top:12px"><button id="rg-predict" type="button" style="font-weight:700;padding:8px 22px">예측</button><button id="rg-discount-reset" type="button">현재 값으로 초기화</button><span id="rg-predict-status" class="label" role="status"></span></div>
 <div id="rg-forecast-summary" class="cards" style="margin-top:16px"></div>
 <svg id="rg-forecast" class="chart" role="img" aria-label="W-4부터 W-1 실적, W+0 경과일 실적과 환산 예상, W+1부터 W+8 주차별 예상 판매량, 가격 경쟁 지수"></svg>
 <div class="legend"><span><i style="background:#64748b"></i>W-4~W-1 실적</span><span><i style="background:#475569"></i>W+0 경과일 실적</span><span><i style="background:#cbd5e1"></i>W+0 잔여일 환산 예상</span><span><i style="background:#2563eb"></i>W+1~W+8 예상 판매량</span><span><i style="background:#93c5fd"></i>예상 구간</span><span><i style="background:#f97316"></i>가격 경쟁 지수(오른쪽 축, 100=동가)</span></div>
 <div id="rg-forecast-table" class="tablewrap" style="margin-top:14px"></div>
-<p class="notice">과거 판매량과 가격의 관계를 바탕으로 산출합니다. 경쟁 가격은 현재값으로 고정합니다. W+0 환산에는 과거 판매량의 요일별 가중치를 반영하며, 프로모션·재고·광고 노출 변화는 반영되지 않습니다.</p>
 </section>
 <section class="panel"><h2>판매량 입력</h2>
-<p class="notice">사내 GitHub 업로드 파일: <code>data/sales.csv</code> · 열 순서 <code>date,model,seller,quantity</code>. 매일 SOP 6곳·쿠팡·삼성닷컴(쇼마젠시·올인포케이·DMAC·제이유디지탈·포디아이·엠디텍·삼성닷컴·쿠팡) 모델별 일별 수량을 업로드하면 SOP 6곳은 합계로 집계하고 삼성닷컴·쿠팡은 비교용으로만 표시합니다. 아래 붙여넣기는 임시 확인용입니다.</p>
+<p class="notice"><code>data/sales.csv</code></p>
 <textarea id="rg-sales-input" rows="8" style="width:100%;font:inherit" placeholder="2027-01-01,버즈4 프로,포디아이,120"></textarea>
 <div class="controls" style="margin-top:10px"><button id="rg-apply">적용</button><button id="rg-sample">샘플 다시 불러오기</button><button id="rg-download">CSV 내려받기</button></div>
 <h2 style="margin-top:24px">해외직구 주간 유입 입력</h2>
-<p class="notice">사내 GitHub 업로드 파일: <code>data/imports_weekly.csv</code> · 열 순서 <code>week_start,model,import_quantity</code>. 매주 월요일경 지난주 수량을 업로드합니다. week_start는 입수 주차 월요일이며, 결제 시점과 입수 시점에 약 1주 리드타임이 있어 분석에서는 1주 앞당긴 결제 주차 기준으로 반영합니다. 주간 합계와 7로 나눈 일평균을 구분합니다.</p>
+<p class="notice"><code>data/imports_weekly.csv</code></p>
 <textarea id="rg-import-input" rows="5" style="width:100%;font:inherit" placeholder="2026-12-28,버즈4 프로,700"></textarea>
 <div class="controls" style="margin-top:10px"><button id="rg-import-apply">직구 적용</button></div>
 <div id="rg-import-table" class="tablewrap" style="margin-top:14px"></div>
@@ -1519,7 +1514,7 @@ function comparisonTotal(model,seller,lastDate){
 }
 function markDirty(){
  const st=$('rg-predict-status');
- if(st)st.textContent='입력값이 바뀌었습니다. 예측 버튼을 눌러주세요. 아래 그래프와 표는 이전 예측입니다.';
+ if(st)st.textContent='예측 버튼을 눌러주세요.';
 }
 function defaultRateFor(model){
  const list=LIST_PRICES[model];
@@ -1549,13 +1544,13 @@ function renderFutureInputs(weekStarts=lastWeekStarts){
   }).join('');
   return `<tr${model===selected?' style="background:#eff6ff;font-weight:700"':''}><td style="text-align:left">${model}</td>${cells}</tr>`;
  }).join('');
- box.innerHTML=`<table><caption class="label" style="text-align:left;padding:6px 0">미래 구간 입력 표 · ${unit} · 행=모델, 열=W+1~W+8</caption><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+ box.innerHTML=`<table><caption class="label" style="text-align:left;padding:6px 0">${unit}</caption><thead>${head}</thead><tbody>${rows}</tbody></table>`;
  box.querySelectorAll('.rg-future-value').forEach(inp=>inp.addEventListener('input',()=>{
   const model=inp.dataset.model,i=+inp.dataset.week-1,v=+inp.value,list=LIST_PRICES[model];
   if(!isFinite(v))return;
   ensureModelRates(model)[i]=inputMode==='discount'?Math.max(-20,Math.min(90,v)):(list?(1-v/list)*100:pendingByModel[model][i]);
   if(model===selected){pendingRates=pendingByModel[model];scenarioEdited=true;markDirty()}
-  else{const st=$('rg-predict-status');if(st)st.textContent=`${model} 입력값이 바뀌었습니다. 해당 모델을 선택한 뒤 예측 버튼을 눌러주세요.`}
+  else{const st=$('rg-predict-status');if(st)st.textContent='예측 버튼을 눌러주세요.'}
  }));
 }
 function ensureDiscountInputs(defaultRate,weekStarts=[]){
@@ -1648,7 +1643,7 @@ function applyFuturePaste(text,startModel,startWeek=0){
  renderFutureInputs();
  markDirty();
  const desc=filled.map(f=>`${f.model} W+${f.from}~W+${f.to} ${f.count}개 셀`).join(', ');
- if(status)status.textContent=`인식 형식: ${inputMode==='discount'?'할인율(%)':'예상 가격(원)'} · ${desc}에 나눠 입력했습니다. 예측 버튼을 눌러주세요.`;
+ if(status)status.textContent='입력 완료. 예측 버튼을 눌러주세요.';
  return true;
 }
 function ols(xs,ys){const n=xs.length;if(n<3)return null;const mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0,syy=0;xs.forEach((x,i)=>{sxy+=(x-mx)*(ys[i]-my);sxx+=(x-mx)**2;syy+=(ys[i]-my)**2});if(!sxx)return null;const slope=sxy/sxx,intercept=my-slope*mx,r=syy?sxy/Math.sqrt(sxx*syy):0;const resid=ys.map((y,i)=>y-(intercept+slope*xs[i]));const sd=Math.sqrt(resid.reduce((a,b)=>a+b*b,0)/Math.max(1,n-2));return{n,slope,intercept,r,r2:r*r,mx,my,sd}}
@@ -1718,7 +1713,7 @@ function draw(){
   candidates.sort((a,b)=>b.reg.r2-a.reg.r2);
   const chosen=candidates[0]||null;
   const target='모델별 SOP 총량';
-  $('rg-scenario-meta').textContent=list&&comp?`${model} 출고가 ${fmt(list)}원 · 현재 SOP 가격 ${fmt(currentSop)}원(할인율 ${currentRate.toFixed(1)}%) · 고정 경쟁 최저가 ${fmt(comp.price)}원(${comp.channel} ${comp.seller}, ${comp.date} 관측) · 예측 대상 ${target}${sample?' · 샘플 판매량':''}`:'출고가 또는 현재 경쟁 최저가를 확인할 수 없습니다.';
+  $('rg-scenario-meta').textContent=list&&comp?`출고가 ${fmt(list)} · SOP ${fmt(currentSop)} · 경쟁 최저 ${fmt(comp.price)}${sample?' · 샘플':''}`:'';
   if(!list||!comp||!chosen){
     $('rg-forecast-summary').innerHTML='';
     $('rg-forecast').innerHTML='';
@@ -1861,14 +1856,14 @@ document.querySelectorAll('input[name="rg-input-mode"]').forEach(r=>r.addEventLi
  inputMode=r.value;
  renderFutureInputs();
  const st=$('rg-paste-status');
- if(st)st.textContent=inputMode==='discount'?'할인율(%) 입력 방식입니다. W+1~W+8 할인율을 입력하거나 붙여넣은 뒤 예측 버튼을 눌러주세요.':'예상 가격(원) 입력 방식입니다. W+1~W+8 예상 가격을 입력하거나 붙여넣은 뒤 예측 버튼을 눌러주세요.';
+ if(st)st.textContent='';
 }));
 $('rg-predict').onclick=()=>{
  const m=$('rg-model').value;if(pendingByModel[m])appliedByModel[m]=[...pendingByModel[m]];appliedRates=appliedByModel[m];
  scenarioEdited=false;
  draw();
  const st=$('rg-predict-status');
- if(st)st.textContent='입력값으로 예측한 결과입니다.';
+ if(st)st.textContent='';
 };
 $('rg-discount-reset').onclick=()=>{
  const m=$('rg-model').value;pendingByModel[m]=Array(8).fill(lastCurrentRate);pendingRates=pendingByModel[m];
