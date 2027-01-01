@@ -1759,6 +1759,11 @@ function draw(){
     // Weak fits shrink slope and trend toward zero.
     const shrink=r2/(r2+0.05);
     slope*=shrink;trend*=shrink;
+    // Simulation floor: even a weak historical fit must respond visibly to
+    // the entered future price, so keep a minimum price sensitivity.
+    // logGap slope is elasticity (negative); logDiscount slope is per %p.
+    if(lo<0&&slope>-0.5)slope=-0.5;
+    if(lo>=0&&slope<0.01)slope=0.01;
     return {reg:{slope,trend,intercept:my,mx,mt,sd,r2,n:hist.length},range};
   };
   const gapFit=fitLog(hist.map(r=>Math.log(r.sop/r.comp)),-3,0);
