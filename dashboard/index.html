@@ -1442,8 +1442,8 @@ function draw(){
 <div class="controls" style="margin:0"><span id="rg-predict-status" class="label" role="status" style="font-size:13px;color:#64748b"></span><button id="rg-predict" type="button" style="font-weight:700;font-size:17px;padding:10px 34px;background:#2563eb;color:#fff;border:0;border-radius:6px;cursor:pointer">예측</button></div>
 </div>
 <div id="rg-forecast-summary" class="cards" style="margin-top:16px"></div>
-<svg id="rg-forecast" class="chart" role="img" aria-label="W-4부터 W-1 실적, W+0 환산, W+1부터 W+8 예상 판매량과 SOP 예상 판가"></svg>
-<div class="legend"><span><i style="background:#64748b"></i>실적</span><span><i style="background:#cbd5e1"></i>W+0 환산</span><span><i style="background:#2563eb"></i>예상 판매량</span><span><i style="background:#f97316"></i>SOP 판가(오른쪽 축)</span></div>
+<svg id="rg-forecast" class="chart" role="img" aria-label="W-4부터 W-1 실적, W+0 환산, W+1부터 W+8 예상 판매량과 예상 판가"></svg>
+<div class="legend"><span><i style="background:#64748b"></i>실적</span><span><i style="background:#2563eb"></i>예상 판매량</span><span><i style="background:#f97316"></i>판가</span></div>
 <h3 style="margin:8px 0 4px">입력 변수</h3>
 <div class="controls" style="margin:4px 0"><label><input type="radio" name="rg-input-mode" value="discount" checked> 할인율(%)</label><label><input type="radio" name="rg-input-mode" value="price"> 판가(원)</label><button id="rg-discount-reset" type="button">현재 값으로 초기화</button><span id="rg-paste-status" class="label" role="status"></span></div>
 <div id="rg-future-table" class="tablewrap" style="margin-top:4px"></div>
@@ -2174,9 +2174,9 @@ function draw(){
     if(w.current){
       // Stacked W+0 bar: elapsed actual (dark) + remaining converted estimate (light).
       if(w.remaining>0)h+=`<rect x="${x-bw/2}" y="${Y(w.qty)}" width="${bw}" height="${Math.max(1,Y(w.actual)-Y(w.qty))}" fill="#cbd5e1" stroke="#64748b" stroke-dasharray="4 3"><title>${w.label} 잔여일 환산 예상 ${fmt(w.remaining)}개</title></rect>`;
-      if(w.actual>0)h+=`<rect x="${x-bw/2}" y="${Y(w.actual)}" width="${bw}" height="${Math.max(1,Y(0)-Y(w.actual))}" fill="#475569"><title>${w.label} 경과 ${w.days}일 실적 ${fmt(w.actual)}개 · 환산 예상 ${fmt(w.qty)}개 · SOP 판가 ${w.price?fmt(w.price)+'원':'-'}</title></rect>`;
+      if(w.actual>0)h+=`<rect x="${x-bw/2}" y="${Y(w.actual)}" width="${bw}" height="${Math.max(1,Y(0)-Y(w.actual))}" fill="#475569"><title>${w.label} 경과 ${w.days}일 실적 ${fmt(w.actual)}개 · 환산 예상 ${fmt(w.qty)}개 · 판가 ${w.price?fmt(w.price)+'원':'-'}</title></rect>`;
     }else{
-      h+=`<rect x="${x-bw/2}" y="${Y(w.qty)}" width="${bw}" height="${Math.max(1,Y(0)-Y(w.qty))}" fill="${w.past?'#64748b':'#2563eb'}"><title>${w.label} ${w.past?'실적':'예상'} ${fmt(w.qty)}개 · SOP 판가 ${w.price?fmt(w.price)+'원':'-'}</title></rect>`;
+      h+=`<rect x="${x-bw/2}" y="${Y(w.qty)}" width="${bw}" height="${Math.max(1,Y(0)-Y(w.qty))}" fill="${w.past?'#64748b':'#2563eb'}"><title>${w.label} ${w.past?'실적':'예상'} ${fmt(w.qty)}개 · 판가 ${w.price?fmt(w.price)+'원':'-'}</title></rect>`;
     }
     h+=`<text x="${x}" y="${Y(w.qty)-6}" text-anchor="middle" font-size="10" fill="#1f2937">${w.current&&!w.days?'입력 없음':fmt(w.qty)}</text>`;
     h+=`<text x="${x}" y="${H-28}" text-anchor="middle" font-size="10" fill="#647087">${w.short}</text>`;
@@ -2184,7 +2184,7 @@ function draw(){
   });
   const idxPts=bars.map((w,i)=>w.price==null?null:`${X(i)},${YI(w.price)}`).filter(Boolean);
   if(idxPts.length>1)h+=`<polyline points="${idxPts.join(' ')}" fill="none" stroke="#f97316" stroke-width="3"/>`;
-  bars.forEach((w,i)=>{if(w.price!=null)h+=`<circle cx="${X(i)}" cy="${YI(w.price)}" r="3.5" fill="#f97316"><title>${w.label} SOP 판가 ${fmt(w.price)}원</title></circle>`});
+  bars.forEach((w,i)=>{if(w.price!=null)h+=`<circle cx="${X(i)}" cy="${YI(w.price)}" r="3.5" fill="#f97316"><title>${w.label} 판가 ${fmt(w.price)}원</title></circle>`});
   svg.innerHTML=h;
  })();
 }
