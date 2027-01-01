@@ -1432,7 +1432,7 @@ function draw(){
  if(mSel)mSel.addEventListener('change',()=>{if(gSel.value==='SOP'){const m=mSel.value;const prefer=m.startsWith('워치')?'DMAC':'포디아이';fillSellers(prefer);}draw();});
 });
 </script>
-<style>#tab-regression{width:calc(100vw - 16px);position:relative;left:50%;transform:translateX(-50%)}#tab-regression .panel{padding:10px 12px}#rg-forecast{width:100%;height:430px}#rg-forecast-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.rg-weekly-list{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:10px;font-size:15px}.rg-weekly-list span{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}.rg-weekly-avg{margin-top:6px;font-size:16px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}.rg-weekly-avg span{font-size:14px;color:#475569}.rg-amount{margin-top:4px;font-size:16px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}.rg-amount span{font-size:14px;color:#475569}.rg-index-line{margin-top:10px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:14px;color:#475569}.rg-index-table{width:100%;min-width:0!important;border-collapse:collapse;table-layout:fixed}.rg-index-table td{border:0!important;padding:1px 2px;text-align:center!important;vertical-align:middle;font-size:14px;line-height:1.35;white-space:nowrap;background:transparent!important}.rg-index-table tbody{display:table-row-group!important}.rg-index-table tr{display:table-row!important;padding:0!important;border:0!important;background:transparent!important}.rg-index-table td{display:table-cell!important}.rg-index-table .rg-index-label{font-weight:650;color:#334155;font-size:13px}.rg-index-table .rg-index-value{font-weight:700;color:#172033;font-variant-numeric:tabular-nums}.rg-index-table .rg-index-diff{font-size:13px;color:#64748b;font-variant-numeric:tabular-nums}@media(max-width:800px){#rg-forecast-summary{grid-template-columns:1fr}}#rg-future-table table{width:100%;table-layout:fixed}#rg-future-table th:first-child,#rg-future-table td:first-child{width:150px}#rg-future-table td{padding:2px!important}#rg-future-table input.rg-future-value{width:100%!important;height:42px;box-sizing:border-box;font-size:17px;text-align:right;padding:4px 8px;border:1px solid #cbd5e1;border-radius:4px}#rg-future-table th{font-size:15px;padding:6px 2px}</style>
+<style>#tab-regression{width:calc(100vw - 16px);position:relative;left:50%;transform:translateX(-50%)}#tab-regression .panel{padding:10px 12px}#rg-forecast{width:100%;height:430px}#rg-forecast-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.rg-weekly-list{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:10px;font-size:15px}.rg-weekly-list span{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}.rg-weekly-avg{margin-top:6px;font-size:16px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}.rg-weekly-avg span{font-size:14px;color:#475569}.rg-amount{margin-top:4px;font-size:16px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}.rg-amount span{font-size:14px;color:#475569}.rg-index-line{margin-top:10px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:14px;color:#475569}.rg-index-table{width:100%;min-width:0!important;border-collapse:collapse;table-layout:fixed}.rg-index-table td{border:0!important;padding:1px 2px;text-align:center!important;vertical-align:middle;font-size:14px;line-height:1.35;white-space:nowrap;background:transparent!important}.rg-index-table tbody{display:table-row-group!important}.rg-index-table tr{display:table-row!important;padding:0!important;border:0!important;background:transparent!important}.rg-index-table td{display:table-cell!important}.rg-index-table .rg-index-label{font-weight:650;color:#334155;font-size:13px}.rg-index-table .rg-index-value{font-weight:700;color:#172033;font-variant-numeric:tabular-nums}.rg-index-table .rg-index-diff{font-size:13px;color:#64748b;font-variant-numeric:tabular-nums}.rg-wearable{margin-top:16px;padding:14px 18px}.rg-wearable table{width:100%;min-width:0!important;border-collapse:collapse;table-layout:fixed}.rg-wearable thead{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;white-space:normal!important}.rg-wearable tbody{display:table-row-group!important}.rg-wearable tr{display:table-row!important;padding:0!important;border:0!important;background:transparent!important}.rg-wearable th,.rg-wearable td{display:table-cell!important;border:0!important;padding:4px 6px;text-align:center;vertical-align:middle;background:transparent!important}.rg-wearable td::before{content:none!important}.rg-wearable th{font-size:14px;color:#475569}.rg-wearable th:first-child,.rg-wearable td:first-child{text-align:left;font-weight:700;width:110px}.rg-wearable .rg-w-qty{font-size:19px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}.rg-wearable .rg-w-amt{font-size:14px;color:#475569;font-variant-numeric:tabular-nums;white-space:nowrap}.rg-wearable tr.rg-w-total td{border-top:1px solid #e2e8f0!important}@media(max-width:800px){#rg-forecast-summary{grid-template-columns:1fr}}#rg-future-table table{width:100%;table-layout:fixed}#rg-future-table th:first-child,#rg-future-table td:first-child{width:150px}#rg-future-table td{padding:2px!important}#rg-future-table input.rg-future-value{width:100%!important;height:42px;box-sizing:border-box;font-size:17px;text-align:right;padding:4px 8px;border:1px solid #cbd5e1;border-radius:4px}#rg-future-table th{font-size:15px;padding:6px 2px}</style>
 <div id="tab-regression" hidden>
 <section class="panel">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:#fff;padding:8px 0;z-index:5">
@@ -1441,6 +1441,7 @@ function draw(){
 </div>
 <p class="notice" id="rg-sample-note" style="color:#b4232c;font-weight:700">샘플 데이터</p>
 <div class="controls"><label>모델 <select id="rg-model"></select></label><span class="label">SOP 총량</span><span id="rg-status" class="label"></span></div>
+<div id="rg-wearable-summary" class="card rg-wearable"></div>
 <div id="rg-forecast-summary" class="cards" style="margin-top:16px"></div>
 <svg id="rg-forecast" class="chart" role="img" aria-label="W-4부터 W-1 실적, W+0 환산, W+1부터 W+8 예상 판매량과 SOP 예상 판가"></svg>
 <div class="legend"><span><i style="background:#64748b"></i>실적</span><span><i style="background:#cbd5e1"></i>W+0 환산</span><span><i style="background:#2563eb"></i>예상 판매량</span><span><i style="background:#f97316"></i>SOP 판가(오른쪽 축)</span></div>
@@ -1462,6 +1463,8 @@ let scenarioKey='',scenarioEdited=false;
 let inputMode='discount',pendingRates=null,appliedRates=null,lastCurrentRate=0,lastListPrice=null,lastWeekStarts=[];
 const pendingByModel={},appliedByModel={};
 let PRICES=[],MODELS=[],KEY2NAME={},sales=[],imports=[],sample=true,salesText='',importsText='',unitPricesText='';
+const _priceSeriesCache=new Map(),_compMinCache=new Map(),_sopPriceCache=new Map();let _cachePricesLen=-1;
+function _resetPriceCaches(){if(_cachePricesLen!==PRICES.length){_cachePricesLen=PRICES.length;_priceSeriesCache.clear();_compMinCache.clear();_sopPriceCache.clear()}}
 const $=id=>document.getElementById(id);
 const fmt=n=>n==null||!isFinite(n)?'-':Math.round(n).toLocaleString('ko-KR');
 const dstr=d=>d.toISOString().slice(0,10);
@@ -1470,11 +1473,12 @@ function nextMonday(ds){const d=mondayOf(ds);d.setUTCDate(d.getUTCDate()+7);retu
 function weekRange(start){const end=new Date(start);end.setUTCDate(end.getUTCDate()+6);const f=d=>`${d.getUTCMonth()+1}/${d.getUTCDate()}`;return `${f(start)}~${f(end)}`}
 function parseRows(text,cols){return text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!l.startsWith('#')).map(l=>l.split(/[,\t]/).map(x=>x.trim())).filter(r=>r.length>=cols&&!/날짜|주차|date|week_start/i.test(r[0]))}
 function sellerMatch(row,seller){const s=String(row.seller||'');if(seller==='올인포케이')return s.includes('올인포케이');if(seller==='DMAC')return s.toUpperCase().includes('DMAC');return s===seller}
-function priceSeries(model,seller){return PRICES.filter(r=>KEY2NAME[r.product_key]===model&&sellerMatch(r,seller)&&+r.comparable_price>0&&String(r.is_excluded)!=='1').map(r=>({date:String(r.observed_at).slice(0,10),price:+r.comparable_price})).sort((a,b)=>a.date.localeCompare(b.date))}
+function priceSeries(model,seller){_resetPriceCaches();const k=model+'|'+seller;if(_priceSeriesCache.has(k))return _priceSeriesCache.get(k);const out=PRICES.filter(r=>KEY2NAME[r.product_key]===model&&sellerMatch(r,seller)&&+r.comparable_price>0&&String(r.is_excluded)!=='1').map(r=>({date:String(r.observed_at).slice(0,10),price:+r.comparable_price})).sort((a,b)=>a.date.localeCompare(b.date));_priceSeriesCache.set(k,out);return out}
 function priceOn(series,date){let v=null;for(const p of series){if(p.date<=date)v=p.price;else break}return v}
 function median(a){if(!a.length)return null;const b=[...a].sort((x,y)=>x-y),m=Math.floor(b.length/2);return b.length%2?b[m]:(b[m-1]+b[m])/2}
 function isSopRow(r){const s=String(r.seller||'');return r.channel==='SOP'||SOP_SELLERS.some(x=>s.includes(x))}
 function competitorMinOn(model,date,maxAge=45){
+ _resetPriceCaches();const _ck=model+'|'+date+'|'+maxAge;if(_compMinCache.has(_ck))return _compMinCache.get(_ck);
  const bySeller={};
  PRICES.forEach(r=>{
   if(KEY2NAME[r.product_key]!==model||isSopRow(r))return;
@@ -1487,7 +1491,7 @@ function competitorMinOn(model,date,maxAge=45){
   if(!bySeller[key]||d>=bySeller[key].date)bySeller[key]={date:d,price,seller:r.seller||r.channel,channel:r.channel};
  });
  const vals=Object.values(bySeller).sort((a,b)=>a.price-b.price);
- return vals.length?vals[0]:null;
+ const out=vals.length?vals[0]:null;_compMinCache.set(_ck,out);return out;
 }
 const COMPETITOR_GROUPS=[
  {key:'coupang',label:'쿠팡비'},
@@ -1535,8 +1539,9 @@ function groupIndexCells(indices){
  return COMPETITOR_GROUPS.map(g=>`<td class="num">${indices&&indices[g.key]!=null?indices[g.key].toFixed(1):'-'}</td>`).join('');
 }
 function sopPriceOn(model,date){
+ _resetPriceCaches();const k=model+'|'+date;if(_sopPriceCache.has(k))return _sopPriceCache.get(k);
  const vals=SOP_SELLERS.map(x=>priceOn(priceSeries(model,x),date)).filter(v=>v>0);
- return median(vals);
+ const out=median(vals);_sopPriceCache.set(k,out);return out;
 }
 function sopTotalRows(model){
  const byDate={};
@@ -1768,6 +1773,139 @@ function trendSeasonalWeekly(frows,w0Monday,seasonal,weekStarts){
  return null;
 }
 function axes(svg,xs,ysList,colors){const W=900,H=430,L=70,R=70,T=20,B=45;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);const allY=ysList.flat().filter(v=>v!=null&&isFinite(v));let ymin=Math.min(...allY),ymax=Math.max(...allY);if(ymin===ymax){ymin*=.9;ymax*=1.1}const pad=(ymax-ymin)*.08;ymin-=pad;ymax+=pad;const X=i=>L+(W-L-R)*(xs.length<2?.5:i/(xs.length-1)),Y=v=>T+(H-T-B)*(1-(v-ymin)/(ymax-ymin));let h=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#cbd4e2"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#cbd4e2"/>`;h+=`<text x="${L}" y="${H-12}" font-size="11" fill="#647087">${xs[0]||''}</text><text x="${W-R}" y="${H-12}" text-anchor="end" font-size="11" fill="#647087">${xs[xs.length-1]||''}</text>`;ysList.forEach((ys,li)=>{let pts=ys.map((v,i)=>v==null?null:`${X(i)},${Y(v)}`).filter(Boolean);if(pts.length>1)h+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${colors[li]}" stroke-width="3"/>`;ys.forEach((v,i)=>{if(v!=null)h+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${colors[li]}"><title>${xs[i]} ${fmt(v)}</title></circle>`})});svg.innerHTML=h;return{X,Y,W,H,L,R,T,B,ymin,ymax}}
+
+// Per-model 8-week forecast shared by the selected-model chart/cards and
+// the wearable (buds/watch/total) summary above the card section, so both
+// always use the same regression, seasonal index and applied inputs.
+const _forecastCache=new Map();
+function forecastForModel(model,rates,w0Monday,weekStarts,todayDs,currentGroupPrices){
+ const cacheKey=[model,todayDs,sales.length,PRICES.length,rates.map(r=>r.toFixed(4)).join(',')].join('|');
+ if(_forecastCache.has(cacheKey))return _forecastCache.get(cacheKey);
+ if(_forecastCache.size>200)_forecastCache.clear();
+ const list=LIST_PRICES[model];
+ const frows=sopTotalRows(model);
+ const lastDate=frows.length?frows.at(-1).date:null;
+ const currentSop=sopPriceOn(model,todayDs)||(lastDate?sopPriceOn(model,lastDate):null);
+ const comp=competitorMinOn(model,todayDs,45)||(lastDate?competitorMinOn(model,lastDate,45):null);
+ const groupPrices=currentGroupPrices||competitorGroupMinsOn(model,todayDs,45);
+ const seasonal=seasonalModel(frows,w0Monday);
+ const seasonalIndices=weekStarts.map(start=>seasonal.indexForMonday(start));
+ const hist=frows.filter(r=>r.date<dstr(w0Monday)).map(r=>{
+   const sop=sopPriceOn(model,r.date),c=competitorMinOn(model,r.date);
+   if(!sop||!list)return null;
+   return {...r,sop,comp:c?c.price:null,gap:c?(sop/c.price-1)*100:null,discount:(1-sop/list)*100};
+ }).filter(Boolean);
+ const lyOf=r=>Math.log(Math.max(1,r.qty))-Math.log(seasonal.indexForMonday(mondayOf(r.date)));
+ const histStart=hist.length?new Date(hist[0].date+'T00:00:00Z'):null;
+ const trendOf=ds=>histStart?(new Date(ds+'T00:00:00Z')-histStart)/604800000:0;
+ const solve3=(A,b)=>{
+   const M=A.map((row,i)=>[...row,b[i]]);
+   for(let c=0;c<3;c++){
+     let piv=c;for(let r=c+1;r<3;r++)if(Math.abs(M[r][c])>Math.abs(M[piv][c]))piv=r;
+     if(Math.abs(M[piv][c])<1e-12)return null;
+     [M[c],M[piv]]=[M[piv],M[c]];
+     for(let r=0;r<3;r++){if(r===c)continue;const f=M[r][c]/M[c][c];for(let k=c;k<4;k++)M[r][k]-=f*M[c][k]}
+   }
+   return M.map((row,i)=>row[3]/row[i]);
+ };
+ const fitLog=(subset,xs,lo,hi)=>{
+   if(subset.length<5)return null;
+   const ly=subset.map(lyOf),ts=subset.map(r=>trendOf(r.date));
+   const range=Math.max(...xs)-Math.min(...xs);
+   const mx=xs.reduce((a,b)=>a+b,0)/xs.length;
+   const mt=ts.reduce((a,b)=>a+b,0)/ts.length;
+   const my=ly.reduce((a,b)=>a+b,0)/ly.length;
+   const X=xs.map((x,i)=>[1,x-mx,ts[i]-mt]);
+   const XtX=[[0,0,0],[0,0,0],[0,0,0]],Xty=[0,0,0];
+   X.forEach((row,i)=>{for(let a=0;a<3;a++){Xty[a]+=row[a]*ly[i];for(let b=0;b<3;b++)XtX[a][b]+=row[a]*row[b]}});
+   XtX[1][1]+=0.02;XtX[2][2]+=0.02;
+   const beta=solve3(XtX,Xty);
+   if(!beta)return null;
+   let slope=Math.max(lo,Math.min(hi,beta[1]));
+   let trend=Math.max(-0.1,Math.min(0.1,beta[2]));
+   const resid=ly.map((y,i)=>y-(my+slope*(xs[i]-mx)+trend*(ts[i]-mt)));
+   const sd=Math.sqrt(resid.reduce((a,b)=>a+b*b,0)/Math.max(1,ly.length-3));
+   const syy=ly.reduce((a,y)=>a+(y-my)**2,0);
+   const sse=resid.reduce((a,b)=>a+b*b,0);
+   const r2=syy?Math.max(0,1-sse/syy):0;
+   const shrink=r2/(r2+0.05);
+   slope*=shrink;trend*=shrink;
+   if(lo<0&&slope>-0.5)slope=-0.5;
+   if(lo>=0&&slope<0.01)slope=0.01;
+   return {reg:{slope,trend,intercept:my,mx,mt,sd,r2,n:subset.length},range};
+ };
+ const gapRows=hist.filter(r=>r.comp>0);
+ const gapFit=fitLog(gapRows,gapRows.map(r=>Math.log(r.sop/r.comp)),-3,0);
+ const discFit=fitLog(hist,hist.map(r=>r.discount),0,0.08);
+ const candidates=[];
+ if(comp&&gapFit&&gapFit.range>0.02)candidates.push({kind:'logGap',...gapFit});
+ if(discFit&&discFit.range>1)candidates.push({kind:'logDiscount',...discFit});
+ if(!candidates.length&&comp&&gapFit)candidates.push({kind:'logGap',...gapFit});
+ candidates.sort((a,b)=>b.reg.r2-a.reg.r2);
+ const chosen=candidates[0]||null;
+ const fallbackWeekly=chosen?null:trendSeasonalWeekly(frows,w0Monday,seasonal,weekStarts);
+ let result=null;
+ if(list&&(chosen||fallbackWeekly)){
+  const weeks=rates.map((rate,i)=>{
+   const price=list*(1-rate/100);
+   const gap=comp?(price/comp.price-1)*100:null;
+   const index=comp?price/comp.price*100:null;
+   const mid=new Date(weekStarts[i]);mid.setUTCDate(mid.getUTCDate()+3);
+   const daily=chosen
+     ?Math.exp(chosen.reg.intercept+chosen.reg.slope*((chosen.kind==='logGap'?Math.log(price/comp.price):rate)-chosen.reg.mx)+chosen.reg.trend*(trendOf(dstr(mid))-chosen.reg.mt))*seasonalIndices[i]
+     :fallbackWeekly[i]/7;
+   const lo=chosen?daily*Math.exp(-1.96*chosen.reg.sd):daily,hi=chosen?daily*Math.exp(1.96*chosen.reg.sd):daily;
+   const unitPrice=latestUnitPrice(model);
+   return {week:i+1,start:weekStarts[i],label:weekRange(weekStarts[i]),rate,price,gap,index,seasonalIndex:seasonalIndices[i],indices:groupIndices(price,groupPrices),groupPrices,sop:price,daily,weekly:daily*7,lo:lo*7,hi:hi*7,unitPrice,amount:unitPrice?daily*7*unitPrice:null};
+  });
+  result={weeks,chosen,fallbackWeekly,comp,currentSop};
+ }
+ _forecastCache.set(cacheKey,result);
+ return result;
+}
+// Wearable totals above the card section: buds / watch / all models,
+// quantity and amount (million KRW) for past 4 weeks, future 1-4 and
+// future 5-8 weeks. Future uses each model's applied forecast inputs, so
+// pressing 예측 (which applies every model's pending inputs) refreshes it.
+function renderWearableTotals(){
+ const box=$('rg-wearable-summary');if(!box)return;
+ const todayDs=new Date().toLocaleDateString('en-CA');
+ const w0Monday=mondayOf(todayDs);
+ const firstMonday=new Date(w0Monday);firstMonday.setUTCDate(firstMonday.getUTCDate()+7);
+ const weekStarts=Array.from({length:8},(_,i)=>{const d=new Date(firstMonday);d.setUTCDate(d.getUTCDate()+i*7);return d});
+ const models=MODELS.length?MODELS:Object.keys(LIST_PRICES);
+ const pastStart=new Date(w0Monday);pastStart.setUTCDate(pastStart.getUTCDate()-28);
+ const perModel=models.map(model=>{
+  const frows=sopTotalRows(model);
+  if(!pendingByModel[model]){
+   const list=LIST_PRICES[model],last=frows.length?frows.at(-1).date:null;
+   const sop=sopPriceOn(model,todayDs)||(last?sopPriceOn(model,last):null);
+   pendingByModel[model]=Array(8).fill(list&&sop?(1-sop/list)*100:0);
+   appliedByModel[model]=[...pendingByModel[model]];
+  }
+  if(!appliedByModel[model])appliedByModel[model]=[...pendingByModel[model]];
+  const rates=[...appliedByModel[model]];
+  const pastRows=frows.filter(r=>r.date>=dstr(pastStart)&&r.date<dstr(w0Monday));
+  const past={qty:pastRows.reduce((a,r)=>a+r.qty,0),
+   amount:pastRows.some(r=>r.amount!=null)?pastRows.reduce((a,r)=>a+(r.amount||0),0):null};
+  const fc=frows.length>=3?forecastForModel(model,rates,w0Monday,weekStarts,todayDs):null;
+  const seg=arr=>arr&&arr.length?{qty:arr.reduce((a,w)=>a+w.weekly,0),
+   amount:arr.some(w=>w.amount!=null)?arr.reduce((a,w)=>a+(w.amount||0),0):null}:{qty:0,amount:null};
+  return {model,past,f14:seg(fc&&fc.weeks.slice(0,4)),f58:seg(fc&&fc.weeks.slice(4,8))};
+ });
+ const agg=list=>['past','f14','f58'].map(k=>({qty:list.reduce((a,x)=>a+x[k].qty,0),
+  amount:list.some(x=>x[k].amount!=null)?list.reduce((a,x)=>a+(x[k].amount||0),0):null}));
+ const rowsData=[
+  ['버즈 합계',agg(perModel.filter(x=>x.model.startsWith('버즈')))],
+  ['워치 합계',agg(perModel.filter(x=>x.model.startsWith('워치')))],
+  ['전체 합계',agg(perModel)]
+ ];
+ const fmtMillion=v=>v==null||!isFinite(v)?'-':Math.round(v/1000000).toLocaleString('ko-KR');
+ const cell=v=>`<td><div class="rg-w-qty">${fmt(v.qty)}개</div><div class="rg-w-amt">${fmtMillion(v.amount)}백만원</div></td>`;
+ box.innerHTML='<div class="label" style="font-weight:700;color:#334155">웨어러블 합계</div><table><thead><tr><th></th><th>과거 4주 · W-4~W-1</th><th>미래 1~4주 · W+1~W+4</th><th>미래 5~8주 · W+5~W+8</th></tr></thead><tbody>'+
+  rowsData.map(([label,vals],i)=>`<tr${i===2?' class="rg-w-total"':''}><td>${label}</td>${vals.map(cell).join('')}</tr>`).join('')+
+  '</tbody></table>';
+}
 function draw(){
  const model=$('rg-model').value;if(!model)return;
  const rows=sopTotalRows(model).map(r=>({...r,price:sopPriceOn(model,r.date)})).filter(r=>r.price);
@@ -1787,6 +1925,7 @@ function draw(){
   const _mt=$('rg-monthly-table');if(_mt)_mt.innerHTML='';
   ensureModelRates(model);
   renderFutureInputs();
+  renderWearableTotals();
   return;
  }
  const reg=ols(rows.map(r=>r.price),rows.map(r=>r.qty));
@@ -1812,102 +1951,17 @@ function draw(){
   const firstMonday=new Date(w0Monday);firstMonday.setUTCDate(firstMonday.getUTCDate()+7);
   const weekStarts=Array.from({length:8},(_,i)=>{const d=new Date(firstMonday);d.setUTCDate(d.getUTCDate()+i*7);return d});
   const rates=ensureDiscountInputs(currentRate,weekStarts);
-  const seasonal=seasonalModel(frows,w0Monday);
-  const seasonalIndices=weekStarts.map(start=>seasonal.indexForMonday(start));
-  // Rows without a competitor price stay in the discount regression and
-  // are excluded only from the relative-price regression. Rows without an
-  // SOP price are excluded from both price regressions; the trend/seasonal
-  // fallback below still uses their quantity.
-  const hist=frows.filter(r=>r.date<dstr(w0Monday)).map(r=>{
-    const sop=sopPriceOn(model,r.date),c=competitorMinOn(model,r.date);
-    if(!sop||!list)return null;
-    return {...r,sop,comp:c?c.price:null,gap:c?(sop/c.price-1)*100:null,discount:(1-sop/list)*100};
-  }).filter(Boolean);
-  // Two bounded log-quantity regressions; pick the better-fitting one.
-  // 1) ln(qty) on ln(SOP/competitor): slope = relative-price elasticity in [-3,0].
-  // 2) ln(qty) on discount rate (%p): slope in [0,0.08], only if historical
-  //    discount range exceeds 1%p (otherwise extrapolation is unreliable).
-  // Weak fits are shrunk toward zero slope so noise does not create large forecasts.
-  const lyOf=r=>Math.log(Math.max(1,r.qty))-Math.log(seasonal.indexForMonday(mondayOf(r.date)));
-  // Full available history (not only past 4 weeks) feeds the regression;
-  // the screen still shows only W-4..W-1 actuals. Time trend in weeks
-  // captures the past price/quantity trajectory alongside price effect.
-  const histStart=hist.length?new Date(hist[0].date+'T00:00:00Z'):null;
-  const trendOf=ds=>histStart?(new Date(ds+'T00:00:00Z')-histStart)/604800000:0;
-  const solve3=(A,b)=>{
-    const M=A.map((row,i)=>[...row,b[i]]);
-    for(let c=0;c<3;c++){
-      let piv=c;for(let r=c+1;r<3;r++)if(Math.abs(M[r][c])>Math.abs(M[piv][c]))piv=r;
-      if(Math.abs(M[piv][c])<1e-12)return null;
-      [M[c],M[piv]]=[M[piv],M[c]];
-      for(let r=0;r<3;r++){if(r===c)continue;const f=M[r][c]/M[c][c];for(let k=c;k<4;k++)M[r][k]-=f*M[c][k]}
-    }
-    return M.map((row,i)=>row[3]/row[i]);
-  };
-  const fitLog=(subset,xs,lo,hi)=>{
-    if(subset.length<5)return null;
-    const ly=subset.map(lyOf),ts=subset.map(r=>trendOf(r.date));
-    const range=Math.max(...xs)-Math.min(...xs);
-    const mx=xs.reduce((a,b)=>a+b,0)/xs.length;
-    const mt=ts.reduce((a,b)=>a+b,0)/ts.length;
-    const my=ly.reduce((a,b)=>a+b,0)/ly.length;
-    // Centered design [1, x-mx, t-mt] for numerical stability.
-    const X=xs.map((x,i)=>[1,x-mx,ts[i]-mt]);
-    const XtX=[[0,0,0],[0,0,0],[0,0,0]],Xty=[0,0,0];
-    X.forEach((row,i)=>{for(let a=0;a<3;a++){Xty[a]+=row[a]*ly[i];for(let b=0;b<3;b++)XtX[a][b]+=row[a]*row[b]}});
-    // Light ridge on slope/trend so collinear price paths stay bounded.
-    XtX[1][1]+=0.02;XtX[2][2]+=0.02;
-    const beta=solve3(XtX,Xty);
-    if(!beta)return null;
-    let slope=Math.max(lo,Math.min(hi,beta[1]));
-    let trend=Math.max(-0.1,Math.min(0.1,beta[2]));
-    const resid=ly.map((y,i)=>y-(my+slope*(xs[i]-mx)+trend*(ts[i]-mt)));
-    const sd=Math.sqrt(resid.reduce((a,b)=>a+b*b,0)/Math.max(1,ly.length-3));
-    const syy=ly.reduce((a,y)=>a+(y-my)**2,0);
-    const sse=resid.reduce((a,b)=>a+b*b,0);
-    const r2=syy?Math.max(0,1-sse/syy):0;
-    // Weak fits shrink slope and trend toward zero.
-    const shrink=r2/(r2+0.05);
-    slope*=shrink;trend*=shrink;
-    // Simulation floor: even a weak historical fit must respond visibly to
-    // the entered future price, so keep a minimum price sensitivity.
-    // logGap slope is elasticity (negative); logDiscount slope is per %p.
-    if(lo<0&&slope>-0.5)slope=-0.5;
-    if(lo>=0&&slope<0.01)slope=0.01;
-    return {reg:{slope,trend,intercept:my,mx,mt,sd,r2,n:subset.length},range};
-  };
-  const gapRows=hist.filter(r=>r.comp>0);
-  const gapFit=fitLog(gapRows,gapRows.map(r=>Math.log(r.sop/r.comp)),-3,0);
-  const discFit=fitLog(hist,hist.map(r=>r.discount),0,0.08);
-  const candidates=[];
-  if(comp&&gapFit&&gapFit.range>0.02)candidates.push({kind:'logGap',label:'경쟁 최저가 대비 상대가격(로그회귀)',...gapFit});
-  if(discFit&&discFit.range>1)candidates.push({kind:'logDiscount',label:'출고가 대비 할인율(로그회귀)',...discFit});
-  if(!candidates.length&&comp&&gapFit)candidates.push({kind:'logGap',label:'경쟁 최저가 대비 상대가격(로그회귀)',...gapFit});
-  candidates.sort((a,b)=>b.reg.r2-a.reg.r2);
-  const chosen=candidates[0]||null;
-  const target='모델별 SOP 총량';
   $('rg-scenario-meta').textContent=list?`출고가 ${fmt(list)} · SOP ${currentSop?fmt(currentSop):'-'}${sample?' · 샘플':''}`:'';
-  // No usable price regression (missing/sparse seller prices): forecast
-  // from trend and seasonal index only.
-  const fallbackWeekly=chosen?null:trendSeasonalWeekly(frows,w0Monday,seasonal,weekStarts);
-  if(!list||(!chosen&&!fallbackWeekly)){
+  const fc=forecastForModel(model,rates,w0Monday,weekStarts,todayDs,currentGroupPrices);
+  if(!list||!fc){
     $('rg-forecast-summary').innerHTML='';
     $('rg-forecast').innerHTML='';
     $('rg-forecast-table').innerHTML='';
-  const _mt=$('rg-monthly-table');if(_mt)_mt.innerHTML='';
+    const _mt=$('rg-monthly-table');if(_mt)_mt.innerHTML='';
+    renderWearableTotals();
     return;
   }
-  const weeks=rates.map((rate,i)=>{
-    const price=list*(1-rate/100);
-    const gap=comp?(price/comp.price-1)*100:null;
-    const index=comp?price/comp.price*100:null;
-    const mid=new Date(weekStarts[i]);mid.setUTCDate(mid.getUTCDate()+3);
-    const daily=chosen
-      ?Math.exp(chosen.reg.intercept+chosen.reg.slope*((chosen.kind==='logGap'?Math.log(price/comp.price):rate)-chosen.reg.mx)+chosen.reg.trend*(trendOf(dstr(mid))-chosen.reg.mt))*seasonalIndices[i]
-      :fallbackWeekly[i]/7;
-    const lo=chosen?daily*Math.exp(-1.96*chosen.reg.sd):daily,hi=chosen?daily*Math.exp(1.96*chosen.reg.sd):daily;
-    const unitPrice=latestUnitPrice(model);return {week:i+1,start:weekStarts[i],label:weekRange(weekStarts[i]),rate,price,gap,index,seasonalIndex:seasonalIndices[i],indices:groupIndices(price,currentGroupPrices),groupPrices:currentGroupPrices,sop:price,daily,weekly:daily*7,lo:lo*7,hi:hi*7,unitPrice,amount:unitPrice?daily*7*unitPrice:null};
-  });
+  const weeks=fc.weeks;
   // Past 4 complete Mon-Sun weeks W-4..W-1 before current week W+0.
   const pastWeeks=Array.from({length:4},(_,i)=>{
     const start=new Date(w0Monday);start.setUTCDate(start.getUTCDate()-(4-i)*7);
@@ -1985,6 +2039,7 @@ function draw(){
     ['미래 1~4주 · W+1~W+4',fmt(future14Total)+'개',`<div class="rg-weekly-avg">주평균 <b>${fmt(future14Total/4)}개</b> <span>과거 4주 대비 ${pastTotal?((v=>v<0?'△'+Math.abs(v).toFixed(1)+'%':v.toFixed(1)+'%')((future14Total/pastTotal-1)*100)):'-'}</span></div>`+amountLine(future14Amount)+weeklyList(future14.map(w=>[`W+${w.week}`,w.weekly]))+avgIndexLine(future14)],
     ['미래 5~8주 · W+5~W+8',fmt(future58Total)+'개',`<div class="rg-weekly-avg">주평균 <b>${fmt(future58Total/4)}개</b> <span>과거 4주 대비 ${pastTotal?((v=>v<0?'△'+Math.abs(v).toFixed(1)+'%':v.toFixed(1)+'%')((future58Total/pastTotal-1)*100)):'-'}</span></div>`+amountLine(future58Amount)+weeklyList(future58.map(w=>[`W+${w.week}`,w.weekly]))+avgIndexLine(future58)]
   ].map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="metric">${x[1]}</div>${x[2]}</div>`).join('');
+ renderWearableTotals();
   const pastRows=pastWeeks.map(w=>`<tr><td>W${w.week} (${w.label})</td><td>실적</td><td class="num">${w.rate==null?'-':w.rate.toFixed(1)+'%'}</td><td class="num">${w.sop?fmt(w.sop)+'원':'-'}</td>${groupIndexCells(w.indices)}<td class="num">${fmt(w.daily)}개</td><td class="num">${fmt(w.qty)}개</td><td class="num">${fmtMillion(w.amount)}</td></tr>`).join('');
   $('rg-forecast-table').innerHTML='<table><thead><tr><th>주차</th><th>구분</th><th class="num">SOP 할인율</th><th class="num">SOP 가격</th><th class="num">쿠팡비</th><th class="num">비인증점비</th><th class="num">직구비</th><th class="num">닷컴비</th><th class="num">일판매량</th><th class="num">주판매량</th><th class="num">금액(백만원)</th></tr></thead><tbody>'+
     pastRows+
@@ -2170,7 +2225,7 @@ document.querySelectorAll('input[name="rg-input-mode"]').forEach(r=>r.addEventLi
  if(st)st.textContent='';
 }));
 $('rg-predict').onclick=()=>{
- const m=$('rg-model').value;if(pendingByModel[m])appliedByModel[m]=[...pendingByModel[m]];appliedRates=appliedByModel[m];
+ const m=$('rg-model').value;Object.keys(pendingByModel).forEach(k=>{appliedByModel[k]=[...pendingByModel[k]]});appliedRates=appliedByModel[m];
  scenarioEdited=false;
  draw();
  const st=$('rg-predict-status');
