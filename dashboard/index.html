@@ -1588,33 +1588,13 @@ function draw(){
 @media(max-width:760px){#tab-regression .rg-comp-table tbody td.rg-num{padding-right:8px!important;font-size:13px}}
 </style>
 <style>
-/* 라인 위계: 생략=행 내부 가로선 / 명확=컬럼·구간 경계 / 굵게=외곽·헤더 아래·합계 위아래·영역 구분 */
-#tab-regression table{border:2px solid #475569!important;border-collapse:collapse!important}
-#tab-regression table th,#tab-regression table td{border:0!important;border-style:solid!important}
+/* 표 라인 통일: 모든 셀 같은 1px 실선 */
+#tab-regression table{border:1px solid #94a3b8!important;border-collapse:collapse!important}
+#tab-regression#tab-regression table th,#tab-regression#tab-regression table td{border:1px solid #94a3b8!important;background:#ffffff!important}
+#tab-regression#tab-regression table thead th{background:#e2e8f0!important}
 #tab-regression table thead th{background:#e2e8f0!important;color:#172033!important;text-align:center!important;vertical-align:middle!important}
-#tab-regression table thead tr:first-child th{border-bottom:1px solid #cbd5e1!important}
-#tab-regression table thead tr:last-child th{border-bottom:2px solid #475569!important}
 #tab-regression table tbody td{background:#ffffff!important}
-#tab-regression table tbody tr:nth-child(even) td{background:#ffffff!important}
-#tab-regression table tbody tr.rg-w-total td,#tab-regression table tbody tr.rg-s-section td{background:#f1f5f9!important}
-/* 명확: 컬럼 경계 연한 실선 */
-#tab-regression table th+th,#tab-regression table td+td{border-left:1px solid #e2e8f0!important}
-/* 명확: 구간 경계 */
-#tab-regression table th.rg-seg-head,#tab-regression table th.rg-seg-start,#tab-regression table td.rg-seg-start,#tab-regression table td.rg-w-col-amt,#tab-regression table th.rg-future-first,#tab-regression table td.rg-future-first{border-left:2px solid #94a3b8!important}
-#tab-regression table td.rg-w-total-label,#tab-regression table td.rg-w-group-label,#tab-regression table th.rg-corner{border-right:2px solid #94a3b8!important}
-/* 굵게: 합계·영역 구분 위아래 */
-#tab-regression table tr.rg-w-total td{border-top:2px solid #475569!important}
-#tab-regression table tr.rg-w-ratio-total td,#tab-regression table tr.rg-s-avg td{border-bottom:2px solid #475569!important}
-#tab-regression table tr.rg-s-section td{border-top:2px solid #475569!important;border-bottom:2px solid #475569!important}
-#tab-regression table tr.rg-w-sub td.rg-w-group-label{border-top:1px solid #cbd5e1!important}
-#tab-regression .rg-comp-table{border-top:2px solid #475569!important}
-/* 컬럼명 중앙, 숫자 우측 */
-#tab-regression table thead th,#tab-regression table thead th.num,#tab-regression table thead th:first-child{text-align:center!important}
 #tab-regression table td.num,#tab-regression table td.rg-num,#tab-regression table td.rg-w-col-amt,#tab-regression table td.rg-w-col-qty{text-align:right!important;font-variant-numeric:tabular-nums}
-/* 컬럼 색상 통일: 금액·수량, 쿠팡비·어뷰저비·직구비 모두 헤더 #e2e8f0 / 데이터 #ffffff */
-#tab-regression table thead th,#tab-regression .rg-wearable thead th.rg-sub-head.rg-w-col-amt,#tab-regression .rg-wearable thead th.rg-sub-head.rg-w-col-qty,#tab-regression .rg-comp-table thead th.rg-sub-head,#tab-regression .rg-summary-table thead tr:last-child th{background:#e2e8f0!important;color:#172033!important;text-align:center!important}
-#tab-regression table tbody td,#tab-regression table tbody tr:nth-child(even) td,#tab-regression .rg-wearable tbody td.rg-w-col-amt,#tab-regression .rg-wearable tbody td.rg-w-col-qty,#tab-regression .rg-comp-table tbody td{background:#ffffff!important}
-#tab-regression table tbody tr.rg-w-total td,#tab-regression table tbody tr.rg-w-total td.rg-w-col-amt,#tab-regression table tbody tr.rg-w-total td.rg-w-col-qty{background:#f1f5f9!important}
 #tab-regression .rg-wearable td.rg-w-total-label,#tab-regression .rg-wearable td.rg-w-group-label{text-align:center!important;vertical-align:middle!important}
 </style>
 <div id="tab-regression" hidden>
