@@ -1649,7 +1649,7 @@ $('rg-apply').onclick=()=>apply(true);$('rg-import-apply').onclick=()=>apply(tru
 $('rg-sample').onclick=()=>makeSample();
 $('rg-download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeffdate,model,seller,quantity\n'+$('rg-sales-input').value],{type:'text/csv'}));a.download='sales.csv';a.click()};
 fetch('../data/combined.json?v='+Date.now()).then(r=>r.json()).then(async d=>{PRICES=d.prices||[];MODELS=(d.models||[]).map(m=>m.short_name||m.model_name);KEY2NAME=Object.fromEntries((d.models||[]).map(m=>[m.product_key,m.short_name||m.model_name]));$('rg-model').innerHTML=MODELS.map(m=>`<option>${m}</option>`).join('');$('rg-model').value='버즈4 프로';
- const loadCsv=async path=>{try{const r=await fetch(path+'?v='+Date.now());if(!r.ok)return null;const t=await r.text();return t.trim()?t:null}catch(e){return null}};
+ const loadCsv=async path=>{for(const u of [path,'https://raw.githubusercontent.com/pyrrhonian5345-wq/wearable-market-monitoring/main/'+path.replace('../','')]){try{const r=await fetch(u+'?v='+Date.now());if(!r.ok)continue;const t=await r.text();if(t.trim()&&!t.trim().startsWith('<'))return t}catch(e){}}return null};
  const salesCsv=await loadCsv('../data/sales.csv');
  const importsCsv=await loadCsv('../data/imports_weekly.csv');
  if(salesCsv&&parseRows(salesCsv,4).length){
