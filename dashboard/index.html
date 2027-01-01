@@ -1432,7 +1432,7 @@ function draw(){
  if(mSel)mSel.addEventListener('change',()=>{if(gSel.value==='SOP'){const m=mSel.value;const prefer=m.startsWith('워치')?'DMAC':'포디아이';fillSellers(prefer);}draw();});
 });
 </script>
-<style>#tab-regression{width:calc(100vw - 16px);position:relative;left:50%;transform:translateX(-50%)}#tab-regression .panel{padding:10px 12px}#rg-forecast{width:100%;height:430px}#rg-forecast-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.rg-weekly-list{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:10px;font-size:15px}.rg-weekly-list span{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}.rg-weekly-avg{margin-top:6px;font-size:16px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}.rg-weekly-avg span{font-size:14px;color:#475569}.rg-index-line{margin-top:10px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:14px;color:#475569}.rg-index-table{width:100%;min-width:0!important;border-collapse:collapse;table-layout:fixed}.rg-index-table td{border:0!important;padding:1px 2px;text-align:center!important;vertical-align:middle;font-size:14px;line-height:1.35;white-space:nowrap;background:transparent!important}.rg-index-table tbody{display:table-row-group!important}.rg-index-table tr{display:table-row!important;padding:0!important;border:0!important;background:transparent!important}.rg-index-table td{display:table-cell!important}.rg-index-table .rg-index-label{font-weight:650;color:#334155;font-size:13px}.rg-index-table .rg-index-value{font-weight:700;color:#172033;font-variant-numeric:tabular-nums}.rg-index-table .rg-index-diff{font-size:13px;color:#64748b;font-variant-numeric:tabular-nums}@media(max-width:800px){#rg-forecast-summary{grid-template-columns:1fr}}#rg-future-table table{width:100%;table-layout:fixed}#rg-future-table th:first-child,#rg-future-table td:first-child{width:150px}#rg-future-table td{padding:2px!important}#rg-future-table input.rg-future-value{width:100%!important;height:42px;box-sizing:border-box;font-size:17px;text-align:right;padding:4px 8px;border:1px solid #cbd5e1;border-radius:4px}#rg-future-table th{font-size:15px;padding:6px 2px}</style>
+<style>#tab-regression{width:calc(100vw - 16px);position:relative;left:50%;transform:translateX(-50%)}#tab-regression .panel{padding:10px 12px}#rg-forecast{width:100%;height:430px}#rg-forecast-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.rg-weekly-list{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:10px;font-size:15px}.rg-weekly-list span{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}.rg-weekly-avg{margin-top:6px;font-size:16px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}.rg-weekly-avg span{font-size:14px;color:#475569}.rg-amount{margin-top:4px;font-size:16px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}.rg-amount span{font-size:14px;color:#475569}.rg-index-line{margin-top:10px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:14px;color:#475569}.rg-index-table{width:100%;min-width:0!important;border-collapse:collapse;table-layout:fixed}.rg-index-table td{border:0!important;padding:1px 2px;text-align:center!important;vertical-align:middle;font-size:14px;line-height:1.35;white-space:nowrap;background:transparent!important}.rg-index-table tbody{display:table-row-group!important}.rg-index-table tr{display:table-row!important;padding:0!important;border:0!important;background:transparent!important}.rg-index-table td{display:table-cell!important}.rg-index-table .rg-index-label{font-weight:650;color:#334155;font-size:13px}.rg-index-table .rg-index-value{font-weight:700;color:#172033;font-variant-numeric:tabular-nums}.rg-index-table .rg-index-diff{font-size:13px;color:#64748b;font-variant-numeric:tabular-nums}@media(max-width:800px){#rg-forecast-summary{grid-template-columns:1fr}}#rg-future-table table{width:100%;table-layout:fixed}#rg-future-table th:first-child,#rg-future-table td:first-child{width:150px}#rg-future-table td{padding:2px!important}#rg-future-table input.rg-future-value{width:100%!important;height:42px;box-sizing:border-box;font-size:17px;text-align:right;padding:4px 8px;border:1px solid #cbd5e1;border-radius:4px}#rg-future-table th{font-size:15px;padding:6px 2px}</style>
 <div id="tab-regression" hidden>
 <section class="panel">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:#fff;padding:8px 0;z-index:5">
@@ -1538,8 +1538,18 @@ function sopPriceOn(model,date){
 }
 function sopTotalRows(model){
  const byDate={};
- sales.filter(r=>r.model===model&&SOP_SELLERS.includes(r.seller)).forEach(r=>{byDate[r.date]=(byDate[r.date]||0)+r.qty});
- return Object.entries(byDate).sort().map(([date,qty])=>({date,model,seller:'SOP 총량',qty}));
+ sales.filter(r=>r.model===model&&SOP_SELLERS.includes(r.seller)).forEach(r=>{
+  if(!byDate[r.date])byDate[r.date]={qty:0,amount:0,amountQty:0};
+  byDate[r.date].qty+=r.qty;
+  if(r.unitPrice>0){byDate[r.date].amount+=r.qty*r.unitPrice;byDate[r.date].amountQty+=r.qty}
+ });
+ return Object.entries(byDate).sort().map(([date,v])=>({date,model,seller:'SOP 총량',qty:v.qty,
+  amount:v.amountQty?v.amount:null,
+  unitPrice:v.amountQty?v.amount/v.amountQty:null}));
+}
+function latestUnitPrice(model){
+ const rows=sopTotalRows(model).filter(r=>r.unitPrice>0);
+ return rows.length?rows.at(-1).unitPrice:null;
 }
 function comparisonTotal(model,seller,lastDate){
  return sales.filter(r=>r.model===model&&r.seller===seller&&r.date<=lastDate).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7).reduce((a,r)=>a+r.qty,0);
@@ -1892,7 +1902,7 @@ function draw(){
       ?Math.exp(chosen.reg.intercept+chosen.reg.slope*((chosen.kind==='logGap'?Math.log(price/comp.price):rate)-chosen.reg.mx)+chosen.reg.trend*(trendOf(dstr(mid))-chosen.reg.mt))*seasonalIndices[i]
       :fallbackWeekly[i]/7;
     const lo=chosen?daily*Math.exp(-1.96*chosen.reg.sd):daily,hi=chosen?daily*Math.exp(1.96*chosen.reg.sd):daily;
-    return {week:i+1,start:weekStarts[i],label:weekRange(weekStarts[i]),rate,price,gap,index,seasonalIndex:seasonalIndices[i],indices:groupIndices(price,currentGroupPrices),groupPrices:currentGroupPrices,sop:price,daily,weekly:daily*7,lo:lo*7,hi:hi*7};
+    const unitPrice=latestUnitPrice(model);return {week:i+1,start:weekStarts[i],label:weekRange(weekStarts[i]),rate,price,gap,index,seasonalIndex:seasonalIndices[i],indices:groupIndices(price,currentGroupPrices),groupPrices:currentGroupPrices,sop:price,daily,weekly:daily*7,lo:lo*7,hi:hi*7,unitPrice,amount:unitPrice?daily*7*unitPrice:null};
   });
   // Past 4 complete Mon-Sun weeks W-4..W-1 before current week W+0.
   const pastWeeks=Array.from({length:4},(_,i)=>{
@@ -1901,6 +1911,7 @@ function draw(){
     const startDs=dstr(start),endDs=dstr(end);
     const dayRows=frows.filter(r=>r.date>=startDs&&r.date<=endDs);
     const qty=dayRows.reduce((a,r)=>a+r.qty,0);
+    const amount=dayRows.some(r=>r.amount!=null)?dayRows.reduce((a,r)=>a+(r.amount||0),0):null;
     const sopVals=[],compVals=[],groupVals={coupang:[],unauthorized:[],import:[],dotcom:[]};
     for(let d=0;d<7;d++){
       const day=new Date(start);day.setUTCDate(day.getUTCDate()+d);
@@ -1911,7 +1922,7 @@ function draw(){
     }
     const sop=median(sopVals),compPrice=median(compVals);
     const groupPrices=Object.fromEntries(COMPETITOR_GROUPS.map(g=>[g.key,median(groupVals[g.key])]));
-    return {week:i-4,start,label:weekRange(start),qty,daily:qty/7,sop,comp:compPrice,groupPrices,indices:groupIndices(sop,groupPrices),
+    return {week:i-4,start,label:weekRange(start),qty,amount,daily:qty/7,sop,comp:compPrice,groupPrices,indices:groupIndices(sop,groupPrices),
       rate:sop&&list?(1-sop/list)*100:null,
       index:sop&&compPrice?sop/compPrice*100:null,
       days:dayRows.length};
@@ -1944,7 +1955,10 @@ function draw(){
     for(let d=0;d<7;d++){const day=new Date(start);day.setUTCDate(day.getUTCDate()+d);const ds=dstr(day);if(ds>todayDs)break;const sop=sopPriceOn(model,ds),c=competitorMinOn(model,ds),groups=competitorGroupMinsOn(model,ds);if(sop)sopVals.push(sop);if(c)compVals.push(c.price);COMPETITOR_GROUPS.forEach(g=>{if(groups[g.key])groupVals[g.key].push(groups[g.key].price)})}
     const sop=median(sopVals),compPrice=median(compVals);
     const groupPrices=Object.fromEntries(COMPETITOR_GROUPS.map(g=>[g.key,median(groupVals[g.key])]));
-    return {week:0,start,label:weekRange(start),qty,forecast,remaining,days:dayRows.length,
+    const unitPrice=latestUnitPrice(model);
+    const actualAmount=dayRows.some(r=>r.amount!=null)?dayRows.reduce((a,r)=>a+(r.amount||0),0):null;
+    const amount=forecast!=null&&unitPrice?(actualAmount||0)+(remaining||0)*unitPrice:null;
+    return {week:0,start,label:weekRange(start),qty,forecast,remaining,days:dayRows.length,amount,actualAmount,unitPrice,
       elapsedWeight,weekdayWeights,elapsedDates:dayRows.map(r=>r.date),sop,comp:compPrice,groupPrices,indices:groupIndices(sop,groupPrices),
       rate:sop&&list?(1-sop/list)*100:null,index:sop&&compPrice?sop/compPrice*100:null};
   })();
@@ -1955,21 +1969,25 @@ function draw(){
  const vsPast=pastWeeklyAvg?((futureWeeklyAvg/pastWeeklyAvg-1)*100):null;
  const future14=weeks.slice(0,4),future58=weeks.slice(4,8);
  const future14Total=future14.reduce((a,w)=>a+w.weekly,0),future58Total=future58.reduce((a,w)=>a+w.weekly,0);
+ const fmtMillion=v=>v==null||!isFinite(v)?'-':Math.round(v/1000000).toLocaleString('ko-KR');
+ const sumAmount=arr=>arr.some(w=>w.amount!=null)?arr.reduce((a,w)=>a+(w.amount||0),0):null;
+ const pastAmount=sumAmount(pastWeeks),future14Amount=sumAmount(future14),future58Amount=sumAmount(future58);
+ const amountLine=amt=>`<div class="rg-amount">금액 <b>${fmtMillion(amt)}백만원</b> <span>주평균 ${fmtMillion(amt==null?null:amt/4)}백만원</span></div>`;
  const weeklyList=items=>`<div class="rg-weekly-list">${items.map(x=>`<span><b>${x[0]}</b><span>${fmt(x[1])}개</span></span>`).join('')}</div>`;
  const fmtDiff=v=>v==null||!isFinite(v)?'-':(v<0?'△':'')+Math.abs(v/1000).toFixed(1);
- const avgIndexLine=arr=>{const cells=COMPETITOR_GROUPS.map(g=>{const vals=arr.map(w=>w.indices&&w.indices[g.key]).filter(v=>v!=null&&isFinite(v));const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;const diffs=arr.map(w=>{const gp=w.groupPrices&&w.groupPrices[g.key];const price=gp&&typeof gp==='object'?gp.price:gp;return w.sop&&price?w.sop-price:null}).filter(v=>v!=null&&isFinite(v));const avgDiff=diffs.length?diffs.reduce((a,b)=>a+b,0)/diffs.length:null;return{label:g.label,avg,avgDiff}});return '<div class="rg-index-line"><table class="rg-index-table"><colgroup><col style="width:16%"><col style="width:9%"><col style="width:16%"><col style="width:9%"><col style="width:16%"><col style="width:9%"><col style="width:16%"><col style="width:9%"></colgroup><tbody><tr>'+cells.map(c=>`<td class="rg-index-label" rowspan="2">${c.label}</td><td class="rg-index-value">${c.avg==null?'-':c.avg.toFixed(1)}</td>`).join('')+'</tr><tr>'+cells.map(c=>`<td class="rg-index-diff">${fmtDiff(c.avgDiff)}</td>`).join('')+'</tr></tbody></table></div>'};
+ const avgIndexLine=arr=>{const cells=COMPETITOR_GROUPS.map(g=>{const vals=arr.map(w=>w.indices&&w.indices[g.key]).filter(v=>v!=null&&isFinite(v));const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;const diffs=arr.map(w=>{const gp=w.groupPrices&&w.groupPrices[g.key];const price=gp&&typeof gp==='object'?gp.price:gp;return w.sop&&price?w.sop-price:null}).filter(v=>v!=null&&isFinite(v));const avgDiff=diffs.length?diffs.reduce((a,b)=>a+b,0)/diffs.length:null;return{label:g.label,avg,avgDiff}});return '<div class="rg-index-line"><table class="rg-index-table"><colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup><tbody><tr>'+cells.map(c=>`<td class="rg-index-label">${c.label}</td>`).join('')+'</tr><tr>'+cells.map(c=>`<td class="rg-index-value">${c.avg==null?'-':c.avg.toFixed(1)}</td>`).join('')+'</tr><tr>'+cells.map(c=>`<td class="rg-index-diff">${fmtDiff(c.avgDiff)}</td>`).join('')+'</tr></tbody></table></div>'};
  $('rg-forecast-summary').innerHTML=[
-    ['과거 4주 · W-4~W-1',fmt(pastTotal)+'개',`<div class="rg-weekly-avg">주평균 <b>${fmt(pastTotal/4)}개</b></div>`+weeklyList(pastWeeks.map(w=>[`W${w.week}`,w.qty]))+avgIndexLine(pastWeeks)],
-    ['미래 1~4주 · W+1~W+4',fmt(future14Total)+'개',`<div class="rg-weekly-avg">주평균 <b>${fmt(future14Total/4)}개</b> <span>과거 4주 대비 ${pastTotal?((v=>v<0?'△'+Math.abs(v).toFixed(1)+'%':v.toFixed(1)+'%')((future14Total/pastTotal-1)*100)):'-'}</span></div>`+weeklyList(future14.map(w=>[`W+${w.week}`,w.weekly]))+avgIndexLine(future14)],
-    ['미래 5~8주 · W+5~W+8',fmt(future58Total)+'개',`<div class="rg-weekly-avg">주평균 <b>${fmt(future58Total/4)}개</b> <span>과거 4주 대비 ${pastTotal?((v=>v<0?'△'+Math.abs(v).toFixed(1)+'%':v.toFixed(1)+'%')((future58Total/pastTotal-1)*100)):'-'}</span></div>`+weeklyList(future58.map(w=>[`W+${w.week}`,w.weekly]))+avgIndexLine(future58)]
+    ['과거 4주 · W-4~W-1',fmt(pastTotal)+'개',`<div class="rg-weekly-avg">주평균 <b>${fmt(pastTotal/4)}개</b></div>`+amountLine(pastAmount)+weeklyList(pastWeeks.map(w=>[`W${w.week}`,w.qty]))+avgIndexLine(pastWeeks)],
+    ['미래 1~4주 · W+1~W+4',fmt(future14Total)+'개',`<div class="rg-weekly-avg">주평균 <b>${fmt(future14Total/4)}개</b> <span>과거 4주 대비 ${pastTotal?((v=>v<0?'△'+Math.abs(v).toFixed(1)+'%':v.toFixed(1)+'%')((future14Total/pastTotal-1)*100)):'-'}</span></div>`+amountLine(future14Amount)+weeklyList(future14.map(w=>[`W+${w.week}`,w.weekly]))+avgIndexLine(future14)],
+    ['미래 5~8주 · W+5~W+8',fmt(future58Total)+'개',`<div class="rg-weekly-avg">주평균 <b>${fmt(future58Total/4)}개</b> <span>과거 4주 대비 ${pastTotal?((v=>v<0?'△'+Math.abs(v).toFixed(1)+'%':v.toFixed(1)+'%')((future58Total/pastTotal-1)*100)):'-'}</span></div>`+amountLine(future58Amount)+weeklyList(future58.map(w=>[`W+${w.week}`,w.weekly]))+avgIndexLine(future58)]
   ].map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="metric">${x[1]}</div>${x[2]}</div>`).join('');
-  const pastRows=pastWeeks.map(w=>`<tr><td>W${w.week} (${w.label})</td><td>실적</td><td class="num">${w.rate==null?'-':w.rate.toFixed(1)+'%'}</td><td class="num">${w.sop?fmt(w.sop)+'원':'-'}</td>${groupIndexCells(w.indices)}<td class="num">${fmt(w.daily)}개</td><td class="num">${fmt(w.qty)}개</td></tr>`).join('');
-  $('rg-forecast-table').innerHTML='<table><thead><tr><th>주차</th><th>구분</th><th class="num">SOP 할인율</th><th class="num">SOP 가격</th><th class="num">쿠팡비</th><th class="num">비인증점비</th><th class="num">직구비</th><th class="num">닷컴비</th><th class="num">일판매량</th><th class="num">주판매량</th></tr></thead><tbody>'+
+  const pastRows=pastWeeks.map(w=>`<tr><td>W${w.week} (${w.label})</td><td>실적</td><td class="num">${w.rate==null?'-':w.rate.toFixed(1)+'%'}</td><td class="num">${w.sop?fmt(w.sop)+'원':'-'}</td>${groupIndexCells(w.indices)}<td class="num">${fmt(w.daily)}개</td><td class="num">${fmt(w.qty)}개</td><td class="num">${fmtMillion(w.amount)}</td></tr>`).join('');
+  $('rg-forecast-table').innerHTML='<table><thead><tr><th>주차</th><th>구분</th><th class="num">SOP 할인율</th><th class="num">SOP 가격</th><th class="num">쿠팡비</th><th class="num">비인증점비</th><th class="num">직구비</th><th class="num">닷컴비</th><th class="num">일판매량</th><th class="num">주판매량</th><th class="num">금액(백만원)</th></tr></thead><tbody>'+
     pastRows+
-    `<tr><td><strong>W-4~W-1 합계</strong></td><td><strong>실적</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num"><strong>${fmt(pastTotal/28)}개/일</strong></td><td class="num"><strong>${fmt(pastTotal)}개</strong></td></tr>`+
-    `<tr style="background:#f1f5f9"><td>W+0 (${currentWeek.label})</td><td>당주 환산 예상</td><td class="num">${currentWeek.rate==null?'-':currentWeek.rate.toFixed(1)+'%'}</td><td class="num">${currentWeek.sop?fmt(currentWeek.sop)+'원':'-'}</td>${groupIndexCells(currentWeek.indices)}<td class="num">${currentWeek.forecast==null?'-':fmt(currentWeek.forecast/7)+'개'}</td><td class="num">${currentWeek.forecast==null?'입력 없음':`환산 예상 ${fmt(currentWeek.forecast)}개<br><span class="label">실적 ${fmt(currentWeek.qty)}개 + 잔여 예상 ${fmt(currentWeek.remaining)}개</span>`}</td></tr>`+
-    weeks.map(w=>`<tr><td>W+${w.week} (${w.label})</td><td>예상</td><td class="num">${w.rate.toFixed(1)}%</td><td class="num">${fmt(w.price)}원</td>${groupIndexCells(w.indices)}<td class="num">${fmt(w.daily)}개</td><td class="num">${fmt(w.weekly)}개</td></tr>`).join('')+
-    `<tr><td><strong>W+1~W+8 합계</strong></td><td><strong>예상</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num"><strong>${fmt(total/56)}개/일</strong></td><td class="num"><strong>${fmt(total)}개</strong></td></tr></tbody></table>`;
+    `<tr><td><strong>W-4~W-1 합계</strong></td><td><strong>실적</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num"><strong>${fmt(pastTotal/28)}개/일</strong></td><td class="num"><strong>${fmt(pastTotal)}개</strong></td><td class="num"><strong>${fmtMillion(pastAmount)}</strong></td></tr>`+
+    `<tr style="background:#f1f5f9"><td>W+0 (${currentWeek.label})</td><td>당주 환산 예상</td><td class="num">${currentWeek.rate==null?'-':currentWeek.rate.toFixed(1)+'%'}</td><td class="num">${currentWeek.sop?fmt(currentWeek.sop)+'원':'-'}</td>${groupIndexCells(currentWeek.indices)}<td class="num">${currentWeek.forecast==null?'-':fmt(currentWeek.forecast/7)+'개'}</td><td class="num">${currentWeek.forecast==null?'입력 없음':`환산 예상 ${fmt(currentWeek.forecast)}개<br><span class="label">실적 ${fmt(currentWeek.qty)}개 + 잔여 예상 ${fmt(currentWeek.remaining)}개</span>`}</td><td class="num">${fmtMillion(currentWeek.amount)}</td></tr>`+
+    weeks.map(w=>`<tr><td>W+${w.week} (${w.label})</td><td>예상</td><td class="num">${w.rate.toFixed(1)}%</td><td class="num">${fmt(w.price)}원</td>${groupIndexCells(w.indices)}<td class="num">${fmt(w.daily)}개</td><td class="num">${fmt(w.weekly)}개</td><td class="num">${fmtMillion(w.amount)}</td></tr>`).join('')+
+    `<tr><td><strong>W+1~W+8 합계</strong></td><td><strong>예상</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num"><strong>${fmt(total/56)}개/일</strong></td><td class="num"><strong>${fmt(total)}개</strong></td><td class="num"><strong>${fmtMillion(sumAmount(weeks))}</strong></td></tr></tbody></table>`;
   const svg=$('rg-forecast'),W=Math.max(700,Math.round(svg.clientWidth||900)),H=430,L=80,R=70,T=30,B=55;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const bars=[
@@ -2012,12 +2030,22 @@ function draw(){
 function makeSample(){
  const latest=PRICES.map(r=>String(r.observed_at).slice(0,10)).sort().at(-1)||'2027-01-01';
  const end=new Date(latest+'T00:00:00Z');const lines=[],ilines=[];
- MODELS.forEach((model,mi)=>{const isWatch=model.startsWith('워치');SELLERS.forEach((seller,si)=>{const sopBuds=['제이유디지탈','포디아이','엠디텍'].includes(seller),sopWatch=['쇼마젠시','DMAC','올인포케이'].includes(seller);if(isWatch&&sopBuds)return;if(!isWatch&&sopWatch)return;const series=priceSeries(model,seller);if(!series.length)return;const base=series.at(-1).price;for(let i=44;i>=0;i--){const d=new Date(end);d.setUTCDate(d.getUTCDate()-i);const ds=dstr(d),price=priceOn(series,ds);if(!price)continue;const dow=d.getUTCDay(),weekend=(dow===0||dow===6)?1.25:1;const qty=Math.max(1,Math.round((60+((mi*17+si*13)%50))*weekend*(base/price)**1.4*(1+0.08*Math.sin(i/5+si))));lines.push(`${ds},${model},${seller},${qty}`)}});
+ MODELS.forEach((model,mi)=>{const isWatch=model.startsWith('워치');SELLERS.forEach((seller,si)=>{const sopBuds=['제이유디지탈','포디아이','엠디텍'].includes(seller),sopWatch=['쇼마젠시','DMAC','올인포케이'].includes(seller);if(isWatch&&sopBuds)return;if(!isWatch&&sopWatch)return;const series=priceSeries(model,seller);if(!series.length)return;const base=series.at(-1).price;for(let i=44;i>=0;i--){const d=new Date(end);d.setUTCDate(d.getUTCDate()-i);const ds=dstr(d),price=priceOn(series,ds);if(!price)continue;const dow=d.getUTCDay(),weekend=(dow===0||dow===6)?1.25:1;const qty=Math.max(1,Math.round((60+((mi*17+si*13)%50))*weekend*(base/price)**1.4*(1+0.08*Math.sin(i/5+si))));const unitPrice=(i===44||d.getUTCDay()===1)?Math.round(base*0.92/100)*100:'';lines.push(`${ds},${model},${seller},${qty},${unitPrice}`)}});
  for(let w=5;w>=0;w--){const d=new Date(end);d.setUTCDate(d.getUTCDate()-w*7-6);ilines.push(`${dstr(d)},${model},${300+((mi*97+w*53)%400)}`)}});
  salesText=lines.join('\n');importsText=ilines.join('\n');sample=true;apply();
 }
 function apply(){
- sales=parseRows(salesText,4).map(r=>({date:r[0],model:KEY2NAME[r[1]]||r[1],seller:r[2],qty:+String(r[3]).replace(/,/g,'')})).filter(r=>r.date&&r.model&&SELLERS.includes(r.seller)&&isFinite(r.qty));
+ sales=parseRows(salesText,4).map(r=>({date:r[0],model:KEY2NAME[r[1]]||r[1],seller:r[2],qty:+String(r[3]).replace(/,/g,''),
+  unitPrice:r[4]!=null&&String(r[4]).trim()!==''?+String(r[4]).replace(/,/g,''):null})).filter(r=>r.date&&r.model&&SELLERS.includes(r.seller)&&isFinite(r.qty));
+ // unit_price may change weekly; a blank cell carries the previous unit
+ // price for the same model+seller forward (by date). Rows before the
+ // first known unit price keep null and are excluded from amount.
+ const lastUnitPrice={};
+ [...sales].sort((a,b)=>a.date.localeCompare(b.date)).forEach(r=>{
+  const k=r.model+'|'+r.seller;
+  if(r.unitPrice>0)lastUnitPrice[k]=r.unitPrice;
+  else r.unitPrice=lastUnitPrice[k]||null;
+ });
  imports=parseRows(importsText,3).map(r=>({date:r[0],model:KEY2NAME[r[1]]||r[1],qty:+String(r[2]).replace(/,/g,'')})).filter(r=>r.date&&r.model&&isFinite(r.qty));
  $('rg-sample-note').hidden=!sample;draw();
 }
