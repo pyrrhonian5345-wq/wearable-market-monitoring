@@ -1436,10 +1436,9 @@ function draw(){
 <div id="tab-regression" hidden>
 <section class="panel">
 <h2 style="margin:0;font-size:22px">판매량·가격 분석</h2>
-<p class="notice" id="rg-sample-note" style="color:#b4232c;font-weight:700;font-size:13px;margin:4px 0 0">샘플 데이터</p>
 <div id="rg-wearable-summary" class="card rg-wearable"></div>
 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px">
-<div class="controls" style="margin:0"><label style="font-size:15px;font-weight:650">모델 <select id="rg-model" style="font-size:15px;padding:6px 8px"></select></label><span class="label" style="font-size:13px;color:#64748b">SOP 총량</span><span id="rg-status" class="label"></span></div>
+<div class="controls" style="margin:0"><label style="font-size:15px;font-weight:650">모델 <select id="rg-model" style="font-size:15px;padding:6px 8px"></select></label></div>
 <div class="controls" style="margin:0"><span id="rg-predict-status" class="label" role="status" style="font-size:13px;color:#64748b"></span><button id="rg-predict" type="button" style="font-weight:700;font-size:17px;padding:10px 34px;background:#2563eb;color:#fff;border:0;border-radius:6px;cursor:pointer">예측</button></div>
 </div>
 <div id="rg-forecast-summary" class="cards" style="margin-top:16px"></div>
@@ -1449,7 +1448,6 @@ function draw(){
 <div class="controls" style="margin:10px 0"><label><input type="radio" name="rg-input-mode" value="discount" checked> 할인율(%)</label><label><input type="radio" name="rg-input-mode" value="price"> 판가(원)</label><button id="rg-discount-reset" type="button">현재 값으로 초기화</button><span id="rg-paste-status" class="label" role="status"></span></div>
 <div id="rg-future-table" class="tablewrap" style="margin-top:10px"></div>
 <h3 style="margin-top:28px">가격·판매량 지수</h3>
-<div id="rg-scenario-meta" class="notice"></div>
 <div id="rg-forecast-table" class="tablewrap" style="margin-top:14px"></div>
 <h3 style="margin-top:28px">월별 요약</h3>
 <div id="rg-monthly-table" class="tablewrap" style="margin-top:10px"></div>
@@ -1550,7 +1548,7 @@ function sopTotalRows(model){
   byDate[r.date].qty+=r.qty;
   if(r.unitPrice>0){byDate[r.date].amount+=r.qty*r.unitPrice;byDate[r.date].amountQty+=r.qty}
  });
- return Object.entries(byDate).sort().map(([date,v])=>({date,model,seller:'SOP 총량',qty:v.qty,
+ return Object.entries(byDate).sort().map(([date,v])=>({date,model,seller:'SOP',qty:v.qty,
   amount:v.amountQty?v.amount:null,
   unitPrice:v.amountQty?v.amount/v.amountQty:null}));
 }
@@ -1917,10 +1915,8 @@ function draw(){
   // model: clear the previous model's chart/KPI/index table instead of
   // leaving them on screen, and re-render the input table so the selected
   // row highlight follows the new model.
-  $('rg-status').textContent='';
   $('rg-forecast-summary').innerHTML='';
   $('rg-forecast').innerHTML='';
-  $('rg-scenario-meta').textContent='';
   $('rg-forecast-table').innerHTML='';
   const _mt=$('rg-monthly-table');if(_mt)_mt.innerHTML='';
   ensureModelRates(model);
@@ -1930,7 +1926,6 @@ function draw(){
  }
  const reg=ols(rows.map(r=>r.price),rows.map(r=>r.qty));
  const elast=reg?reg.slope*reg.mx/reg.my:null;
- $('rg-status').textContent='';
   // forecast: 8-week SOP discount scenario, competitor price fixed at current level
  (function(){
   const list=LIST_PRICES[model];
@@ -1951,7 +1946,6 @@ function draw(){
   const firstMonday=new Date(w0Monday);firstMonday.setUTCDate(firstMonday.getUTCDate()+7);
   const weekStarts=Array.from({length:8},(_,i)=>{const d=new Date(firstMonday);d.setUTCDate(d.getUTCDate()+i*7);return d});
   const rates=ensureDiscountInputs(currentRate,weekStarts);
-  $('rg-scenario-meta').textContent=list?`출고가 ${fmt(list)} · SOP ${currentSop?fmt(currentSop):'-'}${sample?' · 샘플':''}`:'';
   const fc=forecastForModel(model,rates,w0Monday,weekStarts,todayDs,currentGroupPrices);
   if(!list||!fc){
     $('rg-forecast-summary').innerHTML='';
@@ -2211,7 +2205,7 @@ function apply(){
   else r.unitPrice=lastUnitPrice[k]||unitPriceOn(r.model,r.seller,r.date);
  });
  imports=parseRows(importsText,3).map(r=>({date:r[0],model:KEY2NAME[r[1]]||r[1],qty:+String(r[2]).replace(/,/g,'')})).filter(r=>r.date&&r.model&&isFinite(r.qty));
- $('rg-sample-note').hidden=!sample;draw();
+ draw();
 }
 document.querySelectorAll('#masterTabs button').forEach(b=>b.addEventListener('click',()=>{$('tab-regression').hidden=b.dataset.tab!=='regression';if(b.dataset.tab==='regression')draw()}));
 let rgResizeTimer;window.addEventListener('resize',()=>{if($('tab-regression').hidden)return;clearTimeout(rgResizeTimer);rgResizeTimer=setTimeout(draw,150)});
@@ -2282,7 +2276,7 @@ fetch('../data/combined.json?v='+Date.now()).then(r=>r.json()).then(async d=>{PR
   sample=/^\s*#\s*sample/im.test(mergedSales);
   apply();
  }else makeSample();
-}).catch(()=>{$('rg-status').textContent='';});
+}).catch(()=>{});
 })();
 </script>
 </body></html>
