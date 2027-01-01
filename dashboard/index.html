@@ -1443,21 +1443,12 @@ fetch("../data/combined.json?v="+Date.now()).then(r=>r.json()).then(d=>{
 <div id="rg-forecast-summary" class="cards" style="margin-top:16px"></div>
 <svg id="rg-forecast" class="chart" role="img" aria-label="W-4부터 W-1 실적, W+0 환산, W+1부터 W+8 예상 판매량과 SOP 예상 판가"></svg>
 <div class="legend"><span><i style="background:#64748b"></i>실적</span><span><i style="background:#cbd5e1"></i>W+0 환산</span><span><i style="background:#2563eb"></i>예상 판매량</span><span><i style="background:#93c5fd"></i>예상 구간</span><span><i style="background:#f97316"></i>SOP 판가(오른쪽 축)</span></div>
-<div id="rg-scenario-meta" class="notice"></div>
-<div id="rg-forecast-table" class="tablewrap" style="margin-top:14px"></div>
-<h3 style="margin-top:24px">입력 변수</h3>
+<h3 style="margin-top:18px">입력 변수</h3>
 <div class="controls" style="margin:10px 0"><label><input type="radio" name="rg-input-mode" value="discount" checked> 할인율(%)</label><label><input type="radio" name="rg-input-mode" value="price"> 판가(원)</label><button id="rg-discount-reset" type="button">현재 값으로 초기화</button><span id="rg-paste-status" class="label" role="status"></span></div>
 <div id="rg-future-table" class="tablewrap" style="margin-top:10px"></div>
-</section>
-<section class="panel"><h2>판매량 입력</h2>
-<p class="notice"><code>data/sales.csv</code></p>
-<textarea id="rg-sales-input" rows="8" style="width:100%;font:inherit" placeholder="2027-01-01,버즈4 프로,포디아이,120"></textarea>
-<div class="controls" style="margin-top:10px"><button id="rg-apply">적용</button><button id="rg-sample">샘플 다시 불러오기</button><button id="rg-download">CSV 내려받기</button></div>
-<h2 style="margin-top:24px">해외직구 주간 유입 입력</h2>
-<p class="notice"><code>data/imports_weekly.csv</code></p>
-<textarea id="rg-import-input" rows="5" style="width:100%;font:inherit" placeholder="2026-12-28,버즈4 프로,700"></textarea>
-<div class="controls" style="margin-top:10px"><button id="rg-import-apply">직구 적용</button></div>
-<div id="rg-import-table" class="tablewrap" style="margin-top:14px"></div>
+<h3 style="margin-top:28px">가격 경쟁 지수</h3>
+<div id="rg-scenario-meta" class="notice"></div>
+<div id="rg-forecast-table" class="tablewrap" style="margin-top:14px"></div>
 </section></div>
 <script>
 (function(){
@@ -1467,7 +1458,7 @@ const LIST_PRICES={'버즈4 프로':359000,'버즈4':259000,'버즈 온':299000,
 let scenarioKey='',scenarioEdited=false;
 let inputMode='discount',pendingRates=null,appliedRates=null,lastCurrentRate=0,lastListPrice=null,lastWeekStarts=[];
 const pendingByModel={},appliedByModel={};
-let PRICES=[],MODELS=[],KEY2NAME={},sales=[],imports=[],sample=true;
+let PRICES=[],MODELS=[],KEY2NAME={},sales=[],imports=[],sample=true,salesText='',importsText='';
 const $=id=>document.getElementById(id);
 const fmt=n=>n==null||!isFinite(n)?'-':Math.round(n).toLocaleString('ko-KR');
 const dstr=d=>d.toISOString().slice(0,10);
@@ -1648,7 +1639,6 @@ function draw(){
  const rows=sopTotalRows(model).map(r=>({...r,price:sopPriceOn(model,r.date)})).filter(r=>r.price);
  const imp=imports.filter(r=>r.model===model).sort((a,b)=>a.date.localeCompare(b.date));
  const impDaily={};imp.forEach(r=>{const payMonday=mondayOf(r.date);payMonday.setUTCDate(payMonday.getUTCDate()-7);for(let i=0;i<7;i++){const d=new Date(payMonday);d.setUTCDate(d.getUTCDate()+i);impDaily[dstr(d)]=r.qty/7}});
- $('rg-import-table').innerHTML=imp.length?'<p class="notice">해외직구는 매주 월요일경 지난주 수량을 업로드하며, 결제·입수 간 약 1주 리드타임을 반영해 분석에서는 1주 앞당긴 결제 주차 기준으로 표시합니다.</p><table><thead><tr><th>결제 주차 (분석 반영, 월~일)</th><th>입수 주차 (업로드 기준, 월~일)</th><th>모델</th><th class="num">주간 유입 합계</th><th class="num">일평균(÷7)</th></tr></thead><tbody>'+imp.map(r=>{const recv=mondayOf(r.date),pay=new Date(recv);pay.setUTCDate(pay.getUTCDate()-7);const rng=d=>dstr(d)+'~'+dstr(new Date(d.getTime()+6*86400000));return `<tr><td>${rng(pay)}</td><td>${rng(recv)}</td><td>${r.model}</td><td class="num">${fmt(r.qty)}</td><td class="num">${fmt(r.qty/7)}</td></tr>`}).join('')+'</tbody></table>':'<p class="notice">선택 모델의 직구 주간 물량이 없습니다.</p>';
  if(rows.length<3){$('rg-status').textContent='연계 가능한 일별 데이터가 3건 미만입니다.';return}
  const reg=ols(rows.map(r=>r.price),rows.map(r=>r.qty));
  const elast=reg?reg.slope*reg.mx/reg.my:null;
@@ -1804,14 +1794,12 @@ function draw(){
   const pastTotal=pastWeeks.reduce((a,w)=>a+w.qty,0);
   const total=weeks.reduce((a,w)=>a+w.weekly,0),totalLo=weeks.reduce((a,w)=>a+w.lo,0),totalHi=weeks.reduce((a,w)=>a+w.hi,0);
   const futureWeeklyAvg=total/8,pastWeeklyAvg=pastTotal/4;
- const avgIndex=weeks.reduce((a,w)=>a+w.index,0)/weeks.length;
  const avgRate=weeks.reduce((a,w)=>a+w.rate,0)/weeks.length;
  const vsPast=pastWeeklyAvg?((futureWeeklyAvg/pastWeeklyAvg-1)*100):null;
  $('rg-forecast-summary').innerHTML=[
     ['W+0 환산 예상',currentWeek.forecast==null?'입력 없음':fmt(currentWeek.forecast)+'개'],
     ['W+1~W+8 예상 합계',fmt(total)+'개'],
     ['과거 4주 대비',vsPast==null?'-':(vsPast>=0?'+':'△')+Math.abs(vsPast).toFixed(1)+'%'],
-    ['평균 가격 경쟁 지수',avgIndex.toFixed(1)],
     ['평균 할인율',avgRate.toFixed(1)+'%']
   ].map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="metric">${x[1]}</div></div>`).join('');
   const pastRows=pastWeeks.map(w=>`<tr><td>W${w.week} (${w.label})</td><td>실적</td><td class="num">${w.rate==null?'-':w.rate.toFixed(1)+'%'}</td><td class="num">${w.sop?fmt(w.sop)+'원':'-'}</td><td class="num">${w.comp?fmt(w.comp)+'원':'-'}</td><td class="num">${w.index==null?'-':w.index.toFixed(1)}</td><td class="num">${fmt(w.daily)}개</td><td class="num">${fmt(w.qty)}개</td><td class="num">-</td></tr>`).join('');
@@ -1866,12 +1854,11 @@ function makeSample(){
  const end=new Date(latest+'T00:00:00Z');const lines=[],ilines=[];
  MODELS.forEach((model,mi)=>{const isWatch=model.startsWith('워치');SELLERS.forEach((seller,si)=>{const sopBuds=['제이유디지탈','포디아이','엠디텍'].includes(seller),sopWatch=['쇼마젠시','DMAC','올인포케이'].includes(seller);if(isWatch&&sopBuds)return;if(!isWatch&&sopWatch)return;const series=priceSeries(model,seller);if(!series.length)return;const base=series.at(-1).price;for(let i=44;i>=0;i--){const d=new Date(end);d.setUTCDate(d.getUTCDate()-i);const ds=dstr(d),price=priceOn(series,ds);if(!price)continue;const dow=d.getUTCDay(),weekend=(dow===0||dow===6)?1.25:1;const qty=Math.max(1,Math.round((60+((mi*17+si*13)%50))*weekend*(base/price)**1.4*(1+0.08*Math.sin(i/5+si))));lines.push(`${ds},${model},${seller},${qty}`)}});
  for(let w=5;w>=0;w--){const d=new Date(end);d.setUTCDate(d.getUTCDate()-w*7-6);ilines.push(`${dstr(d)},${model},${300+((mi*97+w*53)%400)}`)}});
- $('rg-sales-input').value=lines.join('\n');$('rg-import-input').value=ilines.join('\n');sample=true;apply(false);
+ salesText=lines.join('\n');importsText=ilines.join('\n');sample=true;apply();
 }
-function apply(save=true){
- sales=parseRows($('rg-sales-input').value,4).map(r=>({date:r[0],model:KEY2NAME[r[1]]||r[1],seller:r[2],qty:+String(r[3]).replace(/,/g,'')})).filter(r=>r.date&&r.model&&SELLERS.includes(r.seller)&&isFinite(r.qty));
- imports=parseRows($('rg-import-input').value,3).map(r=>({date:r[0],model:KEY2NAME[r[1]]||r[1],qty:+String(r[2]).replace(/,/g,'')})).filter(r=>r.date&&r.model&&isFinite(r.qty));
- if(save){sample=false;localStorage.setItem('rg-sales',$('rg-sales-input').value);localStorage.setItem('rg-imports',$('rg-import-input').value)}
+function apply(){
+ sales=parseRows(salesText,4).map(r=>({date:r[0],model:KEY2NAME[r[1]]||r[1],seller:r[2],qty:+String(r[3]).replace(/,/g,'')})).filter(r=>r.date&&r.model&&SELLERS.includes(r.seller)&&isFinite(r.qty));
+ imports=parseRows(importsText,3).map(r=>({date:r[0],model:KEY2NAME[r[1]]||r[1],qty:+String(r[2]).replace(/,/g,'')})).filter(r=>r.date&&r.model&&isFinite(r.qty));
  $('rg-sample-note').hidden=!sample;draw();
 }
 document.querySelectorAll('#masterTabs button').forEach(b=>b.addEventListener('click',()=>{$('tab-regression').hidden=b.dataset.tab!=='regression';if(b.dataset.tab==='regression')draw()}));
@@ -1906,22 +1893,16 @@ $('rg-future-table').addEventListener('paste',e=>{
   applyFuturePaste(text,inp.dataset.model,+inp.dataset.week-1);
  }
 });
-$('rg-apply').onclick=()=>apply(true);$('rg-import-apply').onclick=()=>apply(true);
-$('rg-sample').onclick=()=>makeSample();
-$('rg-download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeffdate,model,seller,quantity\n'+$('rg-sales-input').value],{type:'text/csv'}));a.download='sales.csv';a.click()};
 fetch('../data/combined.json?v='+Date.now()).then(r=>r.json()).then(async d=>{PRICES=d.prices||[];MODELS=(d.models||[]).map(m=>m.short_name||m.model_name);KEY2NAME=Object.fromEntries((d.models||[]).map(m=>[m.product_key,m.short_name||m.model_name]));$('rg-model').innerHTML=MODELS.map(m=>`<option>${m}</option>`).join('');$('rg-model').value='버즈4 프로';
  const loadCsv=async path=>{for(const u of [path,'https://raw.githubusercontent.com/pyrrhonian5345-wq/wearable-market-monitoring/main/'+path.replace('../','')]){try{const r=await fetch(u+'?v='+Date.now());if(!r.ok)continue;const t=await r.text();if(t.trim()&&!t.trim().startsWith('<'))return t}catch(e){}}return null};
  const salesCsv=await loadCsv('../data/sales.csv');
  const importsCsv=await loadCsv('../data/imports_weekly.csv');
  if(salesCsv&&parseRows(salesCsv,4).length){
-  $('rg-sales-input').value=salesCsv;
-  if(importsCsv)$('rg-import-input').value=importsCsv;
+  salesText=salesCsv;
+  if(importsCsv)importsText=importsCsv;
   sample=/^\s*#\s*sample/im.test(salesCsv);
-  apply(false);
- }else{
-  const saved=localStorage.getItem('rg-sales');
-  if(saved){$('rg-sales-input').value=saved;$('rg-import-input').value=localStorage.getItem('rg-imports')||'';sample=false;apply(false)}else makeSample();
- }
+  apply();
+ }else makeSample();
 }).catch(()=>{$('rg-status').textContent='가격 데이터를 불러오지 못했습니다.'});
 })();
 </script>
