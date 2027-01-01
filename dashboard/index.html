@@ -16,15 +16,16 @@
 <section id="tab-seller" class="panel" hidden><h2>판매자 마스터</h2><p class="notice">셀을 눌러 수정하고 행을 추가할 수 있습니다. 수정 후 CSV 내려받기로 최종본을 저장해 주세요.</p><button id="addSeller">행 추가</button> <button id="openSeller">로컬 파일 열기</button> <button id="saveSeller">로컬 파일에 저장</button> <button id="dlSeller">CSV 내려받기</button> <button id="bakSeller">사본 저장</button> <button id="restoreSeller">직전 버전 원복</button> <button id="delSeller">선택 행 삭제</button><div class="tablewrap"><table id="sellerTable"></table></div></section>
 <section id="tab-model" class="panel" hidden><h2>모델 마스터</h2><p class="notice">출고가를 직접 수정해 가격과 비교할 수 있습니다. 수정 후 CSV 내려받기로 최종본을 저장해 주세요.</p><button id="addModel">행 추가</button> <button id="openModel">로컬 파일 열기</button> <button id="saveModel">로컬 파일에 저장</button> <button id="dlModel">CSV 내려받기</button> <button id="bakModel">사본 저장</button> <button id="restoreModel">직전 버전 원복</button> <button id="delModel">선택 행 삭제</button><div class="tablewrap"><table id="modelTable"></table></div></section>
 
-<section class="panel" id="pickle-brief"><h2>피클 시장 동향</h2><div class="label" style="margin:-6px 0 12px">2027-01-02 00:59 · 일렉트로마트 고래잇 세일</div><div class="tablewrap"><table style="min-width:760px"><thead><tr><th style="background:#e2e8f0;text-align:center">구분</th><th style="background:#e2e8f0;text-align:center">팩트</th><th style="background:#e2e8f0;text-align:center">수치</th></tr></thead><tbody>
+<section class="panel" id="pickle-brief"><h2>시장 동향 특이사항</h2><div class="label" style="margin:-6px 0 12px">최근 7일 · 2026-12-27~2027-01-02 · 최신 2027-01-02 00:59 일렉트로마트 고래잇 세일</div><div class="tablewrap"><table style="min-width:760px"><thead><tr><th style="background:#e2e8f0;text-align:center">구분</th><th style="background:#e2e8f0;text-align:center">팩트</th><th style="background:#e2e8f0;text-align:center">수치</th></tr></thead><tbody>
 <tr><td>요약</td><td>버즈·워치 단독 행사 없음 · 버즈3 FE 패키지 구성</td><td class="num">단품 잠식 신호</td></tr>
+<tr><td>최근 7일</td><td>특이사항 1건 · 고래잇 세일 패키지 순증</td><td class="num">2026-12-27~2027-01-02</td></tr>
 <tr><td>기간</td><td>고래잇 페스타 2027</td><td class="num">2026-12-31~2027-01-03</td></tr>
 <tr><td>플립7 FE</td><td>전단가 · 행사카드가 · 입점점포 한정 2,000대</td><td class="num">629,500원 · 614,500원</td></tr>
 <tr><td>S26 패키지</td><td>버즈3 FE 순증 · 결제가 / 최종혜택가</td><td class="num">73,240원 / △79,760원</td></tr>
 <tr><td>S26+ 패키지</td><td>버즈3 FE 순증 · 결제가 / 최종혜택가</td><td class="num">76,170원 / △83,830원</td></tr>
 <tr><td>S26 울트라 패키지</td><td>버즈3 FE 순증 · 결제가 / 최종혜택가</td><td class="num">146,560원 / △33,440원</td></tr>
 <tr><td>단품 비교</td><td>버즈3 FE 단품 최저가 · 출고가</td><td class="num">126,020원 · 159,000원</td></tr>
-<tr><td>증빙</td><td>피클 메일 첨부 9개 · 전단 2 · 칠성점 포스터 4 · 다나와·에누리 캡처 2 · report-2027-01-01.md</td><td class="num">2027-01-02 00:59</td></tr>
+<tr><td>증빙</td><td>메일 첨부 9개 · 전단 2 · 칠성점 포스터 4 · 다나와·에누리 캡처 2 · report-2027-01-01.md</td><td class="num">2027-01-02 00:59</td></tr>
 </tbody></table></div></section>
 <section class="panel"><h2>모델별 최신 가격</h2><div class="tablewrap"><table><thead><tr><th rowspan="2">모델</th><th rowspan="2">출고가</th><th colspan="2">SOP</th><th colspan="3">쿠팡</th><th colspan="4">비인증점</th><th colspan="4">직구</th><th rowspan="2">조사 시간</th></tr><tr><th>기준가</th><th class="num">%</th><th>판매가</th><th class="num">차액</th><th class="num">%</th><th>최저가</th><th>판매처</th><th class="num">차액</th><th class="num">%</th><th>최저가</th><th>판매처</th><th class="num">차액</th><th class="num">%</th></tr></thead><tbody id="models"></tbody></table></div></section>
 <section class="panel"><div class="controls"><h2 style="margin:0">네이버 가격비교 노출 순위 · 최근 7일</h2><span id="rankAsOf" class="label"></span></div><div id="rankingCards" class="rankgrid rank-week-grid"></div><p class="notice">광고는 판매자명 아래에 (광고)로 표시합니다. 광고가 아니어도 상단 노출이면 해당 순위에 표시합니다.</p></section>
