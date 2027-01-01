@@ -1880,7 +1880,7 @@ function draw(){
     `<tr style="background:#f1f5f9"><td>W+0 (${currentWeek.label})</td><td>당주 환산 예상</td><td class="num">${currentWeek.rate==null?'-':currentWeek.rate.toFixed(1)+'%'}</td><td class="num">${currentWeek.sop?fmt(currentWeek.sop)+'원':'-'}</td>${groupIndexCells(currentWeek.indices)}<td class="num">${currentWeek.forecast==null?'-':fmt(currentWeek.forecast/7)+'개'}</td><td class="num">${currentWeek.forecast==null?'입력 없음':`환산 예상 ${fmt(currentWeek.forecast)}개<br><span class="label">실적 ${fmt(currentWeek.qty)}개 + 잔여 예상 ${fmt(currentWeek.remaining)}개</span>`}</td></tr>`+
     weeks.map(w=>`<tr><td>W+${w.week} (${w.label})</td><td>예상</td><td class="num">${w.rate.toFixed(1)}%</td><td class="num">${fmt(w.price)}원</td>${groupIndexCells(w.indices)}<td class="num">${fmt(w.daily)}개</td><td class="num">${fmt(w.weekly)}개</td></tr>`).join('')+
     `<tr><td><strong>W+1~W+8 합계</strong></td><td><strong>예상</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num"><strong>${fmt(total/56)}개/일</strong></td><td class="num"><strong>${fmt(total)}개</strong></td></tr></tbody></table>`;
-  const svg=$('rg-forecast'),W=900,H=430,L=80,R=70,T=30,B=55;
+  const svg=$('rg-forecast'),W=Math.max(700,Math.round(svg.clientWidth||900)),H=430,L=80,R=70,T=30,B=55;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const bars=[
     ...pastWeeks.map(w=>({label:`W${w.week} ${w.label}`,short:`W${w.week}`,qty:w.qty,lo:w.qty,hi:w.qty,index:w.index,price:w.sop,past:true,rate:w.rate})),
@@ -1932,6 +1932,7 @@ function apply(){
  $('rg-sample-note').hidden=!sample;draw();
 }
 document.querySelectorAll('#masterTabs button').forEach(b=>b.addEventListener('click',()=>{$('tab-regression').hidden=b.dataset.tab!=='regression';if(b.dataset.tab==='regression')draw()}));
+let rgResizeTimer;window.addEventListener('resize',()=>{if($('tab-regression').hidden)return;clearTimeout(rgResizeTimer);rgResizeTimer=setTimeout(draw,150)});
 $('rg-model').onchange=()=>{
  const m=$('rg-model').value;
  // Switching model acts like pressing 예측 for that model: apply its stored
