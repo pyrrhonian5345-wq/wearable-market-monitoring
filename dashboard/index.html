@@ -1442,15 +1442,16 @@ fetch("../data/combined.json?v="+Date.now()).then(r=>r.json()).then(d=>{
 <p class="notice" style="font-weight:700">전제: 경쟁 유통(쿠팡·삼성닷컴·해외직구·비인증점)은 현재 가격을 유지합니다. SOP 가격만 아래 출고가 대비 할인율로 바꿔 모델별 SOP 총량을 계산합니다. 주차는 월요일~일요일 한 주이며, 과거 4주는 미래 1주차 직전 4주, 미래 1주차는 마지막 판매일 다음 월요일부터 시작합니다.</p>
 <p class="notice"><strong>가격 경쟁 지수</strong> = SOP 가격 ÷ 경쟁 최저가(쿠팡·삼성닷컴·비인증점·해외직구 중 최저) × 100. 100이면 동가, 100 초과면 SOP가 경쟁 최저가보다 비쌉니다.</p>
 <div id="rg-scenario-meta" class="notice"></div>
+<div class="controls" style="margin:10px 0"><strong>입력 방식</strong><label><input type="radio" name="rg-input-mode" value="discount" checked> 할인율(%)</label><label><input type="radio" name="rg-input-mode" value="price"> 예상 가격(원)</label><span class="label">둘 중 하나를 선택해 미래 8주 값을 입력한 뒤 예측 버튼을 눌러주세요.</span></div>
 <div class="controls" id="rg-discount-inputs" style="flex-wrap:wrap;gap:10px"></div>
 <div style="margin-top:12px">
-<label class="label" for="rg-paste-input"><strong>엑셀 붙여넣기</strong> · 미래 8주 할인율 또는 예상 가격을 그대로 붙여넣으세요</label>
+<label class="label" for="rg-paste-input"><strong>엑셀 붙여넣기</strong> · 선택한 입력 방식의 미래 8주 값을 그대로 붙여넣으세요</label>
 <textarea id="rg-paste-input" rows="4" style="width:100%;font:inherit;margin-top:6px" placeholder="예) 할인율: 5%	5%	7%	7%	10%	10%	10%	12%
 예) 예상 가격: 338,900	338,900	333,900	333,900	323,100	323,100	323,100	315,900
 예) 모델별 행: 버즈4 프로	5%	5%	7%	7%	10%	10%	10%	12%"></textarea>
-<div class="controls" style="margin-top:8px"><button id="rg-paste-apply" type="button">붙여넣은 값 적용</button><span id="rg-paste-status" class="label" role="status">탭·줄바꿈·쉼표 구분, %와 천 단위 쉼표를 인식합니다. 붙여넣으면 즉시 적용됩니다.</span></div>
+<div class="controls" style="margin-top:8px"><button id="rg-paste-apply" type="button">붙여넣은 값을 입력칸에 넣기</button><span id="rg-paste-status" class="label" role="status">탭·줄바꿈·쉼표 구분, %와 천 단위 쉼표를 인식합니다. 붙여넣은 뒤 예측 버튼을 눌러야 반영됩니다.</span></div>
 </div>
-<div class="controls" style="margin-top:10px"><button id="rg-discount-reset" type="button">현재 할인율로 초기화</button><span class="label">할인율을 바꾸면 그래프와 표가 즉시 다시 계산됩니다.</span></div>
+<div class="controls" style="margin-top:12px"><button id="rg-predict" type="button" style="font-weight:700;padding:8px 22px">예측</button><button id="rg-discount-reset" type="button">현재 값으로 초기화</button><span id="rg-predict-status" class="label" role="status">현재 입력값으로 예측한 결과입니다.</span></div>
 <div id="rg-forecast-summary" class="cards" style="margin-top:16px"></div>
 <svg id="rg-forecast" class="chart" role="img" aria-label="과거 4주 실적과 미래 8주 주차별 예상 판매량, 가격 경쟁 지수"></svg>
 <div class="legend"><span><i style="background:#64748b"></i>과거 4주 실적</span><span><i style="background:#2563eb"></i>미래 8주 예상 판매량</span><span><i style="background:#93c5fd"></i>예상 구간</span><span><i style="background:#f97316"></i>가격 경쟁 지수(오른쪽 축, 100=동가)</span></div>
@@ -1473,6 +1474,7 @@ const SELLERS=['쇼마젠시','올인포케이','DMAC','제이유디지탈','포
 const SOP_SELLERS=['쇼마젠시','올인포케이','DMAC','제이유디지탈','포디아이','엠디텍'];
 const LIST_PRICES={'버즈4 프로':359000,'버즈4':259000,'버즈 온':299000,'버즈3 FE':159000,'워치 울트라2':969100,'워치9 44mm BT':539000,'워치9 44mm LTE':569800,'워치9 40mm BT':499000,'워치9 40mm LTE':529100,'워치8 클래식 46mm BT':569000,'워치8 클래식 46mm LTE':599500,'워치8 44mm BT':459000,'워치8 44mm LTE':489500,'워치8 40mm BT':419000,'워치8 40mm LTE':449900};
 let scenarioKey='',scenarioEdited=false;
+let inputMode='discount',pendingRates=null,appliedRates=null,lastCurrentRate=0,lastListPrice=null,lastWeekStarts=[];
 let PRICES=[],MODELS=[],KEY2NAME={},sales=[],imports=[],sample=true;
 const $=id=>document.getElementById(id);
 const fmt=n=>n==null||!isFinite(n)?'-':Math.round(n).toLocaleString('ko-KR');
@@ -1513,17 +1515,35 @@ function sopTotalRows(model){
 function comparisonTotal(model,seller,lastDate){
  return sales.filter(r=>r.model===model&&r.seller===seller&&r.date<=lastDate).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7).reduce((a,r)=>a+r.qty,0);
 }
-function ensureDiscountInputs(defaultRate,weekStarts=[]){
+function markDirty(){
+ const st=$('rg-predict-status');
+ if(st)st.textContent='입력값이 바뀌었습니다. 예측 버튼을 눌러주세요. 아래 그래프와 표는 이전 예측입니다.';
+}
+function renderFutureInputs(weekStarts=lastWeekStarts){
+ if(weekStarts.length)lastWeekStarts=weekStarts;
  const box=$('rg-discount-inputs');
- if(!box.children.length){
-  box.innerHTML=Array.from({length:8},(_,i)=>`<label>${i+1}주차 <span class="rg-week-label"></span> 할인율 <input class="rg-discount" data-week="${i+1}" type="number" min="-20" max="90" step="0.1" style="width:76px"> %</label>`).join('');
-  box.querySelectorAll('.rg-discount').forEach(inp=>inp.addEventListener('input',()=>{scenarioEdited=true;draw()}));
- }
- box.querySelectorAll('.rg-week-label').forEach((el,i)=>{el.textContent=weekStarts[i]?`(${weekRange(weekStarts[i])})`:''});
- if(!scenarioEdited){
-  box.querySelectorAll('.rg-discount').forEach(inp=>{inp.value=defaultRate.toFixed(1)});
- }
- return [...box.querySelectorAll('.rg-discount')].map(inp=>Math.max(-20,Math.min(90,+inp.value||0)));
+ const unit=inputMode==='discount'?'할인율':'예상 가격';
+ const suffix=inputMode==='discount'?'%':'원';
+ box.innerHTML=Array.from({length:8},(_,i)=>{
+  const rate=pendingRates?pendingRates[i]:0;
+  const val=inputMode==='discount'?rate.toFixed(2):Math.round((lastListPrice||0)*(1-rate/100));
+  return `<label>${i+1}주차 <span class="rg-week-label">${weekStarts[i]?`(${weekRange(weekStarts[i])})`:''}</span> ${unit} <input class="rg-future-value" data-week="${i+1}" type="number" ${inputMode==='discount'?'min="-20" max="90" step="0.1"':'min="0" step="100"'} value="${val}" style="width:${inputMode==='discount'?'76':'104'}px"> ${suffix}</label>`;
+ }).join('');
+ box.querySelectorAll('.rg-future-value').forEach((inp,i)=>inp.addEventListener('input',()=>{
+  const v=+inp.value;
+  if(!isFinite(v)||!pendingRates)return;
+  pendingRates[i]=inputMode==='discount'?Math.max(-20,Math.min(90,v)):(lastListPrice?(1-v/lastListPrice)*100:pendingRates[i]);
+  scenarioEdited=true;
+  markDirty();
+ }));
+}
+function ensureDiscountInputs(defaultRate,weekStarts=[]){
+ lastCurrentRate=defaultRate;
+ if(weekStarts.length)lastWeekStarts=weekStarts;
+ if(!pendingRates){pendingRates=Array(8).fill(defaultRate);appliedRates=[...pendingRates]}
+ if(!$('rg-discount-inputs').children.length)renderFutureInputs(weekStarts);
+ else $('rg-discount-inputs').querySelectorAll('.rg-week-label').forEach((el,i)=>{el.textContent=weekStarts[i]?`(${weekRange(weekStarts[i])})`:''});
+ return [...appliedRates];
 }
 
 function pasteNumbers(text){
@@ -1563,11 +1583,11 @@ function applyFuturePaste(text){
  const list=LIST_PRICES[targetModel];
  if(!list)return fail(`${targetModel} 출고가를 확인할 수 없습니다.`);
  let rates,kind;
- const medianVal=median(values);
- if(medianVal>1000){
+ if(inputMode==='price'){
+  if(values.some(v=>v<=1000))return fail('예상 가격 입력 방식입니다. 원 단위 가격 8개를 붙여넣거나 할인율 방식으로 바꿔주세요.');
   if(values.some(v=>v<=0||v>list*1.2))return fail('예상 가격이 출고가 범위를 벗어났습니다.');
   rates=values.map(price=>(1-price/list)*100);
-  kind='예상 가격 8개 → 할인율 환산';
+  kind='예상 가격 8개';
  }else if(values.every(v=>v>0&&v<=1)&&!nums.some(x=>x.percent)){
   rates=values.map(v=>v*100);
   kind='할인율 8개 (소수 표기 → % 환산)';
@@ -1575,15 +1595,17 @@ function applyFuturePaste(text){
   rates=values;
   kind='할인율 8개';
  }else{
-  return fail('할인율(-20~90%) 또는 예상 가격(원) 형식으로 인식할 수 없습니다.');
+  return fail('할인율 입력 방식입니다. -20~90% 할인율 8개를 붙여넣거나 예상 가격 방식으로 바꿔주세요.');
  }
- if($('rg-model').value!==targetModel)$('rg-model').value=targetModel;
- if(!$('rg-discount-inputs').children.length)draw();
+ const modelChanged=$('rg-model').value!==targetModel;
+ if(modelChanged){$('rg-model').value=targetModel;pendingRates=null;appliedRates=null;draw()}
  scenarioEdited=true;
- [...document.querySelectorAll('.rg-discount')].forEach((inp,i)=>{inp.value=rates[i].toFixed(2)});
- draw();
+ pendingRates=[...rates];
+ lastListPrice=list;
+ renderFutureInputs();
+ markDirty();
  const prices=rates.map(r=>Math.round(list*(1-r/100)));
- if(status)status.textContent=`인식 형식: ${format} · ${kind} · ${targetModel} 할인율 ${rates.map(r=>r.toFixed(1)+'%').join(' / ')} · 예상 가격 ${prices.map(p=>fmt(p)+'원').join(' / ')}`;
+ if(status)status.textContent=`인식 형식: ${format} · ${kind} · ${targetModel} 할인율 ${rates.map(r=>r.toFixed(1)+'%').join(' / ')} · 예상 가격 ${prices.map(p=>fmt(p)+'원').join(' / ')} · 예측 버튼을 눌러주세요.`;
  return true;
 }
 function ols(xs,ys){const n=xs.length;if(n<3)return null;const mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0,syy=0;xs.forEach((x,i)=>{sxy+=(x-mx)*(ys[i]-my);sxx+=(x-mx)**2;syy+=(ys[i]-my)**2});if(!sxx)return null;const slope=sxy/sxx,intercept=my-slope*mx,r=syy?sxy/Math.sqrt(sxx*syy):0;const resid=ys.map((y,i)=>y-(intercept+slope*xs[i]));const sd=Math.sqrt(resid.reduce((a,b)=>a+b*b,0)/Math.max(1,n-2));return{n,slope,intercept,r,r2:r*r,mx,my,sd}}
@@ -1611,7 +1633,8 @@ function draw(){
   const comp=lastDate?competitorMinOn(model,lastDate,14):null;
   const currentRate=list&&currentSop?(1-currentSop/list)*100:0;
   const key=model;
-  if(key!==scenarioKey){scenarioKey=key;scenarioEdited=false}
+  lastListPrice=list||null;
+  if(key!==scenarioKey){scenarioKey=key;scenarioEdited=false;pendingRates=null;appliedRates=null;$('rg-discount-inputs').innerHTML=''}
   const firstMonday=lastDate?nextMonday(lastDate):mondayOf(new Date().toISOString().slice(0,10));
   const weekStarts=Array.from({length:8},(_,i)=>{const d=new Date(firstMonday);d.setUTCDate(d.getUTCDate()+i*7);return d});
   const rates=ensureDiscountInputs(currentRate,weekStarts);
@@ -1749,7 +1772,25 @@ function apply(save=true){
 }
 document.querySelectorAll('#masterTabs button').forEach(b=>b.addEventListener('click',()=>{$('tab-regression').hidden=b.dataset.tab!=='regression';if(b.dataset.tab==='regression')draw()}));
 $('rg-model').onchange=draw;
-$('rg-discount-reset').onclick=()=>{scenarioEdited=false;draw()};
+document.querySelectorAll('input[name="rg-input-mode"]').forEach(r=>r.addEventListener('change',()=>{
+ inputMode=r.value;
+ renderFutureInputs();
+ const st=$('rg-paste-status');
+ if(st)st.textContent=inputMode==='discount'?'할인율(%) 입력 방식입니다. 미래 8주 할인율을 입력하거나 붙여넣은 뒤 예측 버튼을 눌러주세요.':'예상 가격(원) 입력 방식입니다. 미래 8주 예상 가격을 입력하거나 붙여넣은 뒤 예측 버튼을 눌러주세요.';
+}));
+$('rg-predict').onclick=()=>{
+ if(pendingRates)appliedRates=[...pendingRates];
+ scenarioEdited=false;
+ draw();
+ const st=$('rg-predict-status');
+ if(st)st.textContent='입력값으로 예측한 결과입니다.';
+};
+$('rg-discount-reset').onclick=()=>{
+ pendingRates=Array(8).fill(lastCurrentRate);
+ scenarioEdited=true;
+ renderFutureInputs();
+ markDirty();
+};
 $('rg-paste-apply').onclick=()=>applyFuturePaste($('rg-paste-input').value);
 $('rg-paste-input').addEventListener('paste',e=>{
  const text=(e.clipboardData||window.clipboardData)?.getData('text');
