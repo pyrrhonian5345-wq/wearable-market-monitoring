@@ -1558,6 +1558,20 @@ function draw(){
 #tab-regression .rg-summary-table tr.rg-s-main td,#tab-regression .rg-summary-table tr.rg-s-avg td,#tab-regression .rg-summary-table tr.rg-s-comp td{background:#ffffff!important}
 #tab-regression .rg-summary-table tr.rg-s-section td{background:#e2e8f0!important}
 </style>
+<style>
+/* 경쟁유통: 컬럼 1단계 구간(과거4주/미래1~4주/미래5~8주), 2단계 유통(쿠팡비/어뷰저비/직구비), 행 지표 */
+#tab-regression .rg-comp-table thead th{text-align:center!important;background:#e2e8f0!important;color:#172033!important;border-bottom:1px solid #cbd5e1!important}
+#tab-regression .rg-comp-table thead th.rg-seg-head{border-bottom:0!important;font-size:15px!important;font-weight:800!important;padding:4px 2px!important}
+#tab-regression .rg-comp-table thead th.rg-sub-head{background:#f1f5f9!important;color:#475569!important;font-size:12.5px!important;font-weight:700!important;padding:2px 2px 3px!important}
+#tab-regression .rg-comp-table thead th.rg-corner{background:#e2e8f0!important;text-align:center!important;vertical-align:middle!important;font-size:15px!important;font-weight:850!important;color:#172033!important;border-left:4px solid #64748b!important}
+#tab-regression .rg-comp-table thead th:nth-child(n+2),#tab-regression .rg-comp-table tbody td:nth-child(n+2){border-left:1px solid #e2e8f0!important}
+#tab-regression .rg-comp-table th.rg-seg-start,#tab-regression .rg-comp-table tbody td.rg-seg-start{border-left:2px solid #94a3b8!important}
+#tab-regression .rg-comp-table tbody td{border-left:1px solid #e2e8f0!important;background:#ffffff!important;padding:4px 2px!important;vertical-align:middle;font-size:15px;font-weight:700;color:#172033}
+#tab-regression .rg-comp-table tbody tr:nth-child(even) td{background:#f8fafc!important}
+#tab-regression .rg-comp-table tbody td:first-child{text-align:center!important;font-weight:700;color:#334155;border-left:4px solid #64748b!important;font-size:14px}
+#tab-regression .rg-comp-table tbody td.rg-num{text-align:right!important;padding-right:14px!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:760px){#tab-regression .rg-comp-table tbody td.rg-num{padding-right:8px!important;font-size:13px}}
+</style>
 <div id="tab-regression" hidden>
 <section class="panel">
 <h2 style="margin:0;font-size:22px">판매량·가격 분석</h2>
@@ -2226,18 +2240,18 @@ function draw(){
   {label:'미래 5~8주',amount:future58Amount,total:future58Total,vs:vsText(future58Total),weekly:future58.map(w=>[`W+${w.week}`,w.weekly,w.amount]),index:indexData(future58)}
  ];
  const segHead=x=>`<th class="rg-seg-head" colspan="3">${x.label}</th>`;
- // Competitor table transposed: columns are channels, rows are metrics.
- // Price index/gap keep the three segments stacked inside each cell with
- // small segment labels; volume index exists for the past segment only.
- const compSegCell=(gi,fn)=>'<td><div class="rg-comp-segs">'+segments.map(x=>`<span class="rg-comp-seg-label">${x.label}</span><span class="rg-comp-seg-value">${fn(x.index[gi])}</span>`).join('')+'</div></td>';
+ // Competitor table: column level 1 = segment (past 4w / future 1-4w /
+ // future 5-8w), level 2 = channel (Coupang / abuser / import), rows =
+ // price index / gap / volume index. Future volume index is '-'.
+ const compRow=(label,fn)=>'<tr class="rg-s-comp"><td>'+label+'</td>'+segments.map((x,si)=>COMPETITOR_GROUPS.map((g,gi)=>`<td class="rg-num${gi===0?' rg-seg-start':''}">${fn(x.index[gi],si)}</td>`).join('')).join('')+'</tr>';
  $('rg-forecast-summary').innerHTML='<table class="rg-summary-table"><colgroup><col style="width:10%">'+'<col style="width:10%">'.repeat(9)+'</colgroup><thead><tr><th class="rg-corner" rowspan="2">'+model+'</th>'+segments.map(segHead).join('')+'</tr><tr>'+'<th class="rg-sub-head rg-seg-start">금액</th><th class="rg-sub-head">수량</th><th class="rg-sub-head">과거 4주 대비</th>'.repeat(3)+'</tr></thead><tbody>'+
   '<tr class="rg-s-main"><td>합계</td>'+segments.map(x=>`<td class="rg-num rg-seg-start"><span class="rg-s-amt">${fmtEok(x.amount)}억원</span></td><td class="rg-num"><span class="rg-s-qty">${fmtK(x.total)}천대</span></td><td class="rg-num rg-s-vs">${x.vs}</td>`).join('')+'</tr>'+
   '<tr class="rg-s-avg"><td>주평균</td>'+segments.map(x=>`<td class="rg-num rg-seg-start rg-s-side"><b>${fmtEok(x.amount==null?null:x.amount/4)}억원</b></td><td class="rg-num rg-s-side"><b>${fmtK(x.total/4)}천대</b></td><td class="rg-num rg-s-side">-</td>`).join('')+'</tr>'+
   '</tbody></table>'+
-  '<table class="rg-summary-table rg-comp-table"><colgroup><col style="width:10%">'+'<col style="width:30%">'.repeat(3)+'</colgroup><thead><tr><th>경쟁유통</th>'+COMPETITOR_GROUPS.map(g=>`<th>${g.label}</th>`).join('')+'</tr></thead><tbody>'+
-  '<tr class="rg-s-comp"><td>가격지수</td>'+COMPETITOR_GROUPS.map((g,gi)=>compSegCell(gi,v=>v.avg==null?'-':v.avg.toFixed(1))).join('')+'</tr>'+
-  '<tr class="rg-s-comp"><td>차액(천원)</td>'+COMPETITOR_GROUPS.map((g,gi)=>compSegCell(gi,v=>fmtDiff(v.avgDiff))).join('')+'</tr>'+
-  '<tr class="rg-s-comp"><td>판매량지수</td>'+COMPETITOR_GROUPS.map((g,gi)=>{const c=segments[0].index[gi];return `<td class="rg-comp-volume">${c.volume==null||!isFinite(c.volume)?'-':c.volume.toFixed(1)}</td>`}).join('')+'</tr>'+
+  '<table class="rg-summary-table rg-comp-table"><colgroup><col style="width:10%">'+'<col style="width:10%">'.repeat(9)+'</colgroup><thead><tr><th class="rg-corner" rowspan="2">경쟁유통</th>'+segments.map(segHead).join('')+'</tr><tr>'+segments.map(()=>COMPETITOR_GROUPS.map((g,gi)=>`<th class="rg-sub-head${gi===0?' rg-seg-start':''}">${g.label}</th>`).join('')).join('')+'</tr></thead><tbody>'+
+  compRow('가격지수',v=>v.avg==null?'-':v.avg.toFixed(1))+
+  compRow('차액(천원)',v=>fmtDiff(v.avgDiff))+
+  compRow('판매량지수',(v,si)=>si>0||v.volume==null||!isFinite(v.volume)?'-':v.volume.toFixed(1))+
   '</tbody></table>';
  renderWearableTotals();
   const pastRows=pastWeeks.map(w=>`<tr><td>W${w.week} (${w.label})</td><td>실적</td><td class="num">${w.rate==null?'-':w.rate.toFixed(1)}</td><td class="num">${w.sop?fmt(w.sop):'-'}</td>${groupIndexCells(w.indices)}<td class="num">${fmt(w.daily)}</td><td class="num">${fmt(w.qty)}</td><td class="num">${fmtMillion(w.amount)}</td></tr>`).join('');
