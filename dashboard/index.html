@@ -1505,14 +1505,14 @@ function draw(){
 /* 금액·수량 컬럼 구분: 구간 경계는 실선, 금액 열은 연회색 음영, 수량 열은 흰 배경+점선 */
 #tab-regression .rg-wearable table{border:1px solid #cbd5e1!important}
 #tab-regression .rg-wearable th.rg-seg-head{border-left:1px solid #cbd5e1!important}
-#tab-regression .rg-wearable th.rg-w-col-amt,#tab-regression .rg-wearable td.rg-w-col-amt{border-left:1px solid #cbd5e1!important;background:#f8fafc!important}
-#tab-regression .rg-wearable th.rg-w-col-qty,#tab-regression .rg-wearable td.rg-w-col-qty{border-left:1px dashed #e2e8f0!important;background:#ffffff!important}
-#tab-regression .rg-wearable th.rg-sub-head.rg-w-col-amt{background:#e2e8f0!important;color:#334155!important}
-#tab-regression .rg-wearable th.rg-sub-head.rg-w-col-qty{background:#f1f5f9!important;color:#64748b!important}
-#tab-regression .rg-summary-table tr.rg-s-main td:nth-child(3),#tab-regression .rg-summary-table tr.rg-s-main td:nth-child(6),#tab-regression .rg-summary-table tr.rg-s-main td:nth-child(9),#tab-regression .rg-summary-table tr.rg-s-avg td:nth-child(3),#tab-regression .rg-summary-table tr.rg-s-avg td:nth-child(6),#tab-regression .rg-summary-table tr.rg-s-avg td:nth-child(9){background:#ffffff!important;border-left:1px dashed #e2e8f0!important}
+#tab-regression .rg-wearable th.rg-w-col-amt,#tab-regression .rg-wearable td.rg-w-col-amt{border-left:1px solid #cbd5e1!important;background:#ffffff!important}
+#tab-regression .rg-wearable th.rg-w-col-qty,#tab-regression .rg-wearable td.rg-w-col-qty{border-left:1px solid #e2e8f0!important;background:#ffffff!important}
+#tab-regression .rg-wearable th.rg-sub-head.rg-w-col-amt{background:#e2e8f0!important;color:#172033!important}
+#tab-regression .rg-wearable th.rg-sub-head.rg-w-col-qty{background:#e2e8f0!important;color:#172033!important}
+#tab-regression .rg-summary-table tr.rg-s-main td:nth-child(3),#tab-regression .rg-summary-table tr.rg-s-main td:nth-child(6),#tab-regression .rg-summary-table tr.rg-s-main td:nth-child(9),#tab-regression .rg-summary-table tr.rg-s-avg td:nth-child(3),#tab-regression .rg-summary-table tr.rg-s-avg td:nth-child(6),#tab-regression .rg-summary-table tr.rg-s-avg td:nth-child(9){background:#ffffff!important;border-left:1px solid #e2e8f0!important}
 #tab-regression .rg-summary-table tr.rg-s-main td:nth-child(2),#tab-regression .rg-summary-table tr.rg-s-main td:nth-child(5),#tab-regression .rg-summary-table tr.rg-s-main td:nth-child(8),#tab-regression .rg-summary-table tr.rg-s-avg td:nth-child(2),#tab-regression .rg-summary-table tr.rg-s-avg td:nth-child(5),#tab-regression .rg-summary-table tr.rg-s-avg td:nth-child(8){border-left:1px solid #cbd5e1!important}
-#tab-regression .rg-summary-table thead tr:last-child th:nth-child(2),#tab-regression .rg-summary-table thead tr:last-child th:nth-child(5),#tab-regression .rg-summary-table thead tr:last-child th:nth-child(8){background:#f1f5f9!important;border-left:1px dashed #e2e8f0!important}
-#tab-regression .rg-summary-table thead tr:last-child th:nth-child(1),#tab-regression .rg-summary-table thead tr:last-child th:nth-child(4),#tab-regression .rg-summary-table thead tr:last-child th:nth-child(7){background:#e2e8f0!important;color:#334155!important;border-left:1px solid #cbd5e1!important}
+#tab-regression .rg-summary-table thead tr:last-child th:nth-child(2),#tab-regression .rg-summary-table thead tr:last-child th:nth-child(5),#tab-regression .rg-summary-table thead tr:last-child th:nth-child(8){background:#e2e8f0!important;color:#172033!important;border-left:1px solid #e2e8f0!important}
+#tab-regression .rg-summary-table thead tr:last-child th:nth-child(1),#tab-regression .rg-summary-table thead tr:last-child th:nth-child(4),#tab-regression .rg-summary-table thead tr:last-child th:nth-child(7){background:#e2e8f0!important;color:#172033!important;border-left:1px solid #e2e8f0!important}
 @media(max-width:760px){#tab-regression .rg-summary-table tbody td:not(:first-child),#tab-regression .rg-wearable tbody td:not(:first-child),#tab-regression .rg-comp-table tbody td:not(:first-child),#tab-regression #rg-forecast-table td.num,#tab-regression #rg-monthly-table td.num{padding-right:10px!important}}
 </style>
 <style>
@@ -1532,7 +1532,7 @@ function draw(){
 #tab-regression .rg-comp-table thead th{text-align:center!important;background:#e2e8f0!important;color:#172033!important;font-size:14px!important;font-weight:800!important;padding:4px!important;border-bottom:1px solid #cbd5e1!important}
 #tab-regression .rg-comp-table thead th:first-child{border-left:4px solid #64748b!important}
 #tab-regression .rg-comp-table thead th:nth-child(n+2),#tab-regression .rg-comp-table tbody td:nth-child(n+2){border-left:2px solid #94a3b8!important}
-#tab-regression .rg-comp-table tbody tr:nth-child(even) td{background:#f8fafc!important}
+#tab-regression .rg-comp-table tbody tr:nth-child(even) td{background:#ffffff!important}
 #tab-regression .rg-comp-table tbody td:first-child{text-align:center!important;font-weight:700;color:#334155;vertical-align:middle}
 #tab-regression .rg-comp-table tbody td{padding:3px 4px!important;vertical-align:middle}
 #tab-regression .rg-comp-segs{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:1px;align-items:baseline}
@@ -1577,12 +1577,12 @@ function draw(){
 /* 경쟁유통: 컬럼 1단계 구간(과거4주/미래1~4주/미래5~8주), 2단계 유통(쿠팡비/어뷰저비/직구비), 행 지표 */
 #tab-regression .rg-comp-table thead th{text-align:center!important;background:#e2e8f0!important;color:#172033!important;border-bottom:1px solid #cbd5e1!important}
 #tab-regression .rg-comp-table thead th.rg-seg-head{border-bottom:0!important;font-size:15px!important;font-weight:800!important;padding:4px 2px!important}
-#tab-regression .rg-comp-table thead th.rg-sub-head{background:#f1f5f9!important;color:#475569!important;font-size:12.5px!important;font-weight:700!important;padding:2px 2px 3px!important}
+#tab-regression .rg-comp-table thead th.rg-sub-head{background:#e2e8f0!important;color:#172033!important;font-size:12.5px!important;font-weight:700!important;padding:2px 2px 3px!important}
 #tab-regression .rg-comp-table thead th.rg-corner{background:#e2e8f0!important;text-align:center!important;vertical-align:middle!important;font-size:15px!important;font-weight:850!important;color:#172033!important;border-left:4px solid #64748b!important}
 #tab-regression .rg-comp-table thead th:nth-child(n+2),#tab-regression .rg-comp-table tbody td:nth-child(n+2){border-left:1px solid #e2e8f0!important}
 #tab-regression .rg-comp-table th.rg-seg-start,#tab-regression .rg-comp-table tbody td.rg-seg-start{border-left:2px solid #94a3b8!important}
 #tab-regression .rg-comp-table tbody td{border-left:1px solid #e2e8f0!important;background:#ffffff!important;padding:4px 2px!important;vertical-align:middle;font-size:15px;font-weight:700;color:#172033}
-#tab-regression .rg-comp-table tbody tr:nth-child(even) td{background:#f8fafc!important}
+#tab-regression .rg-comp-table tbody tr:nth-child(even) td{background:#ffffff!important}
 #tab-regression .rg-comp-table tbody td:first-child{text-align:center!important;font-weight:700;color:#334155;border-left:4px solid #64748b!important;font-size:14px}
 #tab-regression .rg-comp-table tbody td.rg-num{text-align:right!important;padding-right:14px!important;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:760px){#tab-regression .rg-comp-table tbody td.rg-num{padding-right:8px!important;font-size:13px}}
@@ -1595,7 +1595,7 @@ function draw(){
 #tab-regression table thead tr:first-child th{border-bottom:1px solid #cbd5e1!important}
 #tab-regression table thead tr:last-child th{border-bottom:2px solid #475569!important}
 #tab-regression table tbody td{background:#ffffff!important}
-#tab-regression table tbody tr:nth-child(even) td{background:#f8fafc!important}
+#tab-regression table tbody tr:nth-child(even) td{background:#ffffff!important}
 #tab-regression table tbody tr.rg-w-total td,#tab-regression table tbody tr.rg-s-section td{background:#f1f5f9!important}
 /* 명확: 컬럼 경계 연한 실선 */
 #tab-regression table th+th,#tab-regression table td+td{border-left:1px solid #e2e8f0!important}
@@ -1611,6 +1611,11 @@ function draw(){
 /* 컬럼명 중앙, 숫자 우측 */
 #tab-regression table thead th,#tab-regression table thead th.num,#tab-regression table thead th:first-child{text-align:center!important}
 #tab-regression table td.num,#tab-regression table td.rg-num,#tab-regression table td.rg-w-col-amt,#tab-regression table td.rg-w-col-qty{text-align:right!important;font-variant-numeric:tabular-nums}
+/* 컬럼 색상 통일: 금액·수량, 쿠팡비·어뷰저비·직구비 모두 헤더 #e2e8f0 / 데이터 #ffffff */
+#tab-regression table thead th,#tab-regression .rg-wearable thead th.rg-sub-head.rg-w-col-amt,#tab-regression .rg-wearable thead th.rg-sub-head.rg-w-col-qty,#tab-regression .rg-comp-table thead th.rg-sub-head,#tab-regression .rg-summary-table thead tr:last-child th{background:#e2e8f0!important;color:#172033!important;text-align:center!important}
+#tab-regression table tbody td,#tab-regression table tbody tr:nth-child(even) td,#tab-regression .rg-wearable tbody td.rg-w-col-amt,#tab-regression .rg-wearable tbody td.rg-w-col-qty,#tab-regression .rg-comp-table tbody td{background:#ffffff!important}
+#tab-regression table tbody tr.rg-w-total td,#tab-regression table tbody tr.rg-w-total td.rg-w-col-amt,#tab-regression table tbody tr.rg-w-total td.rg-w-col-qty{background:#f1f5f9!important}
+#tab-regression .rg-wearable td.rg-w-total-label,#tab-regression .rg-wearable td.rg-w-group-label{text-align:center!important;vertical-align:middle!important}
 </style>
 <div id="tab-regression" hidden>
 <section class="panel">
@@ -2122,12 +2127,12 @@ function renderWearableTotals(){
  // segment only has 전년비.
  const ratioCell=(v,past,yoy,isPast)=>`<td class="rg-w-ratio-cell rg-w-col-amt">${isPast?'':`과거4주비 ${fmtPct(v.amount,past.amount)}<br>`}전년비 ${fmtPct(v.amount,yoy&&yoy.amount)}</td><td class="rg-w-ratio-cell rg-w-col-qty">${isPast?'':`과거4주비 ${fmtPct(v.qty,past.qty)}<br>`}전년비 ${fmtPct(v.qty,yoy&&yoy.qty)}</td>`;
  const segHead=a=>`<th class="rg-seg-head" colspan="2">${a}</th>`;
- box.innerHTML='<table><colgroup><col style="width:8%"><col style="width:8%">'+'<col style="width:14%">'.repeat(6)+'</colgroup><thead><tr><th class="rg-corner" colspan="2" rowspan="2"></th>'+segHead('과거 4주')+segHead('미래 4주')+segHead('미래 8주')+'</tr><tr>'+'<th class="rg-sub-head rg-w-col-amt">금액</th><th class="rg-sub-head rg-w-col-qty">수량</th>'.repeat(3)+'</tr></thead><tbody>'+
+ box.innerHTML='<table><colgroup><col style="width:16%">'+'<col style="width:14%">'.repeat(6)+'</colgroup><thead><tr><th class="rg-corner" rowspan="2"></th>'+segHead('과거 4주')+segHead('미래 4주')+segHead('미래 8주')+'</tr><tr>'+'<th class="rg-sub-head rg-w-col-amt">금액</th><th class="rg-sub-head rg-w-col-qty">수량</th>'.repeat(3)+'</tr></thead><tbody>'+
   groups.map(([label,list],i)=>{
    const vals=agg(list),yoy=aggYoy(list);
    const labelCell=i===0
-    ?'<td class="rg-w-total-label" colspan="2" rowspan="2">전체</td>'
-    :(i===1?'<td class="rg-w-indent" rowspan="4"></td>':'')+`<td class="rg-w-group-label" rowspan="2">${label}</td>`;
+    ?'<td class="rg-w-total-label" rowspan="2">전체</td>'
+    :`<td class="rg-w-group-label" rowspan="2">${label}</td>`;
    return `<tr${i===0?' class="rg-w-total"':' class="rg-w-sub"'}>${labelCell}${vals.map(cell).join('')}</tr>`+
     `<tr class="rg-w-ratio${i===0?' rg-w-ratio-total':i===2?' rg-w-ratio-last':''}">`+vals.map((v,si)=>ratioCell(v,vals[0],yoy[si],si===0)).join('')+'</tr>';
   }).join('')+
