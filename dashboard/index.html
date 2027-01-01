@@ -1438,8 +1438,9 @@ fetch("../data/combined.json?v="+Date.now()).then(r=>r.json()).then(d=>{
 <div id="rg-stats" class="cards" style="margin-top:16px"></div>
 <h3>SOP 총량·가격 추이 (이중축)</h3><svg id="rg-trend" class="chart" role="img" aria-label="가격 판매량 이중축 추이"></svg>
 <div class="legend"><span><i style="background:#2563eb"></i>가격(왼쪽 축)</span><span><i style="background:#e65d5d"></i>SOP 총 판매량(오른쪽 축)</span><span><i style="background:#7c3aed"></i>직구 일평균 유입·결제 주차 기준(오른쪽 축)</span></div>
-<h3>W-4~W-1 실적 · W+0 미확정 · W+1~W+8 SOP 할인율 시나리오 예상 셀아웃</h3>
-<p class="notice" style="font-weight:700">전제: 경쟁 유통(쿠팡·삼성닷컴·해외직구·비인증점)은 현재 가격을 유지합니다. SOP 가격만 아래 출고가 대비 할인율로 바꿔 모델별 SOP 총량을 계산합니다. 주차는 월요일~일요일 한 주이며, 오늘을 포함한 이번 주는 W+0(판매량 미확정), 전주는 W-1, 차주는 W+1로 표기합니다. 과거 실적은 W-4~W-1, 미래 예측은 W+1~W+8입니다.</p>
+<h3>W-4~W-1 실적 · W+0 당주 환산 예상 · W+1~W+8 SOP 할인율 시나리오 예상 셀아웃</h3>
+<p class="notice" style="font-weight:700">전제: 경쟁 유통(쿠팡·삼성닷컴·해외직구·비인증점)은 현재 가격을 유지합니다. SOP 가격만 아래 출고가 대비 할인율로 바꿔 모델별 SOP 총량을 계산합니다. 주차는 월요일~일요일 한 주이며, 오늘을 포함한 이번 주는 W+0, 전주는 W-1, 차주는 W+1로 표기합니다. 과거 실적은 W-4~W-1, 미래 예측은 W+1~W+8입니다. W+0은 월요일부터 경과한 일별 실적을 7일 전체로 환산한 당주 예상 수량입니다.</p>
+<p class="notice"><strong>W+0 환산 방식</strong>: 과거 입력 판매량에서 요일별 평균 비중(월~일 가중치)을 계산합니다. 당주 예상 = 경과일 실적 합 ÷ 경과일 요일 가중치 합 × 전체 주 가중치 합. 그래프와 표에서는 경과일 실적과 잔여일 환산 예상 부분을 구분해 표시합니다.</p>
 <p class="notice"><strong>가격 경쟁 지수</strong> = SOP 가격 ÷ 경쟁 최저가(쿠팡·삼성닷컴·비인증점·해외직구 중 최저) × 100. 100이면 동가, 100 초과면 SOP가 경쟁 최저가보다 비쌉니다.</p>
 <div id="rg-scenario-meta" class="notice"></div>
 <div class="controls" style="margin:10px 0"><strong>입력 방식</strong><label><input type="radio" name="rg-input-mode" value="discount" checked> 할인율(%)</label><label><input type="radio" name="rg-input-mode" value="price"> 예상 가격(원)</label><span class="label">둘 중 하나를 선택해 아래 표(모델 × W+1~W+8)에 입력한 뒤 예측 버튼을 눌러주세요. 선택 모델 예상 수량만 갱신됩니다.</span></div>
@@ -1453,10 +1454,10 @@ fetch("../data/combined.json?v="+Date.now()).then(r=>r.json()).then(d=>{
 </div>
 <div class="controls" style="margin-top:12px"><button id="rg-predict" type="button" style="font-weight:700;padding:8px 22px">예측</button><button id="rg-discount-reset" type="button">현재 값으로 초기화</button><span id="rg-predict-status" class="label" role="status">현재 입력값으로 예측한 결과입니다.</span></div>
 <div id="rg-forecast-summary" class="cards" style="margin-top:16px"></div>
-<svg id="rg-forecast" class="chart" role="img" aria-label="W-4부터 W-1 실적, W+0 미확정, W+1부터 W+8 주차별 예상 판매량, 가격 경쟁 지수"></svg>
-<div class="legend"><span><i style="background:#64748b"></i>W-4~W-1 실적</span><span><i style="background:#cbd5e1"></i>W+0 미확정</span><span><i style="background:#2563eb"></i>W+1~W+8 예상 판매량</span><span><i style="background:#93c5fd"></i>예상 구간</span><span><i style="background:#f97316"></i>가격 경쟁 지수(오른쪽 축, 100=동가)</span></div>
+<svg id="rg-forecast" class="chart" role="img" aria-label="W-4부터 W-1 실적, W+0 경과일 실적과 환산 예상, W+1부터 W+8 주차별 예상 판매량, 가격 경쟁 지수"></svg>
+<div class="legend"><span><i style="background:#64748b"></i>W-4~W-1 실적</span><span><i style="background:#475569"></i>W+0 경과일 실적</span><span><i style="background:#cbd5e1"></i>W+0 잔여일 환산 예상</span><span><i style="background:#2563eb"></i>W+1~W+8 예상 판매량</span><span><i style="background:#93c5fd"></i>예상 구간</span><span><i style="background:#f97316"></i>가격 경쟁 지수(오른쪽 축, 100=동가)</span></div>
 <div id="rg-forecast-table" class="tablewrap" style="margin-top:14px"></div>
-<p class="notice">과거 판매량과 가격의 관계를 바탕으로 산출합니다. 경쟁 가격은 현재값으로 고정하며, 프로모션·요일·재고·광고 노출 변화는 반영되지 않습니다.</p>
+<p class="notice">과거 판매량과 가격의 관계를 바탕으로 산출합니다. 경쟁 가격은 현재값으로 고정합니다. W+0 환산에는 과거 판매량의 요일별 가중치를 반영하며, 프로모션·재고·광고 노출 변화는 반영되지 않습니다.</p>
 </section>
 <section class="panel"><h2>판매량 입력</h2>
 <p class="notice">사내 GitHub 업로드 파일: <code>data/sales.csv</code> · 열 순서 <code>date,model,seller,quantity</code>. 매일 SOP 6곳·쿠팡·삼성닷컴(쇼마젠시·올인포케이·DMAC·제이유디지탈·포디아이·엠디텍·삼성닷컴·쿠팡) 모델별 일별 수량을 업로드하면 SOP 6곳은 합계로 집계하고 삼성닷컴·쿠팡은 비교용으로만 표시합니다. 아래 붙여넣기는 임시 확인용입니다.</p>
@@ -1744,17 +1745,39 @@ function draw(){
     const start=w0Monday,end=new Date(start);end.setUTCDate(end.getUTCDate()+6);
     const dayRows=frows.filter(r=>r.date>=dstr(start)&&r.date<=todayDs);
     const qty=dayRows.reduce((a,r)=>a+r.qty,0);
+    // Weekday weights from past entered SOP-total daily sales (before W+0):
+    // each weekday's average quantity share of a Mon-Sun week.
+    const weekdaySums=Array(7).fill(0),weekdayCounts=Array(7).fill(0);
+    frows.filter(r=>r.date<dstr(start)).forEach(r=>{
+      const dow=(new Date(r.date+'T00:00:00Z').getUTCDay()+6)%7; // Mon=0..Sun=6
+      weekdaySums[dow]+=r.qty;weekdayCounts[dow]++;
+    });
+    const pastRows=frows.filter(r=>r.date<dstr(start));
+    const overallAvg=pastRows.length?pastRows.reduce((a,r)=>a+r.qty,0)/pastRows.length:0;
+    const weekdayAvg=weekdaySums.map((sum,i)=>weekdayCounts[i]?sum/weekdayCounts[i]:overallAvg);
+    const weightTotal=weekdayAvg.reduce((a,b)=>a+b,0);
+    const weekdayWeights=weightTotal?weekdayAvg.map(v=>v/weightTotal):Array(7).fill(1/7);
+    const elapsedWeight=dayRows.reduce((a,r)=>{
+      const dow=(new Date(r.date+'T00:00:00Z').getUTCDay()+6)%7;
+      return a+weekdayWeights[dow];
+    },0);
+    // Convert elapsed actuals to a full 7-day week:
+    // forecast = elapsed actual / elapsed weekday-weight share.
+    const forecast=dayRows.length&&elapsedWeight>0?qty/elapsedWeight:null;
+    const remaining=forecast==null?null:Math.max(0,forecast-qty);
     const sopVals=[],compVals=[];
     for(let d=0;d<7;d++){const day=new Date(start);day.setUTCDate(day.getUTCDate()+d);const ds=dstr(day);if(ds>todayDs)break;const sop=sopPriceOn(model,ds),c=competitorMinOn(model,ds);if(sop)sopVals.push(sop);if(c)compVals.push(c.price)}
     const sop=median(sopVals),compPrice=median(compVals);
-    return {week:0,start,label:weekRange(start),qty,days:dayRows.length,sop,comp:compPrice,
+    return {week:0,start,label:weekRange(start),qty,forecast,remaining,days:dayRows.length,
+      elapsedWeight,weekdayWeights,elapsedDates:dayRows.map(r=>r.date),sop,comp:compPrice,
       rate:sop&&list?(1-sop/list)*100:null,index:sop&&compPrice?sop/compPrice*100:null};
   })();
   const pastTotal=pastWeeks.reduce((a,w)=>a+w.qty,0);
   const total=weeks.reduce((a,w)=>a+w.weekly,0),totalLo=weeks.reduce((a,w)=>a+w.lo,0),totalHi=weeks.reduce((a,w)=>a+w.hi,0);
   $('rg-forecast-summary').innerHTML=[
     ['W-4~W-1 실적 합계',fmt(pastTotal)+'개'],
-    ['W+0 판매량','미확정'],
+    ['W+0 당주 환산 예상',currentWeek.forecast==null?'입력 없음':fmt(currentWeek.forecast)+'개'],
+    ['W+0 경과일 실적',currentWeek.days?`${fmt(currentWeek.qty)}개 · 경과 ${currentWeek.days}일`:'입력 없음'],
     ['W+1~W+8 예상 판매량',fmt(total)+'개'],
     ['W+1~W+8 예상 구간',fmt(totalLo)+'~'+fmt(totalHi)+'개'],
     ['현재 가격 경쟁 지수',currentSop&&comp?(currentSop/comp.price*100).toFixed(1):'-']
@@ -1763,14 +1786,14 @@ function draw(){
   $('rg-forecast-table').innerHTML='<table><thead><tr><th>주차</th><th>구분</th><th class="num">SOP 할인율</th><th class="num">SOP 가격</th><th class="num">경쟁 최저가</th><th class="num">가격 경쟁 지수</th><th class="num">일판매량</th><th class="num">주판매량</th><th class="num">주판매량 예상 구간</th></tr></thead><tbody>'+
     pastRows+
     `<tr><td><strong>W-4~W-1 합계</strong></td><td><strong>실적</strong></td><td></td><td></td><td></td><td></td><td class="num"><strong>${fmt(pastTotal/28)}개/일</strong></td><td class="num"><strong>${fmt(pastTotal)}개</strong></td><td></td></tr>`+
-    `<tr style="background:#f1f5f9"><td>W+0 (${currentWeek.label})</td><td>미확정</td><td class="num">${currentWeek.rate==null?'-':currentWeek.rate.toFixed(1)+'%'}</td><td class="num">${currentWeek.sop?fmt(currentWeek.sop)+'원':'-'}</td><td class="num">${currentWeek.comp?fmt(currentWeek.comp)+'원':'-'}</td><td class="num">${currentWeek.index==null?'-':currentWeek.index.toFixed(1)}</td><td class="num">-</td><td class="num">미확정${currentWeek.days?` (입력 ${currentWeek.days}일 ${fmt(currentWeek.qty)}개)`:''}</td><td class="num">-</td></tr>`+
+    `<tr style="background:#f1f5f9"><td>W+0 (${currentWeek.label})</td><td>당주 환산 예상</td><td class="num">${currentWeek.rate==null?'-':currentWeek.rate.toFixed(1)+'%'}</td><td class="num">${currentWeek.sop?fmt(currentWeek.sop)+'원':'-'}</td><td class="num">${currentWeek.comp?fmt(currentWeek.comp)+'원':'-'}</td><td class="num">${currentWeek.index==null?'-':currentWeek.index.toFixed(1)}</td><td class="num">${currentWeek.forecast==null?'-':fmt(currentWeek.forecast/7)+'개'}</td><td class="num">${currentWeek.forecast==null?'입력 없음':`환산 예상 ${fmt(currentWeek.forecast)}개<br><span class="label">실적 ${fmt(currentWeek.qty)}개 + 잔여 예상 ${fmt(currentWeek.remaining)}개</span>`}</td><td class="num">${currentWeek.days?`경과 ${currentWeek.days}일<br><span class="label">요일 가중치 ${(currentWeek.elapsedWeight*100).toFixed(1)}%</span>`:'-'}</td></tr>`+
     weeks.map(w=>`<tr><td>W+${w.week} (${w.label})</td><td>예상</td><td class="num">${w.rate.toFixed(1)}%</td><td class="num">${fmt(w.price)}원</td><td class="num">${fmt(comp.price)}원(고정)</td><td class="num">${w.index.toFixed(1)}</td><td class="num">${fmt(w.daily)}개</td><td class="num">${fmt(w.weekly)}개</td><td class="num">${fmt(w.lo)}~${fmt(w.hi)}개</td></tr>`).join('')+
     `<tr><td><strong>W+1~W+8 합계</strong></td><td><strong>예상</strong></td><td></td><td></td><td></td><td></td><td class="num"><strong>${fmt(total/56)}개/일</strong></td><td class="num"><strong>${fmt(total)}개</strong></td><td class="num"><strong>${fmt(totalLo)}~${fmt(totalHi)}개</strong></td></tr></tbody></table>`;
   const svg=$('rg-forecast'),W=900,H=430,L=80,R=70,T=30,B=55;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const bars=[
     ...pastWeeks.map(w=>({label:`W${w.week} ${w.label}`,short:`W${w.week}`,qty:w.qty,lo:w.qty,hi:w.qty,index:w.index,past:true,rate:w.rate})),
-    {label:`W+0 ${currentWeek.label} 미확정`,short:'W+0',qty:currentWeek.qty,lo:currentWeek.qty,hi:currentWeek.qty,index:currentWeek.index,past:false,current:true,rate:currentWeek.rate},
+    {label:`W+0 ${currentWeek.label} 당주 환산 예상`,short:'W+0',qty:currentWeek.forecast||0,actual:currentWeek.qty,remaining:currentWeek.remaining||0,days:currentWeek.days,lo:currentWeek.forecast||0,hi:currentWeek.forecast||0,index:currentWeek.index,past:false,current:true,rate:currentWeek.rate},
     ...weeks.map(w=>({label:`W+${w.week} ${w.label}`,short:`W+${w.week}`,qty:w.weekly,lo:w.lo,hi:w.hi,index:w.index,past:false,rate:w.rate}))
   ];
   let mn=0,mx=Math.max(...bars.map(w=>w.hi));
@@ -1790,8 +1813,14 @@ function draw(){
   bars.forEach((w,i)=>{
     const x=X(i);
     if(!w.past&&!w.current)h+=`<rect x="${x-bw/2}" y="${Y(w.hi)}" width="${bw}" height="${Math.max(1,Y(w.lo)-Y(w.hi))}" fill="#93c5fd" opacity=".55"><title>${w.label} 구간 ${fmt(w.lo)}~${fmt(w.hi)}개</title></rect>`;
-    h+=`<rect x="${x-bw/2}" y="${Y(w.qty)}" width="${bw}" height="${Math.max(1,Y(0)-Y(w.qty))}" fill="${w.past?'#64748b':w.current?'#cbd5e1':'#2563eb'}" ${w.current?'stroke="#64748b" stroke-dasharray="4 3"':''}><title>${w.label} ${w.past?'실적':w.current?'판매량 미확정':'예상'}${w.current?'':' '+fmt(w.qty)+'개'} · 가격 경쟁 지수 ${w.index==null?'-':w.index.toFixed(1)}</title></rect>`;
-    h+=`<text x="${x}" y="${Y(w.qty)-6}" text-anchor="middle" font-size="10" fill="#1f2937">${w.current?'미확정':fmt(w.qty)}</text>`;
+    if(w.current){
+      // Stacked W+0 bar: elapsed actual (dark) + remaining converted estimate (light).
+      if(w.remaining>0)h+=`<rect x="${x-bw/2}" y="${Y(w.qty)}" width="${bw}" height="${Math.max(1,Y(w.actual)-Y(w.qty))}" fill="#cbd5e1" stroke="#64748b" stroke-dasharray="4 3"><title>${w.label} 잔여일 환산 예상 ${fmt(w.remaining)}개</title></rect>`;
+      if(w.actual>0)h+=`<rect x="${x-bw/2}" y="${Y(w.actual)}" width="${bw}" height="${Math.max(1,Y(0)-Y(w.actual))}" fill="#475569"><title>${w.label} 경과 ${w.days}일 실적 ${fmt(w.actual)}개 · 환산 예상 ${fmt(w.qty)}개 · 가격 경쟁 지수 ${w.index==null?'-':w.index.toFixed(1)}</title></rect>`;
+    }else{
+      h+=`<rect x="${x-bw/2}" y="${Y(w.qty)}" width="${bw}" height="${Math.max(1,Y(0)-Y(w.qty))}" fill="${w.past?'#64748b':'#2563eb'}"><title>${w.label} ${w.past?'실적':'예상'} ${fmt(w.qty)}개 · 가격 경쟁 지수 ${w.index==null?'-':w.index.toFixed(1)}</title></rect>`;
+    }
+    h+=`<text x="${x}" y="${Y(w.qty)-6}" text-anchor="middle" font-size="10" fill="#1f2937">${w.current&&!w.days?'입력 없음':fmt(w.qty)}</text>`;
     h+=`<text x="${x}" y="${H-28}" text-anchor="middle" font-size="10" fill="#647087">${w.short}</text>`;
     h+=`<text x="${x}" y="${H-12}" text-anchor="middle" font-size="10" fill="#647087">${w.label.split(' ').at(-1)}</text>`;
   });
