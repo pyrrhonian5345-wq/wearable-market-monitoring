@@ -1433,26 +1433,21 @@ fetch("../data/combined.json?v="+Date.now()).then(r=>r.json()).then(d=>{
 </script>
 <style>#rg-future-table table{width:100%;table-layout:fixed}#rg-future-table th:first-child,#rg-future-table td:first-child{width:150px}#rg-future-table td{padding:2px!important}#rg-future-table input.rg-future-value{width:100%!important;height:42px;box-sizing:border-box;font-size:17px;text-align:right;padding:4px 8px;border:1px solid #cbd5e1;border-radius:4px}#rg-future-table th{font-size:15px;padding:6px 2px}</style>
 <div id="tab-regression" hidden>
-<section class="panel"><h2>판매량·가격 분석</h2>
+<section class="panel">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:#fff;padding:8px 0;z-index:5">
+<h2 style="margin:0">판매량·가격 분석</h2>
+<div class="controls" style="margin:0"><span id="rg-predict-status" class="label" role="status"></span><button id="rg-predict" type="button" style="font-weight:700;font-size:17px;padding:10px 34px;background:#2563eb;color:#fff;border:0;border-radius:6px;cursor:pointer">예측</button></div>
+</div>
 <p class="notice" id="rg-sample-note" style="color:#b4232c;font-weight:700">샘플 데이터</p>
 <div class="controls"><label>모델 <select id="rg-model"></select></label><span class="label">SOP 총량</span><span id="rg-status" class="label"></span></div>
-<div id="rg-stats" class="cards" style="margin-top:16px"></div>
-<h3>SOP 총량·가격 추이 (이중축)</h3><svg id="rg-trend" class="chart" role="img" aria-label="가격 판매량 이중축 추이"></svg>
-<div class="legend"><span><i style="background:#2563eb"></i>가격(왼쪽 축)</span><span><i style="background:#e65d5d"></i>SOP 총 판매량(오른쪽 축)</span><span><i style="background:#7c3aed"></i>직구 일평균 유입·결제 주차 기준(오른쪽 축)</span></div>
-<h3>셀아웃 실적·예상</h3>
-<div id="rg-scenario-meta" class="notice"></div>
-<div class="controls" style="margin:10px 0"><strong>입력 방식</strong><label><input type="radio" name="rg-input-mode" value="discount" checked> 할인율(%)</label><label><input type="radio" name="rg-input-mode" value="price"> 예상 가격(원)</label></div>
-<div id="rg-future-table" class="tablewrap" style="margin-top:10px"></div>
-<div style="margin-top:12px">
-<label class="label" for="rg-paste-input"><strong>엑셀 붙여넣기</strong></label>
-<textarea id="rg-paste-input" rows="4" style="width:100%;font:inherit;margin-top:6px" placeholder=""></textarea>
-<div class="controls" style="margin-top:8px"><button id="rg-paste-apply" type="button">입력칸에 넣기</button><span id="rg-paste-status" class="label" role="status"></span></div>
-</div>
-<div class="controls" style="margin-top:12px"><button id="rg-predict" type="button" style="font-weight:700;padding:8px 22px">예측</button><button id="rg-discount-reset" type="button">현재 값으로 초기화</button><span id="rg-predict-status" class="label" role="status"></span></div>
 <div id="rg-forecast-summary" class="cards" style="margin-top:16px"></div>
-<svg id="rg-forecast" class="chart" role="img" aria-label="W-4부터 W-1 실적, W+0 경과일 실적과 환산 예상, W+1부터 W+8 주차별 예상 판매량, 가격 경쟁 지수"></svg>
-<div class="legend"><span><i style="background:#64748b"></i>W-4~W-1 실적</span><span><i style="background:#475569"></i>W+0 경과일 실적</span><span><i style="background:#cbd5e1"></i>W+0 잔여일 환산 예상</span><span><i style="background:#2563eb"></i>W+1~W+8 예상 판매량</span><span><i style="background:#93c5fd"></i>예상 구간</span><span><i style="background:#f97316"></i>가격 경쟁 지수(오른쪽 축, 100=동가)</span></div>
+<svg id="rg-forecast" class="chart" role="img" aria-label="W-4부터 W-1 실적, W+0 환산, W+1부터 W+8 예상 판매량과 SOP 예상 판가"></svg>
+<div class="legend"><span><i style="background:#64748b"></i>실적</span><span><i style="background:#cbd5e1"></i>W+0 환산</span><span><i style="background:#2563eb"></i>예상 판매량</span><span><i style="background:#93c5fd"></i>예상 구간</span><span><i style="background:#f97316"></i>SOP 판가(오른쪽 축)</span></div>
+<div id="rg-scenario-meta" class="notice"></div>
 <div id="rg-forecast-table" class="tablewrap" style="margin-top:14px"></div>
+<h3 style="margin-top:24px">입력 변수</h3>
+<div class="controls" style="margin:10px 0"><label><input type="radio" name="rg-input-mode" value="discount" checked> 할인율(%)</label><label><input type="radio" name="rg-input-mode" value="price"> 판가(원)</label><button id="rg-discount-reset" type="button">현재 값으로 초기화</button><span id="rg-paste-status" class="label" role="status"></span></div>
+<div id="rg-future-table" class="tablewrap" style="margin-top:10px"></div>
 </section>
 <section class="panel"><h2>판매량 입력</h2>
 <p class="notice"><code>data/sales.csv</code></p>
@@ -1654,15 +1649,11 @@ function draw(){
  const imp=imports.filter(r=>r.model===model).sort((a,b)=>a.date.localeCompare(b.date));
  const impDaily={};imp.forEach(r=>{const payMonday=mondayOf(r.date);payMonday.setUTCDate(payMonday.getUTCDate()-7);for(let i=0;i<7;i++){const d=new Date(payMonday);d.setUTCDate(d.getUTCDate()+i);impDaily[dstr(d)]=r.qty/7}});
  $('rg-import-table').innerHTML=imp.length?'<p class="notice">해외직구는 매주 월요일경 지난주 수량을 업로드하며, 결제·입수 간 약 1주 리드타임을 반영해 분석에서는 1주 앞당긴 결제 주차 기준으로 표시합니다.</p><table><thead><tr><th>결제 주차 (분석 반영, 월~일)</th><th>입수 주차 (업로드 기준, 월~일)</th><th>모델</th><th class="num">주간 유입 합계</th><th class="num">일평균(÷7)</th></tr></thead><tbody>'+imp.map(r=>{const recv=mondayOf(r.date),pay=new Date(recv);pay.setUTCDate(pay.getUTCDate()-7);const rng=d=>dstr(d)+'~'+dstr(new Date(d.getTime()+6*86400000));return `<tr><td>${rng(pay)}</td><td>${rng(recv)}</td><td>${r.model}</td><td class="num">${fmt(r.qty)}</td><td class="num">${fmt(r.qty/7)}</td></tr>`}).join('')+'</tbody></table>':'<p class="notice">선택 모델의 직구 주간 물량이 없습니다.</p>';
- if(rows.length<3){$('rg-status').textContent='연계 가능한 일별 데이터가 3건 미만입니다.';$('rg-stats').innerHTML='';return}
+ if(rows.length<3){$('rg-status').textContent='연계 가능한 일별 데이터가 3건 미만입니다.';return}
  const reg=ols(rows.map(r=>r.price),rows.map(r=>r.qty));
  const elast=reg?reg.slope*reg.mx/reg.my:null;
  $('rg-status').textContent=`${model} · SOP 총량 · 연계 ${rows.length}일${sample?' · 샘플':''}`;
- $('rg-stats').innerHTML=[['최근 7일 SOP 총량',fmt(rows.slice(-7).reduce((a,r)=>a+r.qty,0))+'개'],['최근 7일 삼성닷컴(비교)',fmt(comparisonTotal(model,'삼성닷컴',rows.at(-1).date))+'개'],['최근 7일 쿠팡(비교)',fmt(comparisonTotal(model,'쿠팡',rows.at(-1).date))+'개']].map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="metric">${x[1]}</div></div>`).join('');
- // dual axis: normalize each series to own scale, draw manually
- const dates=rows.map(r=>r.date),prices=rows.map(r=>r.price),qtys=rows.map(r=>r.qty),imps=dates.map(d=>impDaily[d]??null);
- (function(){const svg=$('rg-trend'),W=900,H=430,L=80,R=80,T=20,B=45;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);const sc=(arr)=>{let a=arr.filter(v=>v!=null),mn=Math.min(...a),mx=Math.max(...a);if(mn===mx){mn*=.9;mx*=1.1}const p=(mx-mn)*.08;return[mn-p,mx+p]};const[pmn,pmx]=sc(prices),[qmn,qmx]=sc([...qtys,...imps.filter(v=>v!=null)]);const X=i=>L+(W-L-R)*(dates.length<2?.5:i/(dates.length-1)),YP=v=>T+(H-T-B)*(1-(v-pmn)/(pmx-pmn)),YQ=v=>T+(H-T-B)*(1-(v-qmn)/(qmx-qmn));let h=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#cbd4e2"/><text x="${L-6}" y="${T+4}" text-anchor="end" font-size="11" fill="#2563eb">${fmt(pmx)}</text><text x="${L-6}" y="${H-B}" text-anchor="end" font-size="11" fill="#2563eb">${fmt(pmn)}</text><text x="${W-R+6}" y="${T+4}" font-size="11" fill="#e65d5d">${fmt(qmx)}</text><text x="${W-R+6}" y="${H-B}" font-size="11" fill="#e65d5d">${fmt(qmn)}</text><text x="${L}" y="${H-12}" font-size="11" fill="#647087">${dates[0]}</text><text x="${W-R}" y="${H-12}" text-anchor="end" font-size="11" fill="#647087">${dates.at(-1)}</text>`;const line=(arr,Y,c,dash)=>{let pts=arr.map((v,i)=>v==null?null:`${X(i)},${Y(v)}`).filter(Boolean);return pts.length>1?`<polyline points="${pts.join(' ')}" fill="none" stroke="${c}" stroke-width="3" ${dash?'stroke-dasharray="6 4"':''}/>`+arr.map((v,i)=>v==null?'':`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${c}"><title>${dates[i]} ${fmt(v)}</title></circle>`).join(''):''};h+=line(prices,YP,'#2563eb')+line(qtys,YQ,'#e65d5d')+line(imps,YQ,'#7c3aed',true);svg.innerHTML=h})();
- // forecast: 8-week SOP discount scenario, competitor price fixed at current level
+  // forecast: 8-week SOP discount scenario, competitor price fixed at current level
  (function(){
   const list=LIST_PRICES[model];
   const frows=sopTotalRows(model);
@@ -1781,13 +1772,16 @@ function draw(){
   })();
   const pastTotal=pastWeeks.reduce((a,w)=>a+w.qty,0);
   const total=weeks.reduce((a,w)=>a+w.weekly,0),totalLo=weeks.reduce((a,w)=>a+w.lo,0),totalHi=weeks.reduce((a,w)=>a+w.hi,0);
-  $('rg-forecast-summary').innerHTML=[
-    ['W-4~W-1 실적 합계',fmt(pastTotal)+'개'],
-    ['W+0 당주 환산 예상',currentWeek.forecast==null?'입력 없음':fmt(currentWeek.forecast)+'개'],
-    ['W+0 경과일 실적',currentWeek.days?`${fmt(currentWeek.qty)}개 · 경과 ${currentWeek.days}일`:'입력 없음'],
-    ['W+1~W+8 예상 판매량',fmt(total)+'개'],
-    ['W+1~W+8 예상 구간',fmt(totalLo)+'~'+fmt(totalHi)+'개'],
-    ['현재 가격 경쟁 지수',currentSop&&comp?(currentSop/comp.price*100).toFixed(1):'-']
+  const futureWeeklyAvg=total/8,pastWeeklyAvg=pastTotal/4;
+ const avgIndex=weeks.reduce((a,w)=>a+w.index,0)/weeks.length;
+ const avgRate=weeks.reduce((a,w)=>a+w.rate,0)/weeks.length;
+ const vsPast=pastWeeklyAvg?((futureWeeklyAvg/pastWeeklyAvg-1)*100):null;
+ $('rg-forecast-summary').innerHTML=[
+    ['W+0 환산 예상',currentWeek.forecast==null?'입력 없음':fmt(currentWeek.forecast)+'개'],
+    ['W+1~W+8 예상 합계',fmt(total)+'개'],
+    ['과거 4주 대비',vsPast==null?'-':(vsPast>=0?'+':'△')+Math.abs(vsPast).toFixed(1)+'%'],
+    ['평균 가격 경쟁 지수',avgIndex.toFixed(1)],
+    ['평균 할인율',avgRate.toFixed(1)+'%']
   ].map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="metric">${x[1]}</div></div>`).join('');
   const pastRows=pastWeeks.map(w=>`<tr><td>W${w.week} (${w.label})</td><td>실적</td><td class="num">${w.rate==null?'-':w.rate.toFixed(1)+'%'}</td><td class="num">${w.sop?fmt(w.sop)+'원':'-'}</td><td class="num">${w.comp?fmt(w.comp)+'원':'-'}</td><td class="num">${w.index==null?'-':w.index.toFixed(1)}</td><td class="num">${fmt(w.daily)}개</td><td class="num">${fmt(w.qty)}개</td><td class="num">-</td></tr>`).join('');
   $('rg-forecast-table').innerHTML='<table><thead><tr><th>주차</th><th>구분</th><th class="num">SOP 할인율</th><th class="num">SOP 가격</th><th class="num">경쟁 최저가</th><th class="num">가격 경쟁 지수</th><th class="num">일판매량</th><th class="num">주판매량</th><th class="num">주판매량 예상 구간</th></tr></thead><tbody>'+
@@ -1799,22 +1793,21 @@ function draw(){
   const svg=$('rg-forecast'),W=900,H=430,L=80,R=70,T=30,B=55;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const bars=[
-    ...pastWeeks.map(w=>({label:`W${w.week} ${w.label}`,short:`W${w.week}`,qty:w.qty,lo:w.qty,hi:w.qty,index:w.index,past:true,rate:w.rate})),
-    {label:`W+0 ${currentWeek.label} 당주 환산 예상`,short:'W+0',qty:currentWeek.forecast||0,actual:currentWeek.qty,remaining:currentWeek.remaining||0,days:currentWeek.days,lo:currentWeek.forecast||0,hi:currentWeek.forecast||0,index:currentWeek.index,past:false,current:true,rate:currentWeek.rate},
-    ...weeks.map(w=>({label:`W+${w.week} ${w.label}`,short:`W+${w.week}`,qty:w.weekly,lo:w.lo,hi:w.hi,index:w.index,past:false,rate:w.rate}))
+    ...pastWeeks.map(w=>({label:`W${w.week} ${w.label}`,short:`W${w.week}`,qty:w.qty,lo:w.qty,hi:w.qty,index:w.index,price:w.sop,past:true,rate:w.rate})),
+    {label:`W+0 ${currentWeek.label} 당주 환산 예상`,short:'W+0',qty:currentWeek.forecast||0,actual:currentWeek.qty,remaining:currentWeek.remaining||0,days:currentWeek.days,lo:currentWeek.forecast||0,hi:currentWeek.forecast||0,index:currentWeek.index,price:currentWeek.sop,past:false,current:true,rate:currentWeek.rate},
+    ...weeks.map(w=>({label:`W+${w.week} ${w.label}`,short:`W+${w.week}`,qty:w.weekly,lo:w.lo,hi:w.hi,index:w.index,price:w.price,past:false,rate:w.rate}))
   ];
   let mn=0,mx=Math.max(...bars.map(w=>w.hi));
   if(!mx)mx=1;
   mx*=1.08;
-  const idxVals=bars.map(w=>w.index).filter(v=>v!=null&&isFinite(v));
-  let imn=idxVals.length?Math.min(100,...idxVals):90,imx=idxVals.length?Math.max(100,...idxVals):110;
-  if(imn===imx){imn-=5;imx+=5}
+  const idxVals=bars.map(w=>w.price).filter(v=>v!=null&&isFinite(v));
+  let imn=idxVals.length?Math.min(...idxVals):0,imx=idxVals.length?Math.max(...idxVals):1;
+  if(imn===imx){imn*=.9;imx*=1.1}
   const ipad=(imx-imn)*.15;imn-=ipad;imx+=ipad;
   const X=i=>L+(W-L-R)*(i+.5)/bars.length,Y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn)),YI=v=>T+(H-T-B)*(1-(v-imn)/(imx-imn));
   const bw=(W-L-R)/bars.length*.52;
   let h=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#cbd4e2"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#cbd4e2"/><text x="${L-6}" y="${T+4}" text-anchor="end" font-size="11" fill="#647087">${fmt(mx)}개</text><text x="${L-6}" y="${H-B}" text-anchor="end" font-size="11" fill="#647087">0</text>`;
-  h+=`<text x="${W-R+6}" y="${T+4}" font-size="11" fill="#f97316">${imx.toFixed(0)}</text><text x="${W-R+6}" y="${H-B}" font-size="11" fill="#f97316">${imn.toFixed(0)}</text>`;
-  if(100>=imn&&100<=imx)h+=`<line x1="${L}" y1="${YI(100)}" x2="${W-R}" y2="${YI(100)}" stroke="#f97316" stroke-dasharray="4 4" opacity=".55"/><text x="${W-R+6}" y="${YI(100)+4}" font-size="11" fill="#f97316">100</text>`;
+  h+=`<text x="${W-R+6}" y="${T+4}" font-size="11" fill="#f97316">${fmt(imx)}</text><text x="${W-R+6}" y="${H-B}" font-size="11" fill="#f97316">${fmt(imn)}</text>`;
   // divider between past actuals and future forecast
   [4,5].forEach(n=>{const divX=L+(W-L-R)*n/bars.length;h+=`<line x1="${divX}" y1="${T}" x2="${divX}" y2="${H-B}" stroke="#94a3b8" stroke-dasharray="5 4"/>`});
   bars.forEach((w,i)=>{
@@ -1823,17 +1816,17 @@ function draw(){
     if(w.current){
       // Stacked W+0 bar: elapsed actual (dark) + remaining converted estimate (light).
       if(w.remaining>0)h+=`<rect x="${x-bw/2}" y="${Y(w.qty)}" width="${bw}" height="${Math.max(1,Y(w.actual)-Y(w.qty))}" fill="#cbd5e1" stroke="#64748b" stroke-dasharray="4 3"><title>${w.label} 잔여일 환산 예상 ${fmt(w.remaining)}개</title></rect>`;
-      if(w.actual>0)h+=`<rect x="${x-bw/2}" y="${Y(w.actual)}" width="${bw}" height="${Math.max(1,Y(0)-Y(w.actual))}" fill="#475569"><title>${w.label} 경과 ${w.days}일 실적 ${fmt(w.actual)}개 · 환산 예상 ${fmt(w.qty)}개 · 가격 경쟁 지수 ${w.index==null?'-':w.index.toFixed(1)}</title></rect>`;
+      if(w.actual>0)h+=`<rect x="${x-bw/2}" y="${Y(w.actual)}" width="${bw}" height="${Math.max(1,Y(0)-Y(w.actual))}" fill="#475569"><title>${w.label} 경과 ${w.days}일 실적 ${fmt(w.actual)}개 · 환산 예상 ${fmt(w.qty)}개 · SOP 판가 ${w.price?fmt(w.price)+'원':'-'}</title></rect>`;
     }else{
-      h+=`<rect x="${x-bw/2}" y="${Y(w.qty)}" width="${bw}" height="${Math.max(1,Y(0)-Y(w.qty))}" fill="${w.past?'#64748b':'#2563eb'}"><title>${w.label} ${w.past?'실적':'예상'} ${fmt(w.qty)}개 · 가격 경쟁 지수 ${w.index==null?'-':w.index.toFixed(1)}</title></rect>`;
+      h+=`<rect x="${x-bw/2}" y="${Y(w.qty)}" width="${bw}" height="${Math.max(1,Y(0)-Y(w.qty))}" fill="${w.past?'#64748b':'#2563eb'}"><title>${w.label} ${w.past?'실적':'예상'} ${fmt(w.qty)}개 · SOP 판가 ${w.price?fmt(w.price)+'원':'-'}</title></rect>`;
     }
     h+=`<text x="${x}" y="${Y(w.qty)-6}" text-anchor="middle" font-size="10" fill="#1f2937">${w.current&&!w.days?'입력 없음':fmt(w.qty)}</text>`;
     h+=`<text x="${x}" y="${H-28}" text-anchor="middle" font-size="10" fill="#647087">${w.short}</text>`;
     h+=`<text x="${x}" y="${H-12}" text-anchor="middle" font-size="10" fill="#647087">${w.label.split(' ').at(-1)}</text>`;
   });
-  const idxPts=bars.map((w,i)=>w.index==null?null:`${X(i)},${YI(w.index)}`).filter(Boolean);
+  const idxPts=bars.map((w,i)=>w.price==null?null:`${X(i)},${YI(w.price)}`).filter(Boolean);
   if(idxPts.length>1)h+=`<polyline points="${idxPts.join(' ')}" fill="none" stroke="#f97316" stroke-width="3"/>`;
-  bars.forEach((w,i)=>{if(w.index!=null)h+=`<circle cx="${X(i)}" cy="${YI(w.index)}" r="3.5" fill="#f97316"><title>${w.label} 가격 경쟁 지수 ${w.index.toFixed(1)}</title></circle>`});
+  bars.forEach((w,i)=>{if(w.price!=null)h+=`<circle cx="${X(i)}" cy="${YI(w.price)}" r="3.5" fill="#f97316"><title>${w.label} SOP 판가 ${fmt(w.price)}원</title></circle>`});
   svg.innerHTML=h;
  })();
 }
@@ -1871,11 +1864,6 @@ $('rg-discount-reset').onclick=()=>{
  renderFutureInputs();
  markDirty();
 };
-$('rg-paste-apply').onclick=()=>applyFuturePaste($('rg-paste-input').value);
-$('rg-paste-input').addEventListener('paste',e=>{
- const text=(e.clipboardData||window.clipboardData)?.getData('text');
- if(text){e.preventDefault();$('rg-paste-input').value=text;applyFuturePaste(text)}
-});
 $('rg-future-table').addEventListener('paste',e=>{
  const text=(e.clipboardData||window.clipboardData)?.getData('text');
  const inp=e.target.closest?e.target.closest('.rg-future-value'):null;
@@ -1884,7 +1872,6 @@ $('rg-future-table').addEventListener('paste',e=>{
  // 8 values) must be split across cells, not dumped into this one cell.
  if(/\t|\n|\s|,/.test(text.trim())&&pasteNumbers(text).length>=2){
   e.preventDefault();
-  $('rg-paste-input').value=text;
   applyFuturePaste(text,inp.dataset.model,+inp.dataset.week-1);
  }
 });
