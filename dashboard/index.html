@@ -1433,14 +1433,14 @@ fetch("../data/combined.json?v="+Date.now()).then(r=>r.json()).then(d=>{
 </script>
 <div id="tab-regression" hidden>
 <section class="panel"><h2>판매량·가격 회귀분석</h2>
-<p class="notice" id="rg-sample-note" style="color:#b4232c;font-weight:700">현재 표시 데이터는 동작 확인용 샘플입니다. 실제 판매량을 붙여넣고 ‘적용’을 누르면 교체됩니다.</p>
-<div class="controls"><label>모델 <select id="rg-model"></select></label><label>판매처 <select id="rg-seller"></select></label><span id="rg-status" class="label"></span></div>
+<p class="notice" id="rg-sample-note" style="color:#b4232c;font-weight:700">현재 표시 데이터는 동작 확인용 샘플입니다. 사내 GitHub의 data/sales.csv에 실제 판매량을 업로드하면 자동으로 교체됩니다.</p>
+<div class="controls"><label>모델 <select id="rg-model"></select></label><span class="label"><strong>예측 대상: 모델별 SOP 총량</strong>(SOP 6곳 합계) · 삼성닷컴·쿠팡은 비교용</span><span id="rg-status" class="label"></span></div>
 <div id="rg-stats" class="cards" style="margin-top:16px"></div>
-<h3>가격·판매량 추이 (이중축)</h3><svg id="rg-trend" class="chart" role="img" aria-label="가격 판매량 이중축 추이"></svg>
-<div class="legend"><span><i style="background:#2563eb"></i>가격(왼쪽 축)</span><span><i style="background:#e65d5d"></i>판매량(오른쪽 축)</span><span><i style="background:#7c3aed"></i>직구 일평균 유입(오른쪽 축)</span></div>
+<h3>SOP 총량·가격 추이 (이중축)</h3><svg id="rg-trend" class="chart" role="img" aria-label="가격 판매량 이중축 추이"></svg>
+<div class="legend"><span><i style="background:#2563eb"></i>가격(왼쪽 축)</span><span><i style="background:#e65d5d"></i>SOP 총 판매량(오른쪽 축)</span><span><i style="background:#7c3aed"></i>직구 일평균 유입(오른쪽 축)</span></div>
 <h3>산점도·회귀선</h3><svg id="rg-scatter" class="chart" role="img" aria-label="가격 판매량 산점도와 회귀선"></svg>
 <h3>미래 8주 SOP 할인율 시나리오 예상 판매량</h3>
-<p class="notice" style="font-weight:700">전제: 경쟁 유통(쿠팡·삼성닷컴·해외직구·비인증점)은 현재 가격을 유지합니다. SOP 가격만 아래 출고가 대비 할인율로 바꿔 계산합니다.</p>
+<p class="notice" style="font-weight:700">전제: 경쟁 유통(쿠팡·삼성닷컴·해외직구·비인증점)은 현재 가격을 유지합니다. SOP 가격만 아래 출고가 대비 할인율로 바꿔 모델별 SOP 총량을 계산합니다. 주차는 월요일~일요일 한 주이며, 1주차는 마지막 판매일 다음 월요일부터 시작합니다.</p>
 <div id="rg-scenario-meta" class="notice"></div>
 <div class="controls" id="rg-discount-inputs" style="flex-wrap:wrap;gap:10px"></div>
 <div class="controls" style="margin-top:10px"><button id="rg-discount-reset" type="button">현재 할인율로 초기화</button><span class="label">할인율을 바꾸면 그래프와 표가 즉시 다시 계산됩니다.</span></div>
@@ -1451,11 +1451,11 @@ fetch("../data/combined.json?v="+Date.now()).then(r=>r.json()).then(d=>{
 <p class="notice">과거 일별 판매량을 SOP 상대가격 또는 할인율로 로그회귀해 산출하며, 기울기는 과도한 외삽을 막기 위해 제한하고 설명력이 낮으면 보수적으로 축소합니다. 경쟁 가격은 현재값으로 고정하며, 프로모션·요일·재고·광고 노출 변화는 반영되지 않습니다. 구간은 회귀 잔차 기준 약 95% 구간입니다.</p>
 </section>
 <section class="panel"><h2>판매량 입력</h2>
-<p class="notice">열 순서: 날짜,모델,판매처,수량 (탭 구분·헤더 행 가능). 판매처는 쇼마젠시·올인포케이·DMAC·제이유디지탈·포디아이·엠디텍·삼성닷컴·쿠팡입니다. 입력값은 이 브라우저에 저장됩니다.</p>
+<p class="notice">사내 GitHub 업로드 파일: <code>data/sales.csv</code> · 열 순서 <code>date,model,seller,quantity</code>. 판매처 8곳(쇼마젠시·올인포케이·DMAC·제이유디지탈·포디아이·엠디텍·삼성닷컴·쿠팡) 일별 수량을 넣으면 SOP 6곳은 합계로 집계하고 삼성닷컴·쿠팡은 비교용으로만 표시합니다. 아래 붙여넣기는 임시 확인용입니다.</p>
 <textarea id="rg-sales-input" rows="8" style="width:100%;font:inherit" placeholder="2027-01-01,버즈4 프로,포디아이,120"></textarea>
 <div class="controls" style="margin-top:10px"><button id="rg-apply">적용</button><button id="rg-sample">샘플 다시 불러오기</button><button id="rg-download">CSV 내려받기</button></div>
 <h2 style="margin-top:24px">해외직구 주간 유입 입력</h2>
-<p class="notice">열 순서: 주차시작일,모델,유입물량. 주간 합계와 7로 나눈 일평균을 구분해 표시합니다.</p>
+<p class="notice">사내 GitHub 업로드 파일: <code>data/imports_weekly.csv</code> · 열 순서 <code>week_start,model,import_quantity</code>. week_start는 해당 주 월요일로 맞춰 표시하며, 주간 합계와 7로 나눈 일평균을 구분합니다.</p>
 <textarea id="rg-import-input" rows="5" style="width:100%;font:inherit" placeholder="2026-12-28,버즈4 프로,700"></textarea>
 <div class="controls" style="margin-top:10px"><button id="rg-import-apply">직구 적용</button></div>
 <div id="rg-import-table" class="tablewrap" style="margin-top:14px"></div>
@@ -1470,7 +1470,10 @@ let PRICES=[],MODELS=[],KEY2NAME={},sales=[],imports=[],sample=true;
 const $=id=>document.getElementById(id);
 const fmt=n=>n==null||!isFinite(n)?'-':Math.round(n).toLocaleString('ko-KR');
 const dstr=d=>d.toISOString().slice(0,10);
-function parseRows(text,cols){return text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>l.split(/[,\t]/).map(x=>x.trim())).filter(r=>r.length>=cols&&!/날짜|주차/.test(r[0]))}
+function mondayOf(ds){const d=new Date(ds+'T00:00:00Z');const dow=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-dow);return d}
+function nextMonday(ds){const d=mondayOf(ds);d.setUTCDate(d.getUTCDate()+7);return d}
+function weekRange(start){const end=new Date(start);end.setUTCDate(end.getUTCDate()+6);const f=d=>`${d.getUTCMonth()+1}/${d.getUTCDate()}`;return `${f(start)}~${f(end)}`}
+function parseRows(text,cols){return text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!l.startsWith('#')).map(l=>l.split(/[,\t]/).map(x=>x.trim())).filter(r=>r.length>=cols&&!/날짜|주차|date|week_start/i.test(r[0]))}
 function sellerMatch(row,seller){const s=String(row.seller||'');if(seller==='올인포케이')return s.includes('올인포케이');if(seller==='DMAC')return s.toUpperCase().includes('DMAC');return s===seller}
 function priceSeries(model,seller){return PRICES.filter(r=>KEY2NAME[r.product_key]===model&&sellerMatch(r,seller)&&+r.comparable_price>0&&String(r.is_excluded)!=='1').map(r=>({date:String(r.observed_at).slice(0,10),price:+r.comparable_price})).sort((a,b)=>a.date.localeCompare(b.date))}
 function priceOn(series,date){let v=null;for(const p of series){if(p.date<=date)v=p.price;else break}return v}
@@ -1491,25 +1494,25 @@ function competitorMinOn(model,date,maxAge=45){
  const vals=Object.values(bySeller).sort((a,b)=>a.price-b.price);
  return vals.length?vals[0]:null;
 }
-function sopPriceOn(model,seller,date){
- if(SOP_SELLERS.includes(seller))return priceOn(priceSeries(model,seller),date);
+function sopPriceOn(model,date){
  const vals=SOP_SELLERS.map(x=>priceOn(priceSeries(model,x),date)).filter(v=>v>0);
  return median(vals);
 }
-function forecastRows(model,seller){
- if(SOP_SELLERS.includes(seller)){
-  return sales.filter(r=>r.model===model&&r.seller===seller).sort((a,b)=>a.date.localeCompare(b.date));
- }
+function sopTotalRows(model){
  const byDate={};
  sales.filter(r=>r.model===model&&SOP_SELLERS.includes(r.seller)).forEach(r=>{byDate[r.date]=(byDate[r.date]||0)+r.qty});
- return Object.entries(byDate).sort().map(([date,qty])=>({date,model,seller:'SOP 합계',qty}));
+ return Object.entries(byDate).sort().map(([date,qty])=>({date,model,seller:'SOP 총량',qty}));
 }
-function ensureDiscountInputs(defaultRate){
+function comparisonTotal(model,seller,lastDate){
+ return sales.filter(r=>r.model===model&&r.seller===seller&&r.date<=lastDate).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7).reduce((a,r)=>a+r.qty,0);
+}
+function ensureDiscountInputs(defaultRate,weekStarts=[]){
  const box=$('rg-discount-inputs');
  if(!box.children.length){
-  box.innerHTML=Array.from({length:8},(_,i)=>`<label>${i+1}주차 할인율 <input class="rg-discount" data-week="${i+1}" type="number" min="-20" max="90" step="0.1" style="width:76px"> %</label>`).join('');
+  box.innerHTML=Array.from({length:8},(_,i)=>`<label>${i+1}주차 <span class="rg-week-label"></span> 할인율 <input class="rg-discount" data-week="${i+1}" type="number" min="-20" max="90" step="0.1" style="width:76px"> %</label>`).join('');
   box.querySelectorAll('.rg-discount').forEach(inp=>inp.addEventListener('input',()=>{scenarioEdited=true;draw()}));
  }
+ box.querySelectorAll('.rg-week-label').forEach((el,i)=>{el.textContent=weekStarts[i]?`(${weekRange(weekStarts[i])})`:''});
  if(!scenarioEdited){
   box.querySelectorAll('.rg-discount').forEach(inp=>{inp.value=defaultRate.toFixed(1)});
  }
@@ -1519,17 +1522,16 @@ function ensureDiscountInputs(defaultRate){
 function ols(xs,ys){const n=xs.length;if(n<3)return null;const mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0,syy=0;xs.forEach((x,i)=>{sxy+=(x-mx)*(ys[i]-my);sxx+=(x-mx)**2;syy+=(ys[i]-my)**2});if(!sxx)return null;const slope=sxy/sxx,intercept=my-slope*mx,r=syy?sxy/Math.sqrt(sxx*syy):0;const resid=ys.map((y,i)=>y-(intercept+slope*xs[i]));const sd=Math.sqrt(resid.reduce((a,b)=>a+b*b,0)/Math.max(1,n-2));return{n,slope,intercept,r,r2:r*r,mx,my,sd}}
 function axes(svg,xs,ysList,colors){const W=900,H=430,L=70,R=70,T=20,B=45;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);const allY=ysList.flat().filter(v=>v!=null&&isFinite(v));let ymin=Math.min(...allY),ymax=Math.max(...allY);if(ymin===ymax){ymin*=.9;ymax*=1.1}const pad=(ymax-ymin)*.08;ymin-=pad;ymax+=pad;const X=i=>L+(W-L-R)*(xs.length<2?.5:i/(xs.length-1)),Y=v=>T+(H-T-B)*(1-(v-ymin)/(ymax-ymin));let h=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#cbd4e2"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#cbd4e2"/>`;h+=`<text x="${L}" y="${H-12}" font-size="11" fill="#647087">${xs[0]||''}</text><text x="${W-R}" y="${H-12}" text-anchor="end" font-size="11" fill="#647087">${xs[xs.length-1]||''}</text>`;ysList.forEach((ys,li)=>{let pts=ys.map((v,i)=>v==null?null:`${X(i)},${Y(v)}`).filter(Boolean);if(pts.length>1)h+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${colors[li]}" stroke-width="3"/>`;ys.forEach((v,i)=>{if(v!=null)h+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${colors[li]}"><title>${xs[i]} ${fmt(v)}</title></circle>`})});svg.innerHTML=h;return{X,Y,W,H,L,R,T,B,ymin,ymax}}
 function draw(){
- const model=$('rg-model').value,seller=$('rg-seller').value;if(!model)return;
- const series=priceSeries(model,seller);
- const rows=sales.filter(r=>r.model===model&&r.seller===seller).sort((a,b)=>a.date.localeCompare(b.date)).map(r=>({...r,price:priceOn(series,r.date)})).filter(r=>r.price);
+ const model=$('rg-model').value;if(!model)return;
+ const rows=sopTotalRows(model).map(r=>({...r,price:sopPriceOn(model,r.date)})).filter(r=>r.price);
  const imp=imports.filter(r=>r.model===model).sort((a,b)=>a.date.localeCompare(b.date));
  const impDaily={};imp.forEach(r=>{for(let i=0;i<7;i++){const d=new Date(r.date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+i);impDaily[dstr(d)]=r.qty/7}});
- $('rg-import-table').innerHTML=imp.length?'<table><thead><tr><th>주차 시작일</th><th>모델</th><th class="num">주간 유입 합계</th><th class="num">일평균(÷7)</th></tr></thead><tbody>'+imp.map(r=>`<tr><td>${r.date}</td><td>${r.model}</td><td class="num">${fmt(r.qty)}</td><td class="num">${fmt(r.qty/7)}</td></tr>`).join('')+'</tbody></table>':'<p class="notice">선택 모델의 직구 주간 물량이 없습니다.</p>';
+ $('rg-import-table').innerHTML=imp.length?'<table><thead><tr><th>주차 (월~일)</th><th>모델</th><th class="num">주간 유입 합계</th><th class="num">일평균(÷7)</th></tr></thead><tbody>'+imp.map(r=>`<tr><td>${dstr(mondayOf(r.date))}~${dstr(new Date(mondayOf(r.date).getTime()+6*86400000))}</td><td>${r.model}</td><td class="num">${fmt(r.qty)}</td><td class="num">${fmt(r.qty/7)}</td></tr>`).join('')+'</tbody></table>':'<p class="notice">선택 모델의 직구 주간 물량이 없습니다.</p>';
  if(rows.length<3){$('rg-status').textContent='연계 가능한 일별 데이터가 3건 미만입니다.';$('rg-stats').innerHTML='';return}
  const reg=ols(rows.map(r=>r.price),rows.map(r=>r.qty));
  const elast=reg?reg.slope*reg.mx/reg.my:null;
- $('rg-status').textContent=`${model} · ${seller} · 연계 ${rows.length}일${sample?' · 샘플':''}`;
- $('rg-stats').innerHTML=[['상관계수 r',reg?reg.r.toFixed(3):'-'],['결정계수 R²',reg?reg.r2.toFixed(3):'-'],['가격 1만원 상승 시 수량 변화',reg?fmt(reg.slope*10000)+'개':'-'],['가격탄력성',elast!=null&&isFinite(elast)?elast.toFixed(2):'-']].map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="metric">${x[1]}</div></div>`).join('');
+ $('rg-status').textContent=`${model} · SOP 총량 · 연계 ${rows.length}일${sample?' · 샘플':''}`;
+ $('rg-stats').innerHTML=[['상관계수 r',reg?reg.r.toFixed(3):'-'],['결정계수 R²',reg?reg.r2.toFixed(3):'-'],['가격 1만원 상승 시 수량 변화',reg?fmt(reg.slope*10000)+'개':'-'],['가격탄력성',elast!=null&&isFinite(elast)?elast.toFixed(2):'-'],['최근 7일 SOP 총량',fmt(rows.slice(-7).reduce((a,r)=>a+r.qty,0))+'개'],['최근 7일 삼성닷컴(비교)',fmt(comparisonTotal(model,'삼성닷컴',rows.at(-1).date))+'개'],['최근 7일 쿠팡(비교)',fmt(comparisonTotal(model,'쿠팡',rows.at(-1).date))+'개']].map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="metric">${x[1]}</div></div>`).join('');
  // dual axis: normalize each series to own scale, draw manually
  const dates=rows.map(r=>r.date),prices=rows.map(r=>r.price),qtys=rows.map(r=>r.qty),imps=dates.map(d=>impDaily[d]??null);
  (function(){const svg=$('rg-trend'),W=900,H=430,L=80,R=80,T=20,B=45;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);const sc=(arr)=>{let a=arr.filter(v=>v!=null),mn=Math.min(...a),mx=Math.max(...a);if(mn===mx){mn*=.9;mx*=1.1}const p=(mx-mn)*.08;return[mn-p,mx+p]};const[pmn,pmx]=sc(prices),[qmn,qmx]=sc([...qtys,...imps.filter(v=>v!=null)]);const X=i=>L+(W-L-R)*(dates.length<2?.5:i/(dates.length-1)),YP=v=>T+(H-T-B)*(1-(v-pmn)/(pmx-pmn)),YQ=v=>T+(H-T-B)*(1-(v-qmn)/(qmx-qmn));let h=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#cbd4e2"/><text x="${L-6}" y="${T+4}" text-anchor="end" font-size="11" fill="#2563eb">${fmt(pmx)}</text><text x="${L-6}" y="${H-B}" text-anchor="end" font-size="11" fill="#2563eb">${fmt(pmn)}</text><text x="${W-R+6}" y="${T+4}" font-size="11" fill="#e65d5d">${fmt(qmx)}</text><text x="${W-R+6}" y="${H-B}" font-size="11" fill="#e65d5d">${fmt(qmn)}</text><text x="${L}" y="${H-12}" font-size="11" fill="#647087">${dates[0]}</text><text x="${W-R}" y="${H-12}" text-anchor="end" font-size="11" fill="#647087">${dates.at(-1)}</text>`;const line=(arr,Y,c,dash)=>{let pts=arr.map((v,i)=>v==null?null:`${X(i)},${Y(v)}`).filter(Boolean);return pts.length>1?`<polyline points="${pts.join(' ')}" fill="none" stroke="${c}" stroke-width="3" ${dash?'stroke-dasharray="6 4"':''}/>`+arr.map((v,i)=>v==null?'':`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${c}"><title>${dates[i]} ${fmt(v)}</title></circle>`).join(''):''};h+=line(prices,YP,'#2563eb')+line(qtys,YQ,'#e65d5d')+line(imps,YQ,'#7c3aed',true);svg.innerHTML=h})();
@@ -1538,16 +1540,18 @@ function draw(){
  // forecast: 8-week SOP discount scenario, competitor price fixed at current level
  (function(){
   const list=LIST_PRICES[model];
-  const frows=forecastRows(model,seller);
+  const frows=sopTotalRows(model);
   const lastDate=frows.length?frows.at(-1).date:(rows.at(-1)||{}).date;
-  const currentSop=lastDate?sopPriceOn(model,seller,lastDate):null;
+  const currentSop=lastDate?sopPriceOn(model,lastDate):null;
   const comp=lastDate?competitorMinOn(model,lastDate,14):null;
   const currentRate=list&&currentSop?(1-currentSop/list)*100:0;
-  const key=model+'|'+seller;
+  const key=model;
   if(key!==scenarioKey){scenarioKey=key;scenarioEdited=false}
-  const rates=ensureDiscountInputs(currentRate);
+  const firstMonday=lastDate?nextMonday(lastDate):mondayOf(new Date().toISOString().slice(0,10));
+  const weekStarts=Array.from({length:8},(_,i)=>{const d=new Date(firstMonday);d.setUTCDate(d.getUTCDate()+i*7);return d});
+  const rates=ensureDiscountInputs(currentRate,weekStarts);
   const hist=frows.map(r=>{
-    const sop=sopPriceOn(model,seller,r.date),c=competitorMinOn(model,r.date);
+    const sop=sopPriceOn(model,r.date),c=competitorMinOn(model,r.date);
     if(!sop||!c||!list)return null;
     return {...r,sop,comp:c.price,gap:(sop/c.price-1)*100,discount:(1-sop/list)*100};
   }).filter(Boolean);
@@ -1580,7 +1584,7 @@ function draw(){
   if(!candidates.length&&gapFit)candidates.push({kind:'logGap',label:'경쟁 최저가 대비 상대가격(로그회귀)',...gapFit});
   candidates.sort((a,b)=>b.reg.r2-a.reg.r2);
   const chosen=candidates[0]||null;
-  const target=SOP_SELLERS.includes(seller)?seller:'SOP 합계';
+  const target='모델별 SOP 총량';
   $('rg-scenario-meta').textContent=list&&comp?`${model} 출고가 ${fmt(list)}원 · 현재 SOP 가격 ${fmt(currentSop)}원(할인율 ${currentRate.toFixed(1)}%) · 고정 경쟁 최저가 ${fmt(comp.price)}원(${comp.channel} ${comp.seller}, ${comp.date} 관측) · 예측 대상 ${target}${sample?' · 샘플 판매량':''}`:'출고가 또는 현재 경쟁 최저가를 확인할 수 없습니다.';
   if(!list||!comp||!chosen){
     $('rg-forecast-summary').innerHTML='';
@@ -1593,7 +1597,7 @@ function draw(){
     const gap=(price/comp.price-1)*100;
     const daily=Math.exp(chosen.reg.intercept+chosen.reg.slope*(chosen.kind==='logGap'?Math.log(price/comp.price):rate));
     const lo=daily*Math.exp(-1.96*chosen.reg.sd),hi=daily*Math.exp(1.96*chosen.reg.sd);
-    return {week:i+1,rate,price,gap,daily,weekly:daily*7,lo:lo*7,hi:hi*7};
+    return {week:i+1,start:weekStarts[i],label:weekRange(weekStarts[i]),rate,price,gap,daily,weekly:daily*7,lo:lo*7,hi:hi*7};
   });
   const total=weeks.reduce((a,w)=>a+w.weekly,0),totalLo=weeks.reduce((a,w)=>a+w.lo,0),totalHi=weeks.reduce((a,w)=>a+w.hi,0);
   $('rg-forecast-summary').innerHTML=[
@@ -1604,7 +1608,7 @@ function draw(){
     ['8주 약 95% 구간',fmt(totalLo)+'~'+fmt(totalHi)+'개']
   ].map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="metric">${x[1]}</div></div>`).join('');
   $('rg-forecast-table').innerHTML='<table><thead><tr><th>주차</th><th class="num">SOP 할인율</th><th class="num">SOP 가격</th><th class="num">경쟁 최저가(고정)</th><th class="num">상대 차액률</th><th class="num">예상 일판매량</th><th class="num">예상 주판매량</th><th class="num">주판매량 약 95% 구간</th></tr></thead><tbody>'+
-    weeks.map(w=>`<tr><td>${w.week}주차</td><td class="num">${w.rate.toFixed(1)}%</td><td class="num">${fmt(w.price)}원</td><td class="num">${fmt(comp.price)}원</td><td class="num">${w.gap>=0?'+':''}${w.gap.toFixed(1)}%</td><td class="num">${fmt(w.daily)}개</td><td class="num">${fmt(w.weekly)}개</td><td class="num">${fmt(w.lo)}~${fmt(w.hi)}개</td></tr>`).join('')+
+    weeks.map(w=>`<tr><td>${w.week}주차 (${w.label})</td><td class="num">${w.rate.toFixed(1)}%</td><td class="num">${fmt(w.price)}원</td><td class="num">${fmt(comp.price)}원</td><td class="num">${w.gap>=0?'+':''}${w.gap.toFixed(1)}%</td><td class="num">${fmt(w.daily)}개</td><td class="num">${fmt(w.weekly)}개</td><td class="num">${fmt(w.lo)}~${fmt(w.hi)}개</td></tr>`).join('')+
     `<tr><td><strong>8주 합계</strong></td><td></td><td></td><td></td><td></td><td class="num"><strong>${fmt(total/56)}개/일</strong></td><td class="num"><strong>${fmt(total)}개</strong></td><td class="num"><strong>${fmt(totalLo)}~${fmt(totalHi)}개</strong></td></tr></tbody></table>`;
   const svg=$('rg-forecast'),W=900,H=430,L=80,R=40,T=30,B=55;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
@@ -1619,7 +1623,7 @@ function draw(){
     h+=`<rect x="${x-bw/2}" y="${Y(w.hi)}" width="${bw}" height="${Math.max(1,Y(w.lo)-Y(w.hi))}" fill="#93c5fd" opacity=".55"><title>${w.week}주차 구간 ${fmt(w.lo)}~${fmt(w.hi)}개</title></rect>`;
     h+=`<rect x="${x-bw/2}" y="${Y(w.weekly)}" width="${bw}" height="${Math.max(1,Y(0)-Y(w.weekly))}" fill="#2563eb"><title>${w.week}주차 할인율 ${w.rate.toFixed(1)}% · 예상 ${fmt(w.weekly)}개 (일 ${fmt(w.daily)}개)</title></rect>`;
     h+=`<text x="${x}" y="${Y(w.weekly)-6}" text-anchor="middle" font-size="11" fill="#1f2937">${fmt(w.weekly)}</text>`;
-    h+=`<text x="${x}" y="${H-28}" text-anchor="middle" font-size="11" fill="#647087">${w.week}주차</text>`;
+    h+=`<text x="${x}" y="${H-28}" text-anchor="middle" font-size="11" fill="#647087">${w.week}주차 ${w.label}</text>`;
     h+=`<text x="${x}" y="${H-12}" text-anchor="middle" font-size="11" fill="#647087">${w.rate.toFixed(1)}%</text>`;
   });
   svg.innerHTML=h;
@@ -1633,18 +1637,31 @@ function makeSample(){
  $('rg-sales-input').value=lines.join('\n');$('rg-import-input').value=ilines.join('\n');sample=true;apply(false);
 }
 function apply(save=true){
- sales=parseRows($('rg-sales-input').value,4).map(r=>({date:r[0],model:r[1],seller:r[2],qty:+String(r[3]).replace(/,/g,'')})).filter(r=>r.date&&r.model&&SELLERS.includes(r.seller)&&isFinite(r.qty));
- imports=parseRows($('rg-import-input').value,3).map(r=>({date:r[0],model:r[1],qty:+String(r[2]).replace(/,/g,'')})).filter(r=>r.date&&r.model&&isFinite(r.qty));
+ sales=parseRows($('rg-sales-input').value,4).map(r=>({date:r[0],model:KEY2NAME[r[1]]||r[1],seller:r[2],qty:+String(r[3]).replace(/,/g,'')})).filter(r=>r.date&&r.model&&SELLERS.includes(r.seller)&&isFinite(r.qty));
+ imports=parseRows($('rg-import-input').value,3).map(r=>({date:r[0],model:KEY2NAME[r[1]]||r[1],qty:+String(r[2]).replace(/,/g,'')})).filter(r=>r.date&&r.model&&isFinite(r.qty));
  if(save){sample=false;localStorage.setItem('rg-sales',$('rg-sales-input').value);localStorage.setItem('rg-imports',$('rg-import-input').value)}
  $('rg-sample-note').hidden=!sample;draw();
 }
 document.querySelectorAll('#masterTabs button').forEach(b=>b.addEventListener('click',()=>{$('tab-regression').hidden=b.dataset.tab!=='regression';if(b.dataset.tab==='regression')draw()}));
-$('rg-model').onchange=draw;$('rg-seller').onchange=draw;
+$('rg-model').onchange=draw;
 $('rg-discount-reset').onclick=()=>{scenarioEdited=false;draw()};
 $('rg-apply').onclick=()=>apply(true);$('rg-import-apply').onclick=()=>apply(true);
 $('rg-sample').onclick=()=>makeSample();
-$('rg-download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff날짜,모델,판매처,수량\n'+$('rg-sales-input').value],{type:'text/csv'}));a.download='sales_volume.csv';a.click()};
-fetch('../data/combined.json?v='+Date.now()).then(r=>r.json()).then(d=>{PRICES=d.prices||[];MODELS=(d.models||[]).map(m=>m.short_name||m.model_name);KEY2NAME=Object.fromEntries((d.models||[]).map(m=>[m.product_key,m.short_name||m.model_name]));$('rg-model').innerHTML=MODELS.map(m=>`<option>${m}</option>`).join('');$('rg-seller').innerHTML=SELLERS.map(s=>`<option>${s}</option>`).join('');$('rg-model').value='버즈4 프로';$('rg-seller').value='포디아이';const saved=localStorage.getItem('rg-sales');if(saved){$('rg-sales-input').value=saved;$('rg-import-input').value=localStorage.getItem('rg-imports')||'';sample=false;apply(false)}else makeSample()}).catch(()=>{$('rg-status').textContent='가격 데이터를 불러오지 못했습니다.'});
+$('rg-download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeffdate,model,seller,quantity\n'+$('rg-sales-input').value],{type:'text/csv'}));a.download='sales.csv';a.click()};
+fetch('../data/combined.json?v='+Date.now()).then(r=>r.json()).then(async d=>{PRICES=d.prices||[];MODELS=(d.models||[]).map(m=>m.short_name||m.model_name);KEY2NAME=Object.fromEntries((d.models||[]).map(m=>[m.product_key,m.short_name||m.model_name]));$('rg-model').innerHTML=MODELS.map(m=>`<option>${m}</option>`).join('');$('rg-model').value='버즈4 프로';
+ const loadCsv=async path=>{try{const r=await fetch(path+'?v='+Date.now());if(!r.ok)return null;const t=await r.text();return t.trim()?t:null}catch(e){return null}};
+ const salesCsv=await loadCsv('../data/sales.csv');
+ const importsCsv=await loadCsv('../data/imports_weekly.csv');
+ if(salesCsv&&parseRows(salesCsv,4).length){
+  $('rg-sales-input').value=salesCsv;
+  if(importsCsv)$('rg-import-input').value=importsCsv;
+  sample=/^\s*#\s*sample/im.test(salesCsv);
+  apply(false);
+ }else{
+  const saved=localStorage.getItem('rg-sales');
+  if(saved){$('rg-sales-input').value=saved;$('rg-import-input').value=localStorage.getItem('rg-imports')||'';sample=false;apply(false)}else makeSample();
+ }
+}).catch(()=>{$('rg-status').textContent='가격 데이터를 불러오지 못했습니다.'});
 })();
 </script>
 </body></html>
