@@ -95,15 +95,15 @@ fetch('../data/combined.json?v='+Date.now()).then(r=>r.ok?r.json():Promise.rejec
 <script>
 (function(){
  const market=[document.querySelector('#pickle-brief')];
- const price=[document.querySelector('#price-latest'),document.querySelector('#exposure-ranking'),document.querySelector('#tab-seller-trend')];
- document.querySelectorAll('#masterTabs button').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;market.forEach(e=>e.hidden=t!=='market');price.forEach(e=>e.hidden=t!=='main');document.querySelector('#tab-seller').hidden=t!=='seller';document.querySelector('#tab-model').hidden=t!=='model'});
+ const price=[document.querySelector('#price-latest'),document.querySelector('#exposure-ranking'),document.querySelector('#tab-seller-trend')].filter(Boolean);
+ document.querySelectorAll('#masterTabs button').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;market.forEach(e=>e.hidden=t!=='market');price.forEach(e=>e.hidden=t!=='main');const st=document.querySelector('#tab-seller-trend');if(st)st.hidden=t!=='main';document.querySelector('#tab-seller').hidden=t!=='seller';document.querySelector('#tab-model').hidden=t!=='model'});
  function parseCSV(t){let rows=[],row=[],cur='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){let c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){cur+='"';i++}else q=false}else cur+=c}else if(c=='"')q=true;else if(c==','){row.push(cur);cur=''}else if(c=='\n'){row.push(cur);rows.push(row);row=[];cur=''}else if(c!='\r')cur+=c}if(cur||row.length){row.push(cur);rows.push(row)}return rows}
  function render(id,rows,labels){const tb=document.querySelector(id);tb.innerHTML='<thead><tr>'+rows[0].map((c,i)=>`<th>${labels?.[c]||c}</th>`).join('')+'</tr></thead><tbody>'+rows.slice(1).map(r=>'<tr>'+rows[0].map((_,i)=>`<td contenteditable="true">${(r[i]||'').replace(/</g,'&lt;')}</td>`).join('')+'</tr>').join('')+'</tbody>'}
  function download(id,name){const rows=[...document.querySelectorAll(id+' tr')].map(tr=>[...(tr.querySelector('.rowcheck')?[...tr.children].slice(1):tr.children)].map(td=>'"'+td.innerText.replace(/"/g,'""')+'"').join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\n')],{type:'text/csv'}));a.download=name;a.click()}
  function add(id){const tb=document.querySelector(id+' tbody');const n=document.querySelectorAll(id+' thead th').length;tb.insertAdjacentHTML('beforeend','<tr>'+'<td contenteditable="true"></td>'.repeat(n)+'</tr>')}
  const base='https://raw.githubusercontent.com/pyrrhonian5345-wq/wearable-market-monitoring/main/masters/';
- fetch(base+'seller_master.csv?v='+Date.now()).then(r=>r.text()).then(t=>render('#sellerTable',parseCSV(t)));
- fetch(base+'model_master.csv?v='+Date.now()).then(r=>r.text()).then(t=>render('#modelTable',parseCSV(t),{list_price_krw:'출고가',model_name:'모델명',model_code:'모델코드',category:'구분',notes:'비고'}));
+ fetch(base+'seller_master.csv?v='+Date.now()).then(r=>r.ok?r.text():Promise.reject()).then(t=>render('#sellerTable',parseCSV(t))).catch(()=>{document.querySelector('#sellerTable').innerHTML='<tbody><tr><td>데이터를 불러오지 못했습니다.</td></tr></tbody>'});
+ fetch(base+'model_master.csv?v='+Date.now()).then(r=>r.ok?r.text():Promise.reject()).then(t=>render('#modelTable',parseCSV(t),{list_price_krw:'출고가',model_name:'모델명',model_code:'모델코드',category:'구분',notes:'비고'})).catch(()=>{document.querySelector('#modelTable').innerHTML='<tbody><tr><td>데이터를 불러오지 못했습니다.</td></tr></tbody>'});
  document.querySelector('#addSeller').onclick=()=>add('#sellerTable');
  document.querySelector('#addModel').onclick=()=>add('#modelTable');
  document.querySelector('#dlSeller').onclick=()=>download('#sellerTable','seller_master.csv');
