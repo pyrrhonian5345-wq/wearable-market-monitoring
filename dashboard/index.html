@@ -1502,6 +1502,17 @@ function draw(){
 #tab-regression .rg-wearable tr.rg-w-ratio td{text-align:right!important;padding:0 18px 3px 4px!important;font-size:12px;color:#64748b;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap}
 #tab-regression .rg-wearable tr.rg-w-total td{border-bottom:0!important}
 #tab-regression .rg-wearable tr.rg-w-ratio-total td{border-bottom:1px solid #e2e8f0!important}
+/* 금액·수량 컬럼 구분: 구간 경계는 실선, 금액 열은 연회색 음영, 수량 열은 흰 배경+점선 */
+#tab-regression .rg-wearable table{border:1px solid #cbd5e1!important}
+#tab-regression .rg-wearable th.rg-seg-head{border-left:1px solid #cbd5e1!important}
+#tab-regression .rg-wearable th.rg-w-col-amt,#tab-regression .rg-wearable td.rg-w-col-amt{border-left:1px solid #cbd5e1!important;background:#f8fafc!important}
+#tab-regression .rg-wearable th.rg-w-col-qty,#tab-regression .rg-wearable td.rg-w-col-qty{border-left:1px dashed #e2e8f0!important;background:#ffffff!important}
+#tab-regression .rg-wearable th.rg-sub-head.rg-w-col-amt{background:#e2e8f0!important;color:#334155!important}
+#tab-regression .rg-wearable th.rg-sub-head.rg-w-col-qty{background:#f1f5f9!important;color:#64748b!important}
+#tab-regression .rg-summary-table tr.rg-s-main td:nth-child(3),#tab-regression .rg-summary-table tr.rg-s-main td:nth-child(6),#tab-regression .rg-summary-table tr.rg-s-main td:nth-child(9),#tab-regression .rg-summary-table tr.rg-s-avg td:nth-child(3),#tab-regression .rg-summary-table tr.rg-s-avg td:nth-child(6),#tab-regression .rg-summary-table tr.rg-s-avg td:nth-child(9){background:#ffffff!important;border-left:1px dashed #e2e8f0!important}
+#tab-regression .rg-summary-table tr.rg-s-main td:nth-child(2),#tab-regression .rg-summary-table tr.rg-s-main td:nth-child(5),#tab-regression .rg-summary-table tr.rg-s-main td:nth-child(8),#tab-regression .rg-summary-table tr.rg-s-avg td:nth-child(2),#tab-regression .rg-summary-table tr.rg-s-avg td:nth-child(5),#tab-regression .rg-summary-table tr.rg-s-avg td:nth-child(8){border-left:1px solid #cbd5e1!important}
+#tab-regression .rg-summary-table thead tr:last-child th:nth-child(2),#tab-regression .rg-summary-table thead tr:last-child th:nth-child(5),#tab-regression .rg-summary-table thead tr:last-child th:nth-child(8){background:#f1f5f9!important;border-left:1px dashed #e2e8f0!important}
+#tab-regression .rg-summary-table thead tr:last-child th:nth-child(1),#tab-regression .rg-summary-table thead tr:last-child th:nth-child(4),#tab-regression .rg-summary-table thead tr:last-child th:nth-child(7){background:#e2e8f0!important;color:#334155!important;border-left:1px solid #cbd5e1!important}
 @media(max-width:760px){#tab-regression .rg-summary-table tbody td:not(:first-child),#tab-regression .rg-wearable tbody td:not(:first-child),#tab-regression .rg-comp-table tbody td:not(:first-child),#tab-regression #rg-forecast-table td.num,#tab-regression #rg-monthly-table td.num{padding-right:10px!important}}
 </style>
 <div id="tab-regression" hidden>
@@ -2009,13 +2020,14 @@ function renderWearableTotals(){
  const fmtEok=v=>v==null||!isFinite(v)?'-':(v/100000000).toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
  const fmtK=v=>v==null||!isFinite(v)?'-':(v/1000).toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
  const fmtPct=(v,base)=>v==null||base==null||!(base>0)?'-':((x=>x<0?'△'+Math.abs(x).toFixed(1)+'%':x.toFixed(1)+'%')((v/base-1)*100));
- const cell=v=>`<td><span class="rg-w-amt">${fmtEok(v.amount)}억원</span></td><td><span class="rg-w-qty">${fmtK(v.qty)}천대</span></td>`;
- // One slim ratio row under each group: future segments show 과거비
- // (vs past 4 weeks) and 전년비 (vs same weeks a year ago), each as
- // 금액 · 수량; the past segment only has 전년비.
- const ratioCell=(v,past,yoy,isPast)=>`<td class="rg-w-ratio-cell" colspan="2">${isPast?'':`과거비 ${fmtPct(v.amount,past.amount)} · ${fmtPct(v.qty,past.qty)}<br>`}전년비 ${fmtPct(v.amount,yoy&&yoy.amount)} · ${fmtPct(v.qty,yoy&&yoy.qty)}</td>`;
+ const cell=v=>`<td class="rg-w-col-amt"><span class="rg-w-amt">${fmtEok(v.amount)}억원</span></td><td class="rg-w-col-qty"><span class="rg-w-qty">${fmtK(v.qty)}천대</span></td>`;
+ // One slim ratio row under each group, split into the 금액/수량 columns
+ // so each ratio sits under its own column: future segments show 과거4주비
+ // (vs past 4 weeks) and 전년비 (vs same weeks a year ago); the past
+ // segment only has 전년비.
+ const ratioCell=(v,past,yoy,isPast)=>`<td class="rg-w-ratio-cell rg-w-col-amt">${isPast?'':`과거4주비 ${fmtPct(v.amount,past.amount)}<br>`}전년비 ${fmtPct(v.amount,yoy&&yoy.amount)}</td><td class="rg-w-ratio-cell rg-w-col-qty">${isPast?'':`과거4주비 ${fmtPct(v.qty,past.qty)}<br>`}전년비 ${fmtPct(v.qty,yoy&&yoy.qty)}</td>`;
  const segHead=a=>`<th class="rg-seg-head" colspan="2">${a}</th>`;
- box.innerHTML='<table><colgroup><col style="width:10%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"></colgroup><thead><tr><th class="rg-corner" rowspan="2">웨어러블</th>'+segHead('과거 4주')+segHead('미래 1~4주')+segHead('미래 5~8주')+'</tr><tr>'+'<th class="rg-sub-head">금액</th><th class="rg-sub-head">수량</th>'.repeat(3)+'</tr></thead><tbody>'+
+ box.innerHTML='<table><colgroup><col style="width:10%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"></colgroup><thead><tr><th class="rg-corner" rowspan="2">웨어러블</th>'+segHead('과거 4주')+segHead('미래 1~4주')+segHead('미래 5~8주')+'</tr><tr>'+'<th class="rg-sub-head rg-w-col-amt">금액</th><th class="rg-sub-head rg-w-col-qty">수량</th>'.repeat(3)+'</tr></thead><tbody>'+
   groups.map(([label,list],i)=>{
    const vals=agg(list),yoy=aggYoy(list);
    return `<tr${i===0?' class="rg-w-total"':''}><td rowspan="2">${label}</td>${vals.map(cell).join('')}</tr>`+
