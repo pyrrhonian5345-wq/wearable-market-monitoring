@@ -1474,6 +1474,10 @@ function draw(){
 .rg-summary-table tr.rg-s-weekly-last td{padding-bottom:5px!important}
 .rg-summary-table tr.rg-s-comp:nth-child(even) td{background:#fffbeb!important}
 .rg-summary-table tr.rg-s-comp td:first-child{font-weight:700;color:#334155}
+.rg-comp-table{margin-top:6px}
+.rg-comp-table thead th{background:#e2e8f0!important;border-bottom:1px solid #cbd5e1!important;padding:4px!important;font-size:13px;color:#475569;font-weight:700;text-align:center!important}
+.rg-comp-table thead th:first-child{text-align:left!important;font-size:14px;font-weight:850;color:#172033;border-left:4px solid #d97706!important}
+.rg-comp-table thead tr:last-child th{background:#f8fafc!important;font-size:12px;color:#64748b;font-weight:600;padding:2px 4px!important}
 @media(max-width:760px){
  .rg-seg-head{font-size:13px!important}.rg-seg-head span{font-size:11px}
  .rg-summary-table .rg-s-amt{font-size:16px}.rg-summary-table .rg-s-qty{font-size:13px}
@@ -2122,12 +2126,18 @@ function draw(){
   {label:'미래 5~8주',amount:future58Amount,total:future58Total,vs:vsText(future58Total),weekly:future58.map(w=>[`W+${w.week}`,w.weekly,w.amount]),index:indexData(future58)}
  ];
  const segHead=x=>`<th class="rg-seg-head" colspan="3">${x.label}</th>`;
- const sectionRow=(label,subs,cls)=>'<tr class="rg-s-section'+(cls?' '+cls:'')+'"><td>'+label+'</td>'+('<td class="rg-s-sub">'+subs[0]+'</td><td class="rg-s-sub">'+subs[1]+'</td><td class="rg-s-sub">'+subs[2]+'</td>').repeat(3)+'</tr>';
  $('rg-forecast-summary').innerHTML='<table class="rg-summary-table"><colgroup><col style="width:10%">'+'<col style="width:10%">'.repeat(9)+'</colgroup><thead><tr><th class="rg-corner" rowspan="2">'+model+'</th>'+segments.map(segHead).join('')+'</tr><tr>'+'<th class="rg-sub-head">금액</th><th class="rg-sub-head">수량</th><th class="rg-sub-head">과거 4주 대비</th>'.repeat(3)+'</tr></thead><tbody>'+
   '<tr class="rg-s-main"><td>합계</td>'+segments.map(x=>`<td><span class="rg-s-amt">${fmtEok(x.amount)}억원</span></td><td><span class="rg-s-qty">${fmtK(x.total)}천대</span></td><td class="rg-s-vs">${x.vs}</td>`).join('')+'</tr>'+
   '<tr class="rg-s-avg"><td>주평균</td>'+segments.map(x=>`<td class="rg-s-side"><b>${fmtEok(x.amount==null?null:x.amount/4)}억원</b></td><td class="rg-s-side"><b>${fmtK(x.total/4)}천대</b></td><td class="rg-s-side">-</td>`).join('')+'</tr>'+
-  sectionRow('경쟁유통',['가격지수','차액(천원)','판매량지수'],'rg-s-section-comp')+
-  COMPETITOR_GROUPS.map((g,gi)=>'<tr class="rg-s-comp"><td>'+g.label+'</td>'+segments.map(x=>{const c=x.index[gi];return `<td class="rg-s-index"><b>${c.avg==null?'-':c.avg.toFixed(1)}</b></td><td class="rg-s-cell">${fmtDiff(c.avgDiff)}</td><td class="rg-s-cell">${c.volume==null||!isFinite(c.volume)?'-':c.volume.toFixed(1)}</td>`}).join('')+'</tr>').join('')+
+  '</tbody></table>'+
+  // Competitor indices do not vary by segment in this summary, so price
+  // and volume indices are shown once (past 4 weeks); only the price gap
+  // (천원), which follows the entered future SOP price, stays per segment.
+  '<table class="rg-summary-table rg-comp-table"><colgroup><col style="width:10%"><col style="width:15%"><col style="width:15%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup><thead><tr><th rowspan="2">경쟁유통</th><th rowspan="2">가격지수</th><th rowspan="2">판매량지수</th><th colspan="3">차액(천원)</th></tr><tr><th>과거 4주</th><th>미래 1~4주</th><th>미래 5~8주</th></tr></thead><tbody>'+
+  COMPETITOR_GROUPS.map((g,gi)=>{const c=segments[0].index[gi];return '<tr class="rg-s-comp"><td>'+g.label+'</td>'+
+   `<td class="rg-s-index"><b>${c.avg==null?'-':c.avg.toFixed(1)}</b></td>`+
+   `<td class="rg-s-cell">${c.volume==null||!isFinite(c.volume)?'-':c.volume.toFixed(1)}</td>`+
+   segments.map(x=>`<td class="rg-s-cell">${fmtDiff(x.index[gi].avgDiff)}</td>`).join('')+'</tr>'}).join('')+
   '</tbody></table>';
  renderWearableTotals();
   const pastRows=pastWeeks.map(w=>`<tr><td>W${w.week} (${w.label})</td><td>실적</td><td class="num">${w.rate==null?'-':w.rate.toFixed(1)}</td><td class="num">${w.sop?fmt(w.sop):'-'}</td>${groupIndexCells(w.indices)}<td class="num">${fmt(w.daily)}</td><td class="num">${fmt(w.qty)}</td><td class="num">${fmtMillion(w.amount)}</td></tr>`).join('');
