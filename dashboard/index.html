@@ -1526,6 +1526,21 @@ function draw(){
 #tab-regression .rg-comp-table{border:1px solid #cbd5e1!important}
 @media(max-width:760px){#tab-regression .rg-summary-table tbody td.rg-num,#tab-regression .rg-comp-table tbody td.rg-num{padding-right:10px!important}}
 </style>
+<style>
+/* 경쟁유통 전치: 컬럼=쿠팡비·어뷰저비·직구비, 행=가격지수·차액·판매량지수.
+   라벨 10% + 컬럼 30%씩이라 경계(10/40/70%)가 위 표 구간 경계와 맞음 */
+#tab-regression .rg-comp-table thead th{text-align:center!important;background:#e2e8f0!important;color:#172033!important;font-size:14px!important;font-weight:800!important;padding:4px!important;border-bottom:1px solid #cbd5e1!important}
+#tab-regression .rg-comp-table thead th:first-child{border-left:4px solid #64748b!important}
+#tab-regression .rg-comp-table thead th:nth-child(n+2),#tab-regression .rg-comp-table tbody td:nth-child(n+2){border-left:2px solid #94a3b8!important}
+#tab-regression .rg-comp-table tbody tr:nth-child(even) td{background:#f8fafc!important}
+#tab-regression .rg-comp-table tbody td:first-child{text-align:center!important;font-weight:700;color:#334155;vertical-align:middle}
+#tab-regression .rg-comp-table tbody td{padding:3px 4px!important;vertical-align:middle}
+#tab-regression .rg-comp-segs{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:1px;align-items:baseline}
+#tab-regression .rg-comp-segs .rg-comp-seg-label{text-align:left;font-size:12px;color:#64748b;font-weight:600;white-space:nowrap;padding-left:6px}
+#tab-regression .rg-comp-segs .rg-comp-seg-value{text-align:right;padding-right:18px;font-size:15px;font-weight:700;color:#172033;font-variant-numeric:tabular-nums;white-space:nowrap}
+#tab-regression .rg-comp-table td.rg-comp-volume{text-align:right!important;padding-right:18px!important;font-size:15px;font-weight:700;color:#172033;font-variant-numeric:tabular-nums}
+@media(max-width:760px){#tab-regression .rg-comp-segs .rg-comp-seg-value,#tab-regression .rg-comp-table td.rg-comp-volume{padding-right:10px!important}}
+</style>
 <div id="tab-regression" hidden>
 <section class="panel">
 <h2 style="margin:0;font-size:22px">판매량·가격 분석</h2>
@@ -2193,16 +2208,18 @@ function draw(){
   {label:'미래 5~8주',amount:future58Amount,total:future58Total,vs:vsText(future58Total),weekly:future58.map(w=>[`W+${w.week}`,w.weekly,w.amount]),index:indexData(future58)}
  ];
  const segHead=x=>`<th class="rg-seg-head" colspan="3">${x.label}</th>`;
+ // Competitor table transposed: columns are channels, rows are metrics.
+ // Price index/gap keep the three segments stacked inside each cell with
+ // small segment labels; volume index exists for the past segment only.
+ const compSegCell=(gi,fn)=>'<td><div class="rg-comp-segs">'+segments.map(x=>`<span class="rg-comp-seg-label">${x.label}</span><span class="rg-comp-seg-value">${fn(x.index[gi])}</span>`).join('')+'</div></td>';
  $('rg-forecast-summary').innerHTML='<table class="rg-summary-table"><colgroup><col style="width:10%">'+'<col style="width:10%">'.repeat(9)+'</colgroup><thead><tr><th class="rg-corner" rowspan="2">'+model+'</th>'+segments.map(segHead).join('')+'</tr><tr>'+'<th class="rg-sub-head rg-seg-start">금액</th><th class="rg-sub-head">수량</th><th class="rg-sub-head">과거 4주 대비</th>'.repeat(3)+'</tr></thead><tbody>'+
   '<tr class="rg-s-main"><td>합계</td>'+segments.map(x=>`<td class="rg-num rg-seg-start"><span class="rg-s-amt">${fmtEok(x.amount)}억원</span></td><td class="rg-num"><span class="rg-s-qty">${fmtK(x.total)}천대</span></td><td class="rg-num rg-s-vs">${x.vs}</td>`).join('')+'</tr>'+
   '<tr class="rg-s-avg"><td>주평균</td>'+segments.map(x=>`<td class="rg-num rg-seg-start rg-s-side"><b>${fmtEok(x.amount==null?null:x.amount/4)}억원</b></td><td class="rg-num rg-s-side"><b>${fmtK(x.total/4)}천대</b></td><td class="rg-num rg-s-side">-</td>`).join('')+'</tr>'+
   '</tbody></table>'+
-  // Price index and gap follow the entered future SOP price, so they stay
-  // per segment; the volume index (past 4 weeks) is shown once.
-  '<table class="rg-summary-table rg-comp-table"><colgroup><col style="width:10%">'+'<col style="width:10%">'.repeat(9)+'</colgroup><thead><tr><th rowspan="2">경쟁유통</th>'+segments.map(x=>`<th class="rg-seg-head" colspan="3">${x.label}</th>`).join('')+'</tr><tr><th class="rg-sub-head rg-seg-start">가격지수</th><th class="rg-sub-head">차액(천원)</th><th class="rg-sub-head">판매량지수</th>'+'<th class="rg-sub-head rg-seg-start">가격지수</th><th class="rg-sub-head" colspan="2">차액(천원)</th>'.repeat(2)+'</tr></thead><tbody>'+
-  COMPETITOR_GROUPS.map((g,gi)=>{const c=segments[0].index[gi];return '<tr class="rg-s-comp"><td>'+g.label+'</td>'+
-   segments.map((x,si)=>{const v=x.index[gi];return `<td class="rg-num rg-seg-start rg-s-index"><b>${v.avg==null?'-':v.avg.toFixed(1)}</b></td><td class="rg-num rg-s-cell"${si?' colspan="2"':''}>${fmtDiff(v.avgDiff)}</td>`+(si?'':`<td class="rg-num rg-s-cell">${c.volume==null||!isFinite(c.volume)?'-':c.volume.toFixed(1)}</td>`)}).join('')+
-   '</tr>'}).join('')+
+  '<table class="rg-summary-table rg-comp-table"><colgroup><col style="width:10%">'+'<col style="width:30%">'.repeat(3)+'</colgroup><thead><tr><th>경쟁유통</th>'+COMPETITOR_GROUPS.map(g=>`<th>${g.label}</th>`).join('')+'</tr></thead><tbody>'+
+  '<tr class="rg-s-comp"><td>가격지수</td>'+COMPETITOR_GROUPS.map((g,gi)=>compSegCell(gi,v=>v.avg==null?'-':v.avg.toFixed(1))).join('')+'</tr>'+
+  '<tr class="rg-s-comp"><td>차액(천원)</td>'+COMPETITOR_GROUPS.map((g,gi)=>compSegCell(gi,v=>fmtDiff(v.avgDiff))).join('')+'</tr>'+
+  '<tr class="rg-s-comp"><td>판매량지수</td>'+COMPETITOR_GROUPS.map((g,gi)=>{const c=segments[0].index[gi];return `<td class="rg-comp-volume">${c.volume==null||!isFinite(c.volume)?'-':c.volume.toFixed(1)}</td>`}).join('')+'</tr>'+
   '</tbody></table>';
  renderWearableTotals();
   const pastRows=pastWeeks.map(w=>`<tr><td>W${w.week} (${w.label})</td><td>실적</td><td class="num">${w.rate==null?'-':w.rate.toFixed(1)}</td><td class="num">${w.sop?fmt(w.sop):'-'}</td>${groupIndexCells(w.indices)}<td class="num">${fmt(w.daily)}</td><td class="num">${fmt(w.qty)}</td><td class="num">${fmtMillion(w.amount)}</td></tr>`).join('');
