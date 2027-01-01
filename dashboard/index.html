@@ -1459,7 +1459,7 @@ const LIST_PRICES={'버즈4 프로':359000,'버즈4':259000,'버즈 온':299000,
 let scenarioKey='',scenarioEdited=false;
 let inputMode='discount',pendingRates=null,appliedRates=null,lastCurrentRate=0,lastListPrice=null,lastWeekStarts=[];
 const pendingByModel={},appliedByModel={};
-let PRICES=[],MODELS=[],KEY2NAME={},sales=[],imports=[],sample=true,salesText='',importsText='';
+let PRICES=[],MODELS=[],KEY2NAME={},sales=[],imports=[],sample=true,salesText='',importsText='',unitPricesText='';
 const $=id=>document.getElementById(id);
 const fmt=n=>n==null||!isFinite(n)?'-':Math.round(n).toLocaleString('ko-KR');
 const dstr=d=>d.toISOString().slice(0,10);
@@ -2029,22 +2029,42 @@ function draw(){
 }
 function makeSample(){
  const latest=PRICES.map(r=>String(r.observed_at).slice(0,10)).sort().at(-1)||'2027-01-01';
- const end=new Date(latest+'T00:00:00Z');const lines=[],ilines=[];
- MODELS.forEach((model,mi)=>{const isWatch=model.startsWith('워치');SELLERS.forEach((seller,si)=>{const sopBuds=['제이유디지탈','포디아이','엠디텍'].includes(seller),sopWatch=['쇼마젠시','DMAC','올인포케이'].includes(seller);if(isWatch&&sopBuds)return;if(!isWatch&&sopWatch)return;const series=priceSeries(model,seller);if(!series.length)return;const base=series.at(-1).price;for(let i=44;i>=0;i--){const d=new Date(end);d.setUTCDate(d.getUTCDate()-i);const ds=dstr(d),price=priceOn(series,ds);if(!price)continue;const dow=d.getUTCDay(),weekend=(dow===0||dow===6)?1.25:1;const qty=Math.max(1,Math.round((60+((mi*17+si*13)%50))*weekend*(base/price)**1.4*(1+0.08*Math.sin(i/5+si))));const unitPrice=(i===44||d.getUTCDay()===1)?Math.round(base*0.92/100)*100:'';lines.push(`${ds},${model},${seller},${qty},${unitPrice}`)}});
+ const end=new Date(latest+'T00:00:00Z');const lines=[],ilines=[],ulines=[];
+ MODELS.forEach((model,mi)=>{const isWatch=model.startsWith('워치');SELLERS.forEach((seller,si)=>{const sopBuds=['제이유디지탈','포디아이','엠디텍'].includes(seller),sopWatch=['쇼마젠시','DMAC','올인포케이'].includes(seller);if(isWatch&&sopBuds)return;if(!isWatch&&sopWatch)return;const series=priceSeries(model,seller);if(!series.length)return;const base=series.at(-1).price;for(let i=44;i>=0;i--){const d=new Date(end);d.setUTCDate(d.getUTCDate()-i);const ds=dstr(d),price=priceOn(series,ds);if(!price)continue;const dow=d.getUTCDay(),weekend=(dow===0||dow===6)?1.25:1;const qty=Math.max(1,Math.round((60+((mi*17+si*13)%50))*weekend*(base/price)**1.4*(1+0.08*Math.sin(i/5+si))));if(i===44||d.getUTCDay()===1)ulines.push(`${dstr(mondayOf(ds))},${model},${seller},${Math.round(base*0.92/100)*100}`);lines.push(`${ds},${model},${seller},${qty}`)}});
  for(let w=5;w>=0;w--){const d=new Date(end);d.setUTCDate(d.getUTCDate()-w*7-6);ilines.push(`${dstr(d)},${model},${300+((mi*97+w*53)%400)}`)}});
- salesText=lines.join('\n');importsText=ilines.join('\n');sample=true;apply();
+ salesText=lines.join('\n');importsText=ilines.join('\n');unitPricesText=ulines.join('\n');sample=true;apply();
 }
 function apply(){
- sales=parseRows(salesText,4).map(r=>({date:r[0],model:KEY2NAME[r[1]]||r[1],seller:r[2],qty:+String(r[3]).replace(/,/g,''),
-  unitPrice:r[4]!=null&&String(r[4]).trim()!==''?+String(r[4]).replace(/,/g,''):null})).filter(r=>r.date&&r.model&&SELLERS.includes(r.seller)&&isFinite(r.qty));
- // unit_price may change weekly; a blank cell carries the previous unit
- // price for the same model+seller forward (by date). Rows before the
- // first known unit price keep null and are excluded from amount.
+ const salesByKey={};
+ parseRows(salesText,4).map(r=>({date:r[0],model:KEY2NAME[r[1]]||r[1],seller:r[2],qty:+String(r[3]).replace(/,/g,''),
+  unitPrice:r[4]!=null&&String(r[4]).trim()!==''?+String(r[4]).replace(/,/g,''):null})).filter(r=>r.date&&r.model&&SELLERS.includes(r.seller)&&isFinite(r.qty))
+  .forEach(r=>{salesByKey[r.date+'|'+r.model+'|'+r.seller]=r});
+ sales=Object.values(salesByKey);
+ // Unit prices live in data/unit_prices.csv (week_start,model,seller,
+ // unit_price), one row per week at most. A sales row uses its week's unit
+ // price, or the most recent earlier week's if that week has none. A legacy
+ // unit_price column in sales.csv still works and takes precedence, with
+ // blank cells carrying the previous value forward. Rows with no known unit
+ // price keep null and are excluded from amount.
+ const unitByKey={};
+ parseRows(unitPricesText||'',4).forEach(r=>{
+  const model=KEY2NAME[r[1]]||r[1],price=+String(r[3]).replace(/,/g,'');
+  if(!r[0]||!SELLERS.includes(r[2])||!(price>0))return;
+  const k=model+'|'+r[2];
+  (unitByKey[k]=unitByKey[k]||[]).push({week:dstr(mondayOf(r[0])),price});
+ });
+ Object.values(unitByKey).forEach(a=>a.sort((x,y)=>x.week.localeCompare(y.week)));
+ const unitPriceOn=(model,seller,date)=>{
+  const a=unitByKey[model+'|'+seller];if(!a||!a.length)return null;
+  const wk=dstr(mondayOf(date));let lo=0,hi=a.length-1,ans=null;
+  while(lo<=hi){const mid=(lo+hi)>>1;if(a[mid].week<=wk){ans=a[mid].price;lo=mid+1}else hi=mid-1}
+  return ans;
+ };
  const lastUnitPrice={};
  [...sales].sort((a,b)=>a.date.localeCompare(b.date)).forEach(r=>{
   const k=r.model+'|'+r.seller;
   if(r.unitPrice>0)lastUnitPrice[k]=r.unitPrice;
-  else r.unitPrice=lastUnitPrice[k]||null;
+  else r.unitPrice=lastUnitPrice[k]||unitPriceOn(r.model,r.seller,r.date);
  });
  imports=parseRows(importsText,3).map(r=>({date:r[0],model:KEY2NAME[r[1]]||r[1],qty:+String(r[2]).replace(/,/g,'')})).filter(r=>r.date&&r.model&&isFinite(r.qty));
  $('rg-sample-note').hidden=!sample;draw();
@@ -2103,11 +2123,19 @@ fetch('../data/combined.json?v='+Date.now()).then(r=>r.json()).then(async d=>{PR
  // Show a chart immediately (sample) so switching models before the CSV
  // finishes loading never leaves a blank chart; loaded data replaces it.
  makeSample();
- const [salesCsv,importsCsv]=await Promise.all([loadCsv('../data/sales.csv'),loadCsv('../data/imports_weekly.csv')]);
- if(salesCsv&&parseRows(salesCsv,4).length){
-  salesText=salesCsv;
+ // Single sales.csv is the default (3 years x 15 models x 8 sellers is only
+ // ~130k rows). Optional per-year files data/sales_YYYY.csv are merged in
+ // when present, so the file can be split by year if it ever gets unwieldy;
+ // duplicate date+model+seller rows keep the last copy.
+ const thisYear=new Date().getFullYear();
+ const yearPaths=[0,1,2,3].map(i=>`../data/sales_${thisYear-i}.csv`);
+ const [salesCsv,importsCsv,unitCsv,...yearCsvs]=await Promise.all([loadCsv('../data/sales.csv'),loadCsv('../data/imports_weekly.csv'),loadCsv('../data/unit_prices.csv'),...yearPaths.map(p=>loadCsv(p))]);
+ const mergedSales=[salesCsv,...yearCsvs].filter(Boolean).join('\n');
+ if(mergedSales&&parseRows(mergedSales,4).length){
+  salesText=mergedSales;
   if(importsCsv)importsText=importsCsv;
-  sample=/^\s*#\s*sample/im.test(salesCsv);
+  unitPricesText=unitCsv||'';
+  sample=/^\s*#\s*sample/im.test(mergedSales);
   apply();
  }else makeSample();
 }).catch(()=>{$('rg-status').textContent='';});
