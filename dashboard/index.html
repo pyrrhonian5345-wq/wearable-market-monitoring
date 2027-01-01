@@ -1431,7 +1431,7 @@ fetch("../data/combined.json?v="+Date.now()).then(r=>r.json()).then(d=>{
  if(mSel)mSel.addEventListener('change',()=>{if(gSel.value==='SOP'){const m=mSel.value;const prefer=m.startsWith('워치')?'DMAC':'포디아이';fillSellers(prefer);}draw();});
 });
 </script>
-<style>#rg-forecast-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.rg-weekly-list{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:10px;font-size:15px}.rg-weekly-list span{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}@media(max-width:800px){#rg-forecast-summary{grid-template-columns:1fr}}#rg-future-table table{width:100%;table-layout:fixed}#rg-future-table th:first-child,#rg-future-table td:first-child{width:150px}#rg-future-table td{padding:2px!important}#rg-future-table input.rg-future-value{width:100%!important;height:42px;box-sizing:border-box;font-size:17px;text-align:right;padding:4px 8px;border:1px solid #cbd5e1;border-radius:4px}#rg-future-table th{font-size:15px;padding:6px 2px}</style>
+<style>#rg-forecast-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.rg-weekly-list{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:10px;font-size:15px}.rg-weekly-list span{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}.rg-weekly-avg{margin-top:6px;font-size:16px}.rg-index-line{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;padding-top:8px;border-top:1px solid #e2e8f0;font-size:14px;color:#475569}@media(max-width:800px){#rg-forecast-summary{grid-template-columns:1fr}}#rg-future-table table{width:100%;table-layout:fixed}#rg-future-table th:first-child,#rg-future-table td:first-child{width:150px}#rg-future-table td{padding:2px!important}#rg-future-table input.rg-future-value{width:100%!important;height:42px;box-sizing:border-box;font-size:17px;text-align:right;padding:4px 8px;border:1px solid #cbd5e1;border-radius:4px}#rg-future-table th{font-size:15px;padding:6px 2px}</style>
 <div id="tab-regression" hidden>
 <section class="panel">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:#fff;padding:8px 0;z-index:5">
@@ -1853,10 +1853,11 @@ function draw(){
  const future14=weeks.slice(0,4),future58=weeks.slice(4,8);
  const future14Total=future14.reduce((a,w)=>a+w.weekly,0),future58Total=future58.reduce((a,w)=>a+w.weekly,0);
  const weeklyList=items=>`<div class="rg-weekly-list">${items.map(x=>`<span><b>${x[0]}</b><span>${fmt(x[1])}개</span></span>`).join('')}</div>`;
+ const avgIndexLine=arr=>'<div class="rg-index-line">'+COMPETITOR_GROUPS.map(g=>{const vals=arr.map(w=>w.indices&&w.indices[g.key]).filter(v=>v!=null&&isFinite(v));const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;return `<span>${g.label} <b>${avg==null?'-':avg.toFixed(1)}</b></span>`}).join('')+'</div>';
  $('rg-forecast-summary').innerHTML=[
-    ['과거 4주 · W-4~W-1',fmt(pastTotal)+'개',weeklyList(pastWeeks.map(w=>[`W${w.week}`,w.qty]))],
-    ['미래 1~4주 · W+1~W+4',fmt(future14Total)+'개',weeklyList(future14.map(w=>[`W+${w.week}`,w.weekly]))],
-    ['미래 5~8주 · W+5~W+8',fmt(future58Total)+'개',weeklyList(future58.map(w=>[`W+${w.week}`,w.weekly]))]
+    ['과거 4주 · W-4~W-1',fmt(pastTotal)+'개',`<div class="rg-weekly-avg">주평균 <b>${fmt(pastTotal/4)}개</b></div>`+weeklyList(pastWeeks.map(w=>[`W${w.week}`,w.qty]))+avgIndexLine(pastWeeks)],
+    ['미래 1~4주 · W+1~W+4',fmt(future14Total)+'개',`<div class="rg-weekly-avg">주평균 <b>${fmt(future14Total/4)}개</b></div>`+weeklyList(future14.map(w=>[`W+${w.week}`,w.weekly]))+avgIndexLine(future14)],
+    ['미래 5~8주 · W+5~W+8',fmt(future58Total)+'개',`<div class="rg-weekly-avg">주평균 <b>${fmt(future58Total/4)}개</b></div>`+weeklyList(future58.map(w=>[`W+${w.week}`,w.weekly]))+avgIndexLine(future58)]
   ].map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="metric">${x[1]}</div>${x[2]}</div>`).join('');
   const pastRows=pastWeeks.map(w=>`<tr><td>W${w.week} (${w.label})</td><td>실적</td><td class="num">${w.rate==null?'-':w.rate.toFixed(1)+'%'}</td><td class="num">${w.sop?fmt(w.sop)+'원':'-'}</td>${groupIndexCells(w.indices)}<td class="num">${fmt(w.daily)}개</td><td class="num">${fmt(w.qty)}개</td></tr>`).join('');
   $('rg-forecast-table').innerHTML='<table><thead><tr><th>주차</th><th>구분</th><th class="num">SOP 할인율</th><th class="num">SOP 가격</th><th class="num">쿠팡비</th><th class="num">비인증점비</th><th class="num">직구비</th><th class="num">닷컴비</th><th class="num">일판매량</th><th class="num">주판매량</th></tr></thead><tbody>'+
