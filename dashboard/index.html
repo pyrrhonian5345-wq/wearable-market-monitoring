@@ -1916,8 +1916,8 @@ function renderWearableTotals(){
  ];
  const fmtEok=v=>v==null||!isFinite(v)?'-':(v/100000000).toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
  const fmtK=v=>v==null||!isFinite(v)?'-':(v/1000).toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
- const cell=v=>`<td><span class="rg-w-amt">${fmtEok(v.amount)}</span> <span class="rg-w-qty">${fmtK(v.qty)}</span></td>`;
- box.innerHTML='<div style="display:flex;align-items:baseline;justify-content:space-between"><span class="rg-w-title">웨어러블</span><span class="rg-w-unit">단위: 억원 / 천대</span></div><table><thead><tr><th></th><th>과거 4주 · W-4~W-1</th><th>미래 1~4주 · W+1~W+4</th><th>미래 5~8주 · W+5~W+8</th></tr></thead><tbody>'+
+ const cell=v=>`<td><span class="rg-w-amt">${fmtEok(v.amount)}억원</span> <span class="rg-w-qty">${fmtK(v.qty)}천대</span></td>`;
+ box.innerHTML='<div style="display:flex;align-items:baseline;justify-content:space-between"><span class="rg-w-title">웨어러블</span></div><table><thead><tr><th></th><th>과거 4주 · W-4~W-1</th><th>미래 1~4주 · W+1~W+4</th><th>미래 5~8주 · W+5~W+8</th></tr></thead><tbody>'+
   rowsData.map(([label,vals],i)=>`<tr${i===0?' class="rg-w-total"':''}><td>${label}</td>${vals.map(cell).join('')}</tr>`).join('')+
   '</tbody></table>';
 }
@@ -2043,9 +2043,9 @@ function draw(){
  const pastAmount=sumAmount(pastWeeks),future14Amount=sumAmount(future14),future58Amount=sumAmount(future58);
  const fmtK=v=>v==null||!isFinite(v)?'-':(v/1000).toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
  const fmtEok=v=>v==null||!isFinite(v)?'-':(v/100000000).toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
- const mainLine=(amt,total)=>`${fmtEok(amt)} <span class="rg-main-qty">수량 <b>${fmtK(total)}</b></span>`;
- const sideLine=(amt,total,vs)=>`주평균 <b>${fmtEok(amt==null?null:amt/4)}</b> · <b>${fmtK(total/4)}</b>${vs||''}`;
- const weeklyList=items=>`<div class="rg-weekly-list">${items.map(x=>`<span><b>${x[0]}</b><span>${fmtK(x[1])}</span></span>`).join('')}</div>`;
+ const mainLine=(amt,total)=>`${fmtEok(amt)}억원 <span class="rg-main-qty">수량 <b>${fmtK(total)}천대</b></span>`;
+ const sideLine=(amt,total,vs)=>`주평균 <b>${fmtEok(amt==null?null:amt/4)}억원</b> · <b>${fmtK(total/4)}천대</b>${vs||''}`;
+ const weeklyList=items=>`<div class="rg-weekly-list">${items.map(x=>`<span><b>${x[0]}</b><span>${fmtK(x[1])}천대</span></span>`).join('')}</div>`;
  const fmtDiff=v=>v==null||!isFinite(v)?'-':(v<0?'△':'')+Math.abs(v/1000).toFixed(1);
  // Volume index = channel quantity / SOP quantity x 100 for the segment.
  // Unauthorized sellers have no known quantity, so theirs is always '-'.
@@ -2063,9 +2063,9 @@ function draw(){
  })();
  const avgIndexLine=(arr,volumeIndices)=>{const cells=COMPETITOR_GROUPS.map(g=>{const vals=arr.map(w=>w.indices&&w.indices[g.key]).filter(v=>v!=null&&isFinite(v));const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;const diffs=arr.map(w=>{const gp=w.groupPrices&&w.groupPrices[g.key];const price=gp&&typeof gp==='object'?gp.price:gp;return w.sop&&price?w.sop-price:null}).filter(v=>v!=null&&isFinite(v));const avgDiff=diffs.length?diffs.reduce((a,b)=>a+b,0)/diffs.length:null;const volume=g.key==='unauthorized'?null:(volumeIndices?volumeIndices[g.key]:null);return{label:g.label,avg,avgDiff,volume}});return '<div class="rg-index-line"><table class="rg-index-table"><colgroup><col style="width:16%"><col style="width:21%"><col style="width:21%"><col style="width:21%"><col style="width:21%"></colgroup><tbody><tr><td></td>'+cells.map(c=>`<td class="rg-index-label">${c.label}</td>`).join('')+'</tr><tr><td class="rg-index-rowlabel">가격지수</td>'+cells.map(c=>`<td class="rg-index-value">${c.avg==null?'-':c.avg.toFixed(1)}</td>`).join('')+'</tr><tr><td class="rg-index-rowlabel">차액(천원)</td>'+cells.map(c=>`<td class="rg-index-diff">${fmtDiff(c.avgDiff)}</td>`).join('')+'</tr><tr><td class="rg-index-rowlabel">판매량지수</td>'+cells.map(c=>`<td class="rg-index-volume">${c.volume==null||!isFinite(c.volume)?'-':c.volume.toFixed(1)}</td>`).join('')+'</tr></tbody></table></div>'};
  $('rg-forecast-summary').innerHTML=[
-    ['과거 4주 · W-4~W-1 · 단위 억원 / 천대',mainLine(pastAmount,pastTotal),sideLine(pastAmount,pastTotal),weeklyList(pastWeeks.map(w=>[`W${w.week}`,w.qty]))+avgIndexLine(pastWeeks,volumeIndicesPast)],
-    ['미래 1~4주 · W+1~W+4 · 단위 억원 / 천대',mainLine(future14Amount,future14Total),sideLine(future14Amount,future14Total,` 과거 4주 대비 ${pastTotal?((v=>v<0?'△'+Math.abs(v).toFixed(1)+'%':v.toFixed(1)+'%')((future14Total/pastTotal-1)*100)):'-'}`),weeklyList(future14.map(w=>[`W+${w.week}`,w.weekly]))+avgIndexLine(future14)],
-    ['미래 5~8주 · W+5~W+8 · 단위 억원 / 천대',mainLine(future58Amount,future58Total),sideLine(future58Amount,future58Total,` 과거 4주 대비 ${pastTotal?((v=>v<0?'△'+Math.abs(v).toFixed(1)+'%':v.toFixed(1)+'%')((future58Total/pastTotal-1)*100)):'-'}`),weeklyList(future58.map(w=>[`W+${w.week}`,w.weekly]))+avgIndexLine(future58)]
+    ['과거 4주 · W-4~W-1',mainLine(pastAmount,pastTotal),sideLine(pastAmount,pastTotal),weeklyList(pastWeeks.map(w=>[`W${w.week}`,w.qty]))+avgIndexLine(pastWeeks,volumeIndicesPast)],
+    ['미래 1~4주 · W+1~W+4',mainLine(future14Amount,future14Total),sideLine(future14Amount,future14Total,` 과거 4주 대비 ${pastTotal?((v=>v<0?'△'+Math.abs(v).toFixed(1)+'%':v.toFixed(1)+'%')((future14Total/pastTotal-1)*100)):'-'}`),weeklyList(future14.map(w=>[`W+${w.week}`,w.weekly]))+avgIndexLine(future14)],
+    ['미래 5~8주 · W+5~W+8',mainLine(future58Amount,future58Total),sideLine(future58Amount,future58Total,` 과거 4주 대비 ${pastTotal?((v=>v<0?'△'+Math.abs(v).toFixed(1)+'%':v.toFixed(1)+'%')((future58Total/pastTotal-1)*100)):'-'}`),weeklyList(future58.map(w=>[`W+${w.week}`,w.weekly]))+avgIndexLine(future58)]
   ].map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="rg-card-head"><div class="metric">${x[1]}</div><div class="rg-card-side">${x[2]}</div></div>${x[3]}</div>`).join('');
  renderWearableTotals();
   const pastRows=pastWeeks.map(w=>`<tr><td>W${w.week} (${w.label})</td><td>실적</td><td class="num">${w.rate==null?'-':w.rate.toFixed(1)}</td><td class="num">${w.sop?fmt(w.sop):'-'}</td>${groupIndexCells(w.indices)}<td class="num">${fmt(w.daily)}</td><td class="num">${fmt(w.qty)}</td><td class="num">${fmtMillion(w.amount)}</td></tr>`).join('');
