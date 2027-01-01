@@ -1587,6 +1587,16 @@ function draw(){
 #tab-regression .rg-comp-table tbody td.rg-num{text-align:right!important;padding-right:14px!important;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:760px){#tab-regression .rg-comp-table tbody td.rg-num{padding-right:8px!important;font-size:13px}}
 </style>
+<style>
+/* 최종 통일: 구간 경계만 2px, 나머지 1px 연한 실선, 헤더 같은 회색, 데이터 같은 흰색 */
+#tab-regression table{border:1px solid #cbd5e1!important;border-collapse:collapse!important}
+#tab-regression table th,#tab-regression table td{border:1px solid #cbd5e1!important;border-style:solid!important}
+#tab-regression table thead th{background:#e2e8f0!important;color:#172033!important;text-align:center!important;vertical-align:middle!important}
+#tab-regression table tbody td{background:#ffffff!important}
+#tab-regression table tbody tr.rg-w-total td,#tab-regression table tbody tr.rg-s-section td{background:#f1f5f9!important}
+#tab-regression table th.rg-seg-head,#tab-regression table th.rg-seg-start,#tab-regression table td.rg-seg-start,#tab-regression table td.rg-w-col-amt,#tab-regression table th.rg-future-first,#tab-regression table td.rg-future-first{border-left:2px solid #94a3b8!important}
+#tab-regression table td.rg-w-total-label,#tab-regression table td.rg-w-group-label{border-right:2px solid #94a3b8!important}
+</style>
 <div id="tab-regression" hidden>
 <section class="panel">
 <h2 style="margin:0;font-size:22px">판매량·가격 분석</h2>
