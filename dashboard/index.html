@@ -2097,13 +2097,15 @@ function draw(){
    const prevPrevAgg=monthAgg(prevPrev.y,prevPrev.m);
    const pct=(v,base)=>base>0&&v!=null?((v/base-1)*100):null;
    const fmtPct=v=>v==null||!isFinite(v)?'-':(v<0?'△'+Math.abs(v).toFixed(1)+'%':v.toFixed(1)+'%');
+   const cmp=(agg,baseQty,baseAmount)=>({qty:baseQty>0?pct(agg.qty,baseQty):null,
+    amount:agg.amount!=null&&baseAmount>0?pct(agg.amount,baseAmount):null});
    const yoy=(agg)=>{
     const ly=monthAgg(agg.y-1,agg.m);
     // Only compare when last year's month is essentially complete.
-    return ly.actualDays>=ly.dim-2?pct(agg.qty,ly.actualQty):null;
+    return ly.actualDays>=ly.dim-2?cmp(agg,ly.actualQty,ly.actualAmount):{qty:null,amount:null};
    };
    const monthLabel=a=>`${a.y}년 ${a.m+1}월`;
-   const row=(label,kind,agg,mom,yoyVal,strong)=>`<tr${strong?' style="background:#f1f5f9"':''}><td>${strong?`<strong>${label}</strong>`:label}</td><td>${kind}</td><td class="num">${agg.qty>0?fmt(agg.qty):'-'}</td><td class="num">${fmtMillion(agg.amount)}</td><td class="num">${fmtPct(mom)}</td><td class="num">${fmtPct(yoyVal)}</td></tr>`;
+   const row=(label,kind,agg,mom,yoyVal,strong)=>`<tr${strong?' style="background:#f1f5f9"':''}><td>${strong?`<strong>${label}</strong>`:label}</td><td>${kind}</td><td class="num">${agg.qty>0?fmt(agg.qty):'-'}</td><td class="num">${fmtMillion(agg.amount)}</td><td class="num">${fmtPct(mom.qty)}</td><td class="num">${fmtPct(mom.amount)}</td><td class="num">${fmtPct(yoyVal.qty)}</td><td class="num">${fmtPct(yoyVal.amount)}</td></tr>`;
    // Annual cumulative: Jan 1..today actual + forecast dates in this year.
    const yearStart=`${cy}-01-01`,yearEnd=`${cy}-12-31`;
    const ytdRows=frows.filter(r=>r.date>=yearStart&&r.date<=todayDs);
@@ -2117,13 +2119,14 @@ function draw(){
    const lyStart=`${cy-1}-01-01`,lyEnd=`${cy-1}${horizonEnd.slice(4)}`;
    const lyRows=frows.filter(r=>r.date>=lyStart&&r.date<=lyEnd);
    const lyPeriodDays=Math.round((new Date(horizonEnd+'T00:00:00Z')-new Date(yearStart+'T00:00:00Z'))/86400000)+1;
-   const annualYoy=lyRows.length>=lyPeriodDays*0.9?pct(annualAgg.qty,lyRows.reduce((a,r)=>a+r.qty,0)):null;
+   const lyAmount=lyRows.some(r=>r.amount!=null)?lyRows.reduce((a,r)=>a+(r.amount||0),0):null;
+   const annualYoy=lyRows.length>=lyPeriodDays*0.9?cmp(annualAgg,lyRows.reduce((a,r)=>a+r.qty,0),lyAmount):{qty:null,amount:null};
    const horizonMonth=+horizonEnd.slice(5,7);
-   $('rg-monthly-table').innerHTML='<table><thead><tr><th>월</th><th>구분</th><th class="num">수량(개)</th><th class="num">금액(백만원)</th><th class="num">전월 대비</th><th class="num">전년 동월 대비</th></tr></thead><tbody>'+
-    row(monthLabel(prevAgg),prevAgg.forecastQty>0?'실적+예상':'실적',prevAgg,prevPrevAgg.actualDays>=prevPrevAgg.dim-2?pct(prevAgg.qty,prevPrevAgg.actualQty):null,yoy(prevAgg))+
-    row(monthLabel(curAgg),'실적+예상',curAgg,prevAgg.qty>0?pct(curAgg.qty,prevAgg.qty):null,yoy(curAgg))+
-    row(monthLabel(nextAgg),'예상',nextAgg,curAgg.qty>0?pct(nextAgg.qty,curAgg.qty):null,yoy(nextAgg))+
-    row(`${cy}년 누적`,`실적+예상 · ${horizonMonth}월까지`,annualAgg,null,annualYoy,true)+
+   $('rg-monthly-table').innerHTML='<table><thead><tr><th rowspan="2">월</th><th rowspan="2">구분</th><th class="num" rowspan="2">수량(개)</th><th class="num" rowspan="2">금액(백만원)</th><th class="num" colspan="2">전월 대비</th><th class="num" colspan="2">전년 동월 대비</th></tr><tr><th class="num">수량</th><th class="num">금액</th><th class="num">수량</th><th class="num">금액</th></tr></thead><tbody>'+
+    row(monthLabel(prevAgg),prevAgg.forecastQty>0?'실적+예상':'실적',prevAgg,prevPrevAgg.actualDays>=prevPrevAgg.dim-2?cmp(prevAgg,prevPrevAgg.actualQty,prevPrevAgg.actualAmount):{qty:null,amount:null},yoy(prevAgg))+
+    row(monthLabel(curAgg),'실적+예상',curAgg,cmp(curAgg,prevAgg.qty,prevAgg.amount),yoy(curAgg))+
+    row(monthLabel(nextAgg),'예상',nextAgg,cmp(nextAgg,curAgg.qty,curAgg.amount),yoy(nextAgg))+
+    row(`${cy}년 누적`,`실적+예상 · ${horizonMonth}월까지`,annualAgg,{qty:null,amount:null},annualYoy,true)+
     '</tbody></table>';
   })();
   const svg=$('rg-forecast'),W=Math.max(700,Math.round(svg.clientWidth||900)),H=430,L=80,R=70,T=30,B=55;
