@@ -1492,6 +1492,14 @@ function draw(){
  .rg-weekly-list{font-size:12px}
  .rg-summary-table th:first-child,.rg-summary-table td:first-child,.rg-wearable th:first-child,.rg-wearable td:first-child{font-size:12.5px}
 }
+/* 숫자 우측 정렬: 자릿수 달라도 끝자리 맞춤, 우측 여백으로 가독성 확보 */
+#tab-regression .rg-summary-table tbody td:not(:first-child),#tab-regression .rg-wearable tbody td:not(:first-child),#tab-regression .rg-comp-table tbody td:not(:first-child){text-align:right!important;padding-right:18px!important;font-variant-numeric:tabular-nums}
+#tab-regression .rg-summary-table tbody td:first-child,#tab-regression .rg-wearable tbody td:first-child,#tab-regression .rg-comp-table tbody td:first-child{text-align:left!important}
+#tab-regression .rg-summary-table thead th,#tab-regression .rg-wearable thead th,#tab-regression .rg-comp-table thead th{text-align:center!important}
+#tab-regression .rg-summary-table thead th:first-child,#tab-regression .rg-wearable thead th:first-child,#tab-regression .rg-comp-table thead th:first-child{text-align:left!important}
+#tab-regression #rg-forecast-table td.num,#tab-regression #rg-monthly-table td.num{text-align:right!important;padding-right:18px!important;font-variant-numeric:tabular-nums}
+#tab-regression #rg-forecast-table thead th,#tab-regression #rg-monthly-table thead th{text-align:center!important}
+@media(max-width:760px){#tab-regression .rg-summary-table tbody td:not(:first-child),#tab-regression .rg-wearable tbody td:not(:first-child),#tab-regression .rg-comp-table tbody td:not(:first-child),#tab-regression #rg-forecast-table td.num,#tab-regression #rg-monthly-table td.num{padding-right:10px!important}}
 </style>
 <div id="tab-regression" hidden>
 <section class="panel">
