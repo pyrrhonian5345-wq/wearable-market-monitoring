@@ -1918,7 +1918,23 @@ function apply(){
  $('rg-sample-note').hidden=!sample;draw();
 }
 document.querySelectorAll('#masterTabs button').forEach(b=>b.addEventListener('click',()=>{$('tab-regression').hidden=b.dataset.tab!=='regression';if(b.dataset.tab==='regression')draw()}));
-$('rg-model').onchange=draw;
+$('rg-model').onchange=()=>{
+ const m=$('rg-model').value;
+ // Switching model acts like pressing 예측 for that model: apply its stored
+ // inputs (or the current-price default if never edited) and redraw at once.
+ // Other models' pending/applied inputs are kept untouched, so returning to
+ // a previously edited model restores its values in both table and chart.
+ ensureModelRates(m);
+ appliedByModel[m]=[...pendingByModel[m]];
+ appliedRates=appliedByModel[m];
+ pendingRates=pendingByModel[m];
+ scenarioEdited=false;
+ draw();
+ const st=$('rg-predict-status');
+ if(st)st.textContent='';
+ const ps=$('rg-paste-status');
+ if(ps)ps.textContent='';
+};
 document.querySelectorAll('input[name="rg-input-mode"]').forEach(r=>r.addEventListener('change',()=>{
  inputMode=r.value;
  renderFutureInputs();
