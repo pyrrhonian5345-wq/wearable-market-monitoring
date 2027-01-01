@@ -1461,7 +1461,7 @@ function draw(){
 .rg-summary-table .rg-s-cell{font-size:14px;color:#334155;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rg-summary-table .rg-s-week{font-size:13px;color:#64748b;font-weight:700;white-space:nowrap}
 .rg-summary-table .rg-s-index b{font-size:15px}
-/* 영역 구분: 합계·주평균 / 주차별 / 경쟁유통 */
+/* 영역 구분: 합계·주평균 / 경쟁유통 */
 .rg-summary-table{border:1px solid #cbd5e1!important;border-radius:6px}
 .rg-summary-table td:nth-child(2),.rg-summary-table td:nth-child(5),.rg-summary-table td:nth-child(8),.rg-summary-table th:nth-child(2){border-left:1px solid #e2e8f0!important}
 .rg-summary-table tr.rg-s-main td{background:#eff6ff!important;padding-top:5px!important}
@@ -1969,8 +1969,8 @@ function renderWearableTotals(){
  const fmtEok=v=>v==null||!isFinite(v)?'-':(v/100000000).toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
  const fmtK=v=>v==null||!isFinite(v)?'-':(v/1000).toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
  const cell=v=>`<td><span class="rg-w-amt">${fmtEok(v.amount)}억원</span></td><td><span class="rg-w-qty">${fmtK(v.qty)}천대</span></td>`;
- const segHead=(a,b)=>`<th class="rg-seg-head" colspan="2">${a}<span>${b}</span></th>`;
- box.innerHTML='<table><colgroup><col style="width:10%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"></colgroup><thead><tr><th class="rg-corner" rowspan="2">웨어러블</th>'+segHead('과거 4주','W-4~W-1')+segHead('미래 1~4주','W+1~W+4')+segHead('미래 5~8주','W+5~W+8')+'</tr><tr>'+'<th class="rg-sub-head">금액</th><th class="rg-sub-head">수량</th>'.repeat(3)+'</tr></thead><tbody>'+
+ const segHead=a=>`<th class="rg-seg-head" colspan="2">${a}</th>`;
+ box.innerHTML='<table><colgroup><col style="width:10%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"></colgroup><thead><tr><th class="rg-corner" rowspan="2">웨어러블</th>'+segHead('과거 4주')+segHead('미래 1~4주')+segHead('미래 5~8주')+'</tr><tr>'+'<th class="rg-sub-head">금액</th><th class="rg-sub-head">수량</th>'.repeat(3)+'</tr></thead><tbody>'+
   rowsData.map(([label,vals],i)=>`<tr${i===0?' class="rg-w-total"':''}><td>${label}</td>${vals.map(cell).join('')}</tr>`).join('')+
   '</tbody></table>';
 }
@@ -2117,17 +2117,15 @@ function draw(){
  const indexData=(arr,volumeIndices)=>COMPETITOR_GROUPS.map(g=>{const vals=arr.map(w=>w.indices&&w.indices[g.key]).filter(v=>v!=null&&isFinite(v));const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;const diffs=arr.map(w=>{const gp=w.groupPrices&&w.groupPrices[g.key];const price=gp&&typeof gp==='object'?gp.price:gp;return w.sop&&price?w.sop-price:null}).filter(v=>v!=null&&isFinite(v));const avgDiff=diffs.length?diffs.reduce((a,b)=>a+b,0)/diffs.length:null;const volume=g.key==='unauthorized'?null:(volumeIndices?volumeIndices[g.key]:null);return{label:g.label,avg,avgDiff,volume}});
  const vsText=total=>pastTotal?((v=>v<0?'△'+Math.abs(v).toFixed(1)+'%':v.toFixed(1)+'%')((total/pastTotal-1)*100)):'-';
  const segments=[
-  {label:'과거 4주 · W-4~W-1',amount:pastAmount,total:pastTotal,vs:'-',weekly:pastWeeks.map(w=>[`W${w.week}`,w.qty,w.amount]),index:indexData(pastWeeks,volumeIndicesPast)},
-  {label:'미래 1~4주 · W+1~W+4',amount:future14Amount,total:future14Total,vs:vsText(future14Total),weekly:future14.map(w=>[`W+${w.week}`,w.weekly,w.amount]),index:indexData(future14)},
-  {label:'미래 5~8주 · W+5~W+8',amount:future58Amount,total:future58Total,vs:vsText(future58Total),weekly:future58.map(w=>[`W+${w.week}`,w.weekly,w.amount]),index:indexData(future58)}
+  {label:'과거 4주',amount:pastAmount,total:pastTotal,vs:'-',weekly:pastWeeks.map(w=>[`W${w.week}`,w.qty,w.amount]),index:indexData(pastWeeks,volumeIndicesPast)},
+  {label:'미래 1~4주',amount:future14Amount,total:future14Total,vs:vsText(future14Total),weekly:future14.map(w=>[`W+${w.week}`,w.weekly,w.amount]),index:indexData(future14)},
+  {label:'미래 5~8주',amount:future58Amount,total:future58Total,vs:vsText(future58Total),weekly:future58.map(w=>[`W+${w.week}`,w.weekly,w.amount]),index:indexData(future58)}
  ];
- const segHead=x=>{const[a,b]=x.label.split(' · ');return `<th class="rg-seg-head" colspan="3">${a}<span>${b}</span></th>`};
+ const segHead=x=>`<th class="rg-seg-head" colspan="3">${x.label}</th>`;
  const sectionRow=(label,subs,cls)=>'<tr class="rg-s-section'+(cls?' '+cls:'')+'"><td>'+label+'</td>'+('<td class="rg-s-sub">'+subs[0]+'</td><td class="rg-s-sub">'+subs[1]+'</td><td class="rg-s-sub">'+subs[2]+'</td>').repeat(3)+'</tr>';
  $('rg-forecast-summary').innerHTML='<table class="rg-summary-table"><colgroup><col style="width:10%">'+'<col style="width:10%">'.repeat(9)+'</colgroup><thead><tr><th class="rg-corner" rowspan="2">'+model+'</th>'+segments.map(segHead).join('')+'</tr><tr>'+'<th class="rg-sub-head">금액</th><th class="rg-sub-head">수량</th><th class="rg-sub-head">과거 4주 대비</th>'.repeat(3)+'</tr></thead><tbody>'+
   '<tr class="rg-s-main"><td>합계</td>'+segments.map(x=>`<td><span class="rg-s-amt">${fmtEok(x.amount)}억원</span></td><td><span class="rg-s-qty">${fmtK(x.total)}천대</span></td><td class="rg-s-vs">${x.vs}</td>`).join('')+'</tr>'+
   '<tr class="rg-s-avg"><td>주평균</td>'+segments.map(x=>`<td class="rg-s-side"><b>${fmtEok(x.amount==null?null:x.amount/4)}억원</b></td><td class="rg-s-side"><b>${fmtK(x.total/4)}천대</b></td><td class="rg-s-side">-</td>`).join('')+'</tr>'+
-  sectionRow('주차별',['주차','금액','수량'])+
-  [0,1,2,3].map(i=>'<tr class="rg-s-weekly'+(i===3?' rg-s-weekly-last':'')+'"><td>'+(i+1)+'주</td>'+segments.map(x=>{const w=x.weekly[i]||[];return `<td class="rg-s-week">${w[0]||'-'}</td><td class="rg-s-cell">${fmtEok(w[2])}억원</td><td class="rg-s-cell">${fmtK(w[1])}천대</td>`}).join('')+'</tr>').join('')+
   sectionRow('경쟁유통',['가격지수','차액(천원)','판매량지수'],'rg-s-section-comp')+
   COMPETITOR_GROUPS.map((g,gi)=>'<tr class="rg-s-comp"><td>'+g.label+'</td>'+segments.map(x=>{const c=x.index[gi];return `<td class="rg-s-index"><b>${c.avg==null?'-':c.avg.toFixed(1)}</b></td><td class="rg-s-cell">${fmtDiff(c.avgDiff)}</td><td class="rg-s-cell">${c.volume==null||!isFinite(c.volume)?'-':c.volume.toFixed(1)}</td>`}).join('')+'</tr>').join('')+
   '</tbody></table>';
