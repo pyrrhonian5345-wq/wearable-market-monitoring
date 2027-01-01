@@ -1450,6 +1450,8 @@ function draw(){
 <h3 style="margin-top:28px">가격 경쟁 지수</h3>
 <div id="rg-scenario-meta" class="notice"></div>
 <div id="rg-forecast-table" class="tablewrap" style="margin-top:14px"></div>
+<h3 style="margin-top:28px">월별 요약</h3>
+<div id="rg-monthly-table" class="tablewrap" style="margin-top:10px"></div>
 </section></div>
 <script>
 (function(){
@@ -1782,6 +1784,7 @@ function draw(){
   $('rg-forecast').innerHTML='';
   $('rg-scenario-meta').textContent='';
   $('rg-forecast-table').innerHTML='';
+  const _mt=$('rg-monthly-table');if(_mt)_mt.innerHTML='';
   ensureModelRates(model);
   renderFutureInputs();
   return;
@@ -1891,6 +1894,7 @@ function draw(){
     $('rg-forecast-summary').innerHTML='';
     $('rg-forecast').innerHTML='';
     $('rg-forecast-table').innerHTML='';
+  const _mt=$('rg-monthly-table');if(_mt)_mt.innerHTML='';
     return;
   }
   const weeks=rates.map((rate,i)=>{
@@ -1988,6 +1992,77 @@ function draw(){
     `<tr style="background:#f1f5f9"><td>W+0 (${currentWeek.label})</td><td>당주 환산 예상</td><td class="num">${currentWeek.rate==null?'-':currentWeek.rate.toFixed(1)+'%'}</td><td class="num">${currentWeek.sop?fmt(currentWeek.sop)+'원':'-'}</td>${groupIndexCells(currentWeek.indices)}<td class="num">${currentWeek.forecast==null?'-':fmt(currentWeek.forecast/7)+'개'}</td><td class="num">${currentWeek.forecast==null?'입력 없음':`환산 예상 ${fmt(currentWeek.forecast)}개<br><span class="label">실적 ${fmt(currentWeek.qty)}개 + 잔여 예상 ${fmt(currentWeek.remaining)}개</span>`}</td><td class="num">${fmtMillion(currentWeek.amount)}</td></tr>`+
     weeks.map(w=>`<tr><td>W+${w.week} (${w.label})</td><td>예상</td><td class="num">${w.rate.toFixed(1)}%</td><td class="num">${fmt(w.price)}원</td>${groupIndexCells(w.indices)}<td class="num">${fmt(w.daily)}개</td><td class="num">${fmt(w.weekly)}개</td><td class="num">${fmtMillion(w.amount)}</td></tr>`).join('')+
     `<tr><td><strong>W+1~W+8 합계</strong></td><td><strong>예상</strong></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num"><strong>${fmt(total/56)}개/일</strong></td><td class="num"><strong>${fmt(total)}개</strong></td><td class="num"><strong>${fmtMillion(sumAmount(weeks))}</strong></td></tr></tbody></table>`;
+  // Monthly management view (monthly closing) alongside the weekly SCM
+  // view above. Current month = elapsed actual + remaining-day forecast;
+  // future months allocate each forecast week to calendar dates by weekday
+  // weights, then sum by month. Annual row is year-to-date actual plus
+  // forecast within the W+0..W+8 horizon (labelled with its end month),
+  // not a full-year extrapolation.
+  (function(){
+   const dailyForecast={};
+   const addForecast=(ds,qty)=>{if(qty>0)dailyForecast[ds]=(dailyForecast[ds]||0)+qty};
+   const weights=currentWeek.weekdayWeights&&currentWeek.weekdayWeights.length===7?currentWeek.weekdayWeights:Array(7).fill(1/7);
+   const dowOf=d=>(d.getUTCDay()+6)%7;
+   if(currentWeek.remaining!=null&&currentWeek.remaining>0){
+    const lastActual=currentWeek.elapsedDates.length?currentWeek.elapsedDates.at(-1):null;
+    const days=[];
+    for(let i=0;i<7;i++){const d=new Date(w0Monday);d.setUTCDate(d.getUTCDate()+i);const ds=dstr(d);if(!lastActual||ds>lastActual)days.push({ds,w:weights[dowOf(d)]})}
+    const wsum=days.reduce((a,x)=>a+x.w,0)||1;
+    days.forEach(x=>addForecast(x.ds,currentWeek.remaining*x.w/wsum));
+   }else if(weeks.length){
+    // No W+0 actual entered yet: fill the rest of W+0 at the W+1 rate so
+    // the current month has no gap before the first forecast week.
+    for(let i=0;i<7;i++){const d=new Date(w0Monday);d.setUTCDate(d.getUTCDate()+i);const ds=dstr(d);if(ds>todayDs||!frows.some(r=>r.date===ds))addForecast(ds,weeks[0].weekly*weights[dowOf(d)])}
+   }
+   weeks.forEach(w=>{for(let i=0;i<7;i++){const d=new Date(w.start);d.setUTCDate(d.getUTCDate()+i);addForecast(dstr(d),w.weekly*weights[dowOf(d)])}});
+   const unitPrice=latestUnitPrice(model);
+   const monthAgg=(y,m)=>{
+    const start=`${y}-${String(m+1).padStart(2,'0')}-01`;
+    const endD=new Date(Date.UTC(y,m+1,0)),end=dstr(endD),dim=endD.getUTCDate();
+    const rows=frows.filter(r=>r.date>=start&&r.date<=end&&r.date<=todayDs);
+    const actualQty=rows.reduce((a,r)=>a+r.qty,0);
+    const actualAmount=rows.some(r=>r.amount!=null)?rows.reduce((a,r)=>a+(r.amount||0),0):null;
+    const forecastQty=Object.entries(dailyForecast).filter(([ds])=>ds>=start&&ds<=end).reduce((a,[,q])=>a+q,0);
+    return {y,m,dim,actualQty,actualAmount,actualDays:rows.length,forecastQty,
+     qty:actualQty+forecastQty,
+     amount:actualAmount==null&&!(forecastQty&&unitPrice)?null:(actualAmount||0)+(unitPrice?forecastQty*unitPrice:0)};
+   };
+   const todayD=new Date(todayDs+'T00:00:00Z'),cy=todayD.getUTCFullYear(),cm=todayD.getUTCMonth();
+   const shift=(y,m,n)=>{const d=new Date(Date.UTC(y,m+n,1));return{y:d.getUTCFullYear(),m:d.getUTCMonth()}};
+   const prev=shift(cy,cm,-1),next=shift(cy,cm,1),prevPrev=shift(cy,cm,-2);
+   const prevAgg=monthAgg(prev.y,prev.m),curAgg=monthAgg(cy,cm),nextAgg=monthAgg(next.y,next.m);
+   const prevPrevAgg=monthAgg(prevPrev.y,prevPrev.m);
+   const pct=(v,base)=>base>0&&v!=null?((v/base-1)*100):null;
+   const fmtPct=v=>v==null||!isFinite(v)?'-':(v<0?'△'+Math.abs(v).toFixed(1)+'%':v.toFixed(1)+'%');
+   const yoy=(agg)=>{
+    const ly=monthAgg(agg.y-1,agg.m);
+    // Only compare when last year's month is essentially complete.
+    return ly.actualDays>=ly.dim-2?pct(agg.qty,ly.actualQty):null;
+   };
+   const monthLabel=a=>`${a.y}년 ${a.m+1}월`;
+   const row=(label,kind,agg,mom,yoyVal,strong)=>`<tr${strong?' style="background:#f1f5f9"':''}><td>${strong?`<strong>${label}</strong>`:label}</td><td>${kind}</td><td class="num">${agg.qty>0?fmt(agg.qty)+'개':'-'}</td><td class="num">${fmtMillion(agg.amount)}</td><td class="num">${fmtPct(mom)}</td><td class="num">${fmtPct(yoyVal)}</td></tr>`;
+   // Annual cumulative: Jan 1..today actual + forecast dates in this year.
+   const yearStart=`${cy}-01-01`,yearEnd=`${cy}-12-31`;
+   const ytdRows=frows.filter(r=>r.date>=yearStart&&r.date<=todayDs);
+   const ytdQty=ytdRows.reduce((a,r)=>a+r.qty,0);
+   const ytdAmount=ytdRows.some(r=>r.amount!=null)?ytdRows.reduce((a,r)=>a+(r.amount||0),0):null;
+   const yearForecastEntries=Object.entries(dailyForecast).filter(([ds])=>ds>=yearStart&&ds<=yearEnd).sort();
+   const yearForecastQty=yearForecastEntries.reduce((a,[,q])=>a+q,0);
+   const horizonEnd=yearForecastEntries.length?yearForecastEntries.at(-1)[0]:todayDs;
+   const annualAgg={qty:ytdQty+yearForecastQty,
+    amount:ytdAmount==null&&!(yearForecastQty&&unitPrice)?null:(ytdAmount||0)+(unitPrice?yearForecastQty*unitPrice:0)};
+   const lyStart=`${cy-1}-01-01`,lyEnd=`${cy-1}${horizonEnd.slice(4)}`;
+   const lyRows=frows.filter(r=>r.date>=lyStart&&r.date<=lyEnd);
+   const lyPeriodDays=Math.round((new Date(horizonEnd+'T00:00:00Z')-new Date(yearStart+'T00:00:00Z'))/86400000)+1;
+   const annualYoy=lyRows.length>=lyPeriodDays*0.9?pct(annualAgg.qty,lyRows.reduce((a,r)=>a+r.qty,0)):null;
+   const horizonMonth=+horizonEnd.slice(5,7);
+   $('rg-monthly-table').innerHTML='<table><thead><tr><th>월</th><th>구분</th><th class="num">수량</th><th class="num">금액(백만원)</th><th class="num">전월 대비</th><th class="num">전년 동월 대비</th></tr></thead><tbody>'+
+    row(monthLabel(prevAgg),prevAgg.forecastQty>0?'실적+예상':'실적',prevAgg,prevPrevAgg.actualDays>=prevPrevAgg.dim-2?pct(prevAgg.qty,prevPrevAgg.actualQty):null,yoy(prevAgg))+
+    row(monthLabel(curAgg),'실적+예상',curAgg,prevAgg.qty>0?pct(curAgg.qty,prevAgg.qty):null,yoy(curAgg))+
+    row(monthLabel(nextAgg),'예상',nextAgg,curAgg.qty>0?pct(nextAgg.qty,curAgg.qty):null,yoy(nextAgg))+
+    row(`${cy}년 누적`,`실적+예상 · ${horizonMonth}월까지`,annualAgg,null,annualYoy,true)+
+    '</tbody></table>';
+  })();
   const svg=$('rg-forecast'),W=Math.max(700,Math.round(svg.clientWidth||900)),H=430,L=80,R=70,T=30,B=55;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const bars=[
