@@ -1411,7 +1411,84 @@ fetch("../data/combined.json?v="+Date.now()).then(r=>r.json()).then(d=>{
    if(prefer&&sellers.includes(prefer))sSel.value=prefer;
    else if(gSel.value==='SOP'&&sellers.includes('포디아이'))sSel.value='포디아이';
  }
- function draw(){
+ 
+// Seasonal index from complete Mon-Sun weeks of SOP-total sales.
+// Premises: promotions are represented by discount/price and quantity;
+// inventory and ad exposure stay at the current level. With >=104 complete
+// weeks the index is by ISO week-of-year, with 52-103 by month, otherwise
+// 1.0. Weekly log quantity is detrended first; the same-season mean
+// residual is shrunk by n/(n+1) and capped to [0.5, 2.0].
+function isoWeekOfMonday(start){
+ const th=new Date(start);th.setUTCDate(th.getUTCDate()+3);
+ const yearStart=new Date(Date.UTC(th.getUTCFullYear(),0,1));
+ return Math.ceil((((th-yearStart)/86400000)+1)/7);
+}
+function seasonKeyOfMonday(start,basis){
+ if(basis==='week')return isoWeekOfMonday(start);
+ const th=new Date(start);th.setUTCDate(th.getUTCDate()+3);
+ return th.getUTCMonth();
+}
+function completeWeeklySales(frows,w0Monday){
+ const byWeek={};
+ frows.filter(r=>r.date<dstr(w0Monday)).forEach(r=>{
+  const start=mondayOf(r.date),key=dstr(start);
+  if(!byWeek[key])byWeek[key]={start,qty:0,days:new Set()};
+  byWeek[key].qty+=r.qty;byWeek[key].days.add(r.date);
+ });
+ return Object.values(byWeek).filter(w=>w.days.size===7&&w.qty>0).sort((a,b)=>a.start-b.start);
+}
+function seasonalModel(frows,w0Monday){
+ const weekly=completeWeeklySales(frows,w0Monday);
+ const none={basis:null,weeks:weekly.length,indexForMonday:()=>1};
+ if(weekly.length<52)return none;
+ const xs=weekly.map(w=>(w.start-weekly[0].start)/604800000);
+ const ys=weekly.map(w=>Math.log(Math.max(1,w.qty)));
+ const fit=ols(xs,ys);
+ if(!fit)return none;
+ const slope=Math.max(-0.02,Math.min(0.02,fit.slope));
+ const basis=weekly.length>=104?'week':'month';
+ const groups={};
+ weekly.forEach((w,i)=>{
+  const resid=ys[i]-(fit.my+slope*(xs[i]-fit.mx));
+  const key=seasonKeyOfMonday(w.start,basis);
+  (groups[key]=groups[key]||[]).push(resid);
+ });
+ return {basis,weeks:weekly.length,indexForMonday(start){
+  const vals=groups[seasonKeyOfMonday(start,basis)]||[];
+  const minObs=basis==='week'?1:3;
+  if(vals.length<minObs)return 1;
+  const mean=vals.reduce((a,b)=>a+b,0)/vals.length;
+  const idx=Math.exp(mean*vals.length/(vals.length+1));
+  return Math.max(0.5,Math.min(2,idx));
+ }};
+}
+// Trend + seasonal fallback for periods/models where seller prices are
+// missing or too sparse for a price regression. Deseasonalized complete
+// weekly quantity is regressed on time only, then the future seasonal
+// index is multiplied back in.
+function trendSeasonalWeekly(frows,w0Monday,seasonal,weekStarts){
+ const weekly=completeWeeklySales(frows,w0Monday);
+ if(weekly.length>=4){
+  const xs=weekly.map(w=>(w.start-weekly[0].start)/604800000);
+  const ys=weekly.map(w=>Math.log(Math.max(1,w.qty))-Math.log(seasonal.indexForMonday(w.start)));
+  const fit=ols(xs,ys);
+  if(fit){
+   let slope=Math.max(-0.1,Math.min(0.1,fit.slope));
+   slope*=fit.r2/(fit.r2+0.05);
+   return weekStarts.map(start=>{
+    const x=(start-weekly[0].start)/604800000;
+    return Math.exp(fit.my+slope*(x-fit.mx))*seasonal.indexForMonday(start);
+   });
+  }
+ }
+ const past=frows.filter(r=>r.date<dstr(w0Monday));
+ if(past.length>=7){
+  const dailyAvg=past.reduce((a,r)=>a+r.qty,0)/past.length;
+  return weekStarts.map(start=>dailyAvg*7*seasonal.indexForMonday(start));
+ }
+ return null;
+}
+function draw(){
    const m=(mSel&&mSel.value)||'버즈4 프로';
    document.getElementById('st-model-label').textContent=m; drawInfo();
    const f=rows.filter(r=>groupOf(r)===gSel.value&&sellerOf(r)===sSel.value&&modelOf(r)===m&&priceOf(r))
@@ -1682,9 +1759,10 @@ function axes(svg,xs,ysList,colors){const W=900,H=430,L=70,R=70,T=20,B=45;svg.se
 function draw(){
  const model=$('rg-model').value;if(!model)return;
  const rows=sopTotalRows(model).map(r=>({...r,price:sopPriceOn(model,r.date)})).filter(r=>r.price);
+ const allSalesRows=sopTotalRows(model);
  const imp=imports.filter(r=>r.model===model).sort((a,b)=>a.date.localeCompare(b.date));
  const impDaily={};imp.forEach(r=>{const payMonday=mondayOf(r.date);payMonday.setUTCDate(payMonday.getUTCDate()-7);for(let i=0;i<7;i++){const d=new Date(payMonday);d.setUTCDate(d.getUTCDate()+i);impDaily[dstr(d)]=r.qty/7}});
- if(rows.length<3){
+ if(allSalesRows.length<3){
   // Model switch must act like 예측 even with no linked sales for this
   // model: clear the previous model's chart/KPI/index table instead of
   // leaving them on screen, and re-render the input table so the selected
@@ -1721,23 +1799,28 @@ function draw(){
   const firstMonday=new Date(w0Monday);firstMonday.setUTCDate(firstMonday.getUTCDate()+7);
   const weekStarts=Array.from({length:8},(_,i)=>{const d=new Date(firstMonday);d.setUTCDate(d.getUTCDate()+i*7);return d});
   const rates=ensureDiscountInputs(currentRate,weekStarts);
+  const seasonal=seasonalModel(frows,w0Monday);
+  const seasonalIndices=weekStarts.map(start=>seasonal.indexForMonday(start));
+  // Rows without a competitor price stay in the discount regression and
+  // are excluded only from the relative-price regression. Rows without an
+  // SOP price are excluded from both price regressions; the trend/seasonal
+  // fallback below still uses their quantity.
   const hist=frows.filter(r=>r.date<dstr(w0Monday)).map(r=>{
     const sop=sopPriceOn(model,r.date),c=competitorMinOn(model,r.date);
-    if(!sop||!c||!list)return null;
-    return {...r,sop,comp:c.price,gap:(sop/c.price-1)*100,discount:(1-sop/list)*100};
+    if(!sop||!list)return null;
+    return {...r,sop,comp:c?c.price:null,gap:c?(sop/c.price-1)*100:null,discount:(1-sop/list)*100};
   }).filter(Boolean);
   // Two bounded log-quantity regressions; pick the better-fitting one.
   // 1) ln(qty) on ln(SOP/competitor): slope = relative-price elasticity in [-3,0].
   // 2) ln(qty) on discount rate (%p): slope in [0,0.08], only if historical
   //    discount range exceeds 1%p (otherwise extrapolation is unreliable).
   // Weak fits are shrunk toward zero slope so noise does not create large forecasts.
-  const ly=hist.map(r=>Math.log(Math.max(1,r.qty)));
+  const lyOf=r=>Math.log(Math.max(1,r.qty))-Math.log(seasonal.indexForMonday(mondayOf(r.date)));
   // Full available history (not only past 4 weeks) feeds the regression;
   // the screen still shows only W-4..W-1 actuals. Time trend in weeks
   // captures the past price/quantity trajectory alongside price effect.
   const histStart=hist.length?new Date(hist[0].date+'T00:00:00Z'):null;
   const trendOf=ds=>histStart?(new Date(ds+'T00:00:00Z')-histStart)/604800000:0;
-  const ts=hist.map(r=>trendOf(r.date));
   const solve3=(A,b)=>{
     const M=A.map((row,i)=>[...row,b[i]]);
     for(let c=0;c<3;c++){
@@ -1748,8 +1831,9 @@ function draw(){
     }
     return M.map((row,i)=>row[3]/row[i]);
   };
-  const fitLog=(xs,lo,hi)=>{
-    if(hist.length<5)return null;
+  const fitLog=(subset,xs,lo,hi)=>{
+    if(subset.length<5)return null;
+    const ly=subset.map(lyOf),ts=subset.map(r=>trendOf(r.date));
     const range=Math.max(...xs)-Math.min(...xs);
     const mx=xs.reduce((a,b)=>a+b,0)/xs.length;
     const mt=ts.reduce((a,b)=>a+b,0)/ts.length;
@@ -1777,19 +1861,23 @@ function draw(){
     // logGap slope is elasticity (negative); logDiscount slope is per %p.
     if(lo<0&&slope>-0.5)slope=-0.5;
     if(lo>=0&&slope<0.01)slope=0.01;
-    return {reg:{slope,trend,intercept:my,mx,mt,sd,r2,n:hist.length},range};
+    return {reg:{slope,trend,intercept:my,mx,mt,sd,r2,n:subset.length},range};
   };
-  const gapFit=fitLog(hist.map(r=>Math.log(r.sop/r.comp)),-3,0);
-  const discFit=fitLog(hist.map(r=>r.discount),0,0.08);
+  const gapRows=hist.filter(r=>r.comp>0);
+  const gapFit=fitLog(gapRows,gapRows.map(r=>Math.log(r.sop/r.comp)),-3,0);
+  const discFit=fitLog(hist,hist.map(r=>r.discount),0,0.08);
   const candidates=[];
-  if(gapFit&&gapFit.range>0.02)candidates.push({kind:'logGap',label:'경쟁 최저가 대비 상대가격(로그회귀)',...gapFit});
+  if(comp&&gapFit&&gapFit.range>0.02)candidates.push({kind:'logGap',label:'경쟁 최저가 대비 상대가격(로그회귀)',...gapFit});
   if(discFit&&discFit.range>1)candidates.push({kind:'logDiscount',label:'출고가 대비 할인율(로그회귀)',...discFit});
-  if(!candidates.length&&gapFit)candidates.push({kind:'logGap',label:'경쟁 최저가 대비 상대가격(로그회귀)',...gapFit});
+  if(!candidates.length&&comp&&gapFit)candidates.push({kind:'logGap',label:'경쟁 최저가 대비 상대가격(로그회귀)',...gapFit});
   candidates.sort((a,b)=>b.reg.r2-a.reg.r2);
   const chosen=candidates[0]||null;
   const target='모델별 SOP 총량';
-  $('rg-scenario-meta').textContent=list&&comp?`출고가 ${fmt(list)} · SOP ${fmt(currentSop)}${sample?' · 샘플':''}`:'';
-  if(!list||!comp||!chosen){
+  $('rg-scenario-meta').textContent=list?`출고가 ${fmt(list)} · SOP ${currentSop?fmt(currentSop):'-'}${sample?' · 샘플':''}`:'';
+  // No usable price regression (missing/sparse seller prices): forecast
+  // from trend and seasonal index only.
+  const fallbackWeekly=chosen?null:trendSeasonalWeekly(frows,w0Monday,seasonal,weekStarts);
+  if(!list||(!chosen&&!fallbackWeekly)){
     $('rg-forecast-summary').innerHTML='';
     $('rg-forecast').innerHTML='';
     $('rg-forecast-table').innerHTML='';
@@ -1797,12 +1885,14 @@ function draw(){
   }
   const weeks=rates.map((rate,i)=>{
     const price=list*(1-rate/100);
-    const gap=(price/comp.price-1)*100;
-    const index=price/comp.price*100;
+    const gap=comp?(price/comp.price-1)*100:null;
+    const index=comp?price/comp.price*100:null;
     const mid=new Date(weekStarts[i]);mid.setUTCDate(mid.getUTCDate()+3);
-    const daily=Math.exp(chosen.reg.intercept+chosen.reg.slope*((chosen.kind==='logGap'?Math.log(price/comp.price):rate)-chosen.reg.mx)+chosen.reg.trend*(trendOf(dstr(mid))-chosen.reg.mt));
-    const lo=daily*Math.exp(-1.96*chosen.reg.sd),hi=daily*Math.exp(1.96*chosen.reg.sd);
-    return {week:i+1,start:weekStarts[i],label:weekRange(weekStarts[i]),rate,price,gap,index,indices:groupIndices(price,currentGroupPrices),groupPrices:currentGroupPrices,sop:price,daily,weekly:daily*7,lo:lo*7,hi:hi*7};
+    const daily=chosen
+      ?Math.exp(chosen.reg.intercept+chosen.reg.slope*((chosen.kind==='logGap'?Math.log(price/comp.price):rate)-chosen.reg.mx)+chosen.reg.trend*(trendOf(dstr(mid))-chosen.reg.mt))*seasonalIndices[i]
+      :fallbackWeekly[i]/7;
+    const lo=chosen?daily*Math.exp(-1.96*chosen.reg.sd):daily,hi=chosen?daily*Math.exp(1.96*chosen.reg.sd):daily;
+    return {week:i+1,start:weekStarts[i],label:weekRange(weekStarts[i]),rate,price,gap,index,seasonalIndex:seasonalIndices[i],indices:groupIndices(price,currentGroupPrices),groupPrices:currentGroupPrices,sop:price,daily,weekly:daily*7,lo:lo*7,hi:hi*7};
   });
   // Past 4 complete Mon-Sun weeks W-4..W-1 before current week W+0.
   const pastWeeks=Array.from({length:4},(_,i)=>{
