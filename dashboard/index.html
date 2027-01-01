@@ -1439,8 +1439,16 @@ fetch("../data/combined.json?v="+Date.now()).then(r=>r.json()).then(d=>{
 <h3>가격·판매량 추이 (이중축)</h3><svg id="rg-trend" class="chart" role="img" aria-label="가격 판매량 이중축 추이"></svg>
 <div class="legend"><span><i style="background:#2563eb"></i>가격(왼쪽 축)</span><span><i style="background:#e65d5d"></i>판매량(오른쪽 축)</span><span><i style="background:#7c3aed"></i>직구 일평균 유입(오른쪽 축)</span></div>
 <h3>산점도·회귀선</h3><svg id="rg-scatter" class="chart" role="img" aria-label="가격 판매량 산점도와 회귀선"></svg>
-<h3>향후 14일 예상 판매량 (현재 가격 추세 지속 전제)</h3><svg id="rg-forecast" class="chart" role="img" aria-label="향후 14일 예상 판매량과 신뢰구간"></svg>
-<p class="notice">예측은 최근 가격 추세를 선형으로 연장하고 가격-판매량 회귀식에 대입한 값입니다. 프로모션·요일·재고·광고 노출 변화는 반영되지 않으며, 음영은 잔차 기준 약 95% 구간입니다.</p>
+<h3>미래 8주 SOP 할인율 시나리오 예상 판매량</h3>
+<p class="notice" style="font-weight:700">전제: 경쟁 유통(쿠팡·삼성닷컴·해외직구·비인증점)은 현재 가격을 유지합니다. SOP 가격만 아래 출고가 대비 할인율로 바꿔 계산합니다.</p>
+<div id="rg-scenario-meta" class="notice"></div>
+<div class="controls" id="rg-discount-inputs" style="flex-wrap:wrap;gap:10px"></div>
+<div class="controls" style="margin-top:10px"><button id="rg-discount-reset" type="button">현재 할인율로 초기화</button><span class="label">할인율을 바꾸면 그래프와 표가 즉시 다시 계산됩니다.</span></div>
+<div id="rg-forecast-summary" class="cards" style="margin-top:16px"></div>
+<svg id="rg-forecast" class="chart" role="img" aria-label="미래 8주 주차별 예상 판매량과 신뢰구간"></svg>
+<div class="legend"><span><i style="background:#2563eb"></i>주차별 예상 판매량</span><span><i style="background:#93c5fd"></i>약 95% 구간</span></div>
+<div id="rg-forecast-table" class="tablewrap" style="margin-top:14px"></div>
+<p class="notice">과거 일별 판매량을 SOP 상대가격 또는 할인율로 로그회귀해 산출하며, 기울기는 과도한 외삽을 막기 위해 제한하고 설명력이 낮으면 보수적으로 축소합니다. 경쟁 가격은 현재값으로 고정하며, 프로모션·요일·재고·광고 노출 변화는 반영되지 않습니다. 구간은 회귀 잔차 기준 약 95% 구간입니다.</p>
 </section>
 <section class="panel"><h2>판매량 입력</h2>
 <p class="notice">열 순서: 날짜,모델,판매처,수량 (탭 구분·헤더 행 가능). 판매처는 쇼마젠시·올인포케이·DMAC·제이유디지탈·포디아이·엠디텍·삼성닷컴·쿠팡입니다. 입력값은 이 브라우저에 저장됩니다.</p>
@@ -1455,6 +1463,9 @@ fetch("../data/combined.json?v="+Date.now()).then(r=>r.json()).then(d=>{
 <script>
 (function(){
 const SELLERS=['쇼마젠시','올인포케이','DMAC','제이유디지탈','포디아이','엠디텍','삼성닷컴','쿠팡'];
+const SOP_SELLERS=['쇼마젠시','올인포케이','DMAC','제이유디지탈','포디아이','엠디텍'];
+const LIST_PRICES={'버즈4 프로':359000,'버즈4':259000,'버즈 온':299000,'버즈3 FE':159000,'워치 울트라2':969100,'워치9 44mm BT':539000,'워치9 44mm LTE':569800,'워치9 40mm BT':499000,'워치9 40mm LTE':529100,'워치8 클래식 46mm BT':569000,'워치8 클래식 46mm LTE':599500,'워치8 44mm BT':459000,'워치8 44mm LTE':489500,'워치8 40mm BT':419000,'워치8 40mm LTE':449900};
+let scenarioKey='',scenarioEdited=false;
 let PRICES=[],MODELS=[],KEY2NAME={},sales=[],imports=[],sample=true;
 const $=id=>document.getElementById(id);
 const fmt=n=>n==null||!isFinite(n)?'-':Math.round(n).toLocaleString('ko-KR');
@@ -1463,6 +1474,48 @@ function parseRows(text,cols){return text.split(/\r?\n/).map(l=>l.trim()).filter
 function sellerMatch(row,seller){const s=String(row.seller||'');if(seller==='올인포케이')return s.includes('올인포케이');if(seller==='DMAC')return s.toUpperCase().includes('DMAC');return s===seller}
 function priceSeries(model,seller){return PRICES.filter(r=>KEY2NAME[r.product_key]===model&&sellerMatch(r,seller)&&+r.comparable_price>0&&String(r.is_excluded)!=='1').map(r=>({date:String(r.observed_at).slice(0,10),price:+r.comparable_price})).sort((a,b)=>a.date.localeCompare(b.date))}
 function priceOn(series,date){let v=null;for(const p of series){if(p.date<=date)v=p.price;else break}return v}
+function median(a){if(!a.length)return null;const b=[...a].sort((x,y)=>x-y),m=Math.floor(b.length/2);return b.length%2?b[m]:(b[m-1]+b[m])/2}
+function isSopRow(r){const s=String(r.seller||'');return r.channel==='SOP'||SOP_SELLERS.some(x=>s.includes(x))}
+function competitorMinOn(model,date,maxAge=45){
+ const bySeller={};
+ PRICES.forEach(r=>{
+  if(KEY2NAME[r.product_key]!==model||isSopRow(r))return;
+  if(String(r.is_excluded)==='1'||r.verification_status==='search_only'||r.channel==='가개통')return;
+  const d=String(r.observed_at).slice(0,10),price=+r.comparable_price;
+  if(!price||d>date)return;
+  const age=(new Date(date+'T00:00:00Z')-new Date(d+'T00:00:00Z'))/86400000;
+  if(age>maxAge)return;
+  const key=String(r.seller||r.seller_key||r.channel||'').replace(/\s+/g,'').toLowerCase();
+  if(!bySeller[key]||d>=bySeller[key].date)bySeller[key]={date:d,price,seller:r.seller||r.channel,channel:r.channel};
+ });
+ const vals=Object.values(bySeller).sort((a,b)=>a.price-b.price);
+ return vals.length?vals[0]:null;
+}
+function sopPriceOn(model,seller,date){
+ if(SOP_SELLERS.includes(seller))return priceOn(priceSeries(model,seller),date);
+ const vals=SOP_SELLERS.map(x=>priceOn(priceSeries(model,x),date)).filter(v=>v>0);
+ return median(vals);
+}
+function forecastRows(model,seller){
+ if(SOP_SELLERS.includes(seller)){
+  return sales.filter(r=>r.model===model&&r.seller===seller).sort((a,b)=>a.date.localeCompare(b.date));
+ }
+ const byDate={};
+ sales.filter(r=>r.model===model&&SOP_SELLERS.includes(r.seller)).forEach(r=>{byDate[r.date]=(byDate[r.date]||0)+r.qty});
+ return Object.entries(byDate).sort().map(([date,qty])=>({date,model,seller:'SOP 합계',qty}));
+}
+function ensureDiscountInputs(defaultRate){
+ const box=$('rg-discount-inputs');
+ if(!box.children.length){
+  box.innerHTML=Array.from({length:8},(_,i)=>`<label>${i+1}주차 할인율 <input class="rg-discount" data-week="${i+1}" type="number" min="-20" max="90" step="0.1" style="width:76px"> %</label>`).join('');
+  box.querySelectorAll('.rg-discount').forEach(inp=>inp.addEventListener('input',()=>{scenarioEdited=true;draw()}));
+ }
+ if(!scenarioEdited){
+  box.querySelectorAll('.rg-discount').forEach(inp=>{inp.value=defaultRate.toFixed(1)});
+ }
+ return [...box.querySelectorAll('.rg-discount')].map(inp=>Math.max(-20,Math.min(90,+inp.value||0)));
+}
+
 function ols(xs,ys){const n=xs.length;if(n<3)return null;const mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0,syy=0;xs.forEach((x,i)=>{sxy+=(x-mx)*(ys[i]-my);sxx+=(x-mx)**2;syy+=(ys[i]-my)**2});if(!sxx)return null;const slope=sxy/sxx,intercept=my-slope*mx,r=syy?sxy/Math.sqrt(sxx*syy):0;const resid=ys.map((y,i)=>y-(intercept+slope*xs[i]));const sd=Math.sqrt(resid.reduce((a,b)=>a+b*b,0)/Math.max(1,n-2));return{n,slope,intercept,r,r2:r*r,mx,my,sd}}
 function axes(svg,xs,ysList,colors){const W=900,H=430,L=70,R=70,T=20,B=45;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);const allY=ysList.flat().filter(v=>v!=null&&isFinite(v));let ymin=Math.min(...allY),ymax=Math.max(...allY);if(ymin===ymax){ymin*=.9;ymax*=1.1}const pad=(ymax-ymin)*.08;ymin-=pad;ymax+=pad;const X=i=>L+(W-L-R)*(xs.length<2?.5:i/(xs.length-1)),Y=v=>T+(H-T-B)*(1-(v-ymin)/(ymax-ymin));let h=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#cbd4e2"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#cbd4e2"/>`;h+=`<text x="${L}" y="${H-12}" font-size="11" fill="#647087">${xs[0]||''}</text><text x="${W-R}" y="${H-12}" text-anchor="end" font-size="11" fill="#647087">${xs[xs.length-1]||''}</text>`;ysList.forEach((ys,li)=>{let pts=ys.map((v,i)=>v==null?null:`${X(i)},${Y(v)}`).filter(Boolean);if(pts.length>1)h+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${colors[li]}" stroke-width="3"/>`;ys.forEach((v,i)=>{if(v!=null)h+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${colors[li]}"><title>${xs[i]} ${fmt(v)}</title></circle>`})});svg.innerHTML=h;return{X,Y,W,H,L,R,T,B,ymin,ymax}}
 function draw(){
@@ -1482,8 +1535,95 @@ function draw(){
  (function(){const svg=$('rg-trend'),W=900,H=430,L=80,R=80,T=20,B=45;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);const sc=(arr)=>{let a=arr.filter(v=>v!=null),mn=Math.min(...a),mx=Math.max(...a);if(mn===mx){mn*=.9;mx*=1.1}const p=(mx-mn)*.08;return[mn-p,mx+p]};const[pmn,pmx]=sc(prices),[qmn,qmx]=sc([...qtys,...imps.filter(v=>v!=null)]);const X=i=>L+(W-L-R)*(dates.length<2?.5:i/(dates.length-1)),YP=v=>T+(H-T-B)*(1-(v-pmn)/(pmx-pmn)),YQ=v=>T+(H-T-B)*(1-(v-qmn)/(qmx-qmn));let h=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#cbd4e2"/><text x="${L-6}" y="${T+4}" text-anchor="end" font-size="11" fill="#2563eb">${fmt(pmx)}</text><text x="${L-6}" y="${H-B}" text-anchor="end" font-size="11" fill="#2563eb">${fmt(pmn)}</text><text x="${W-R+6}" y="${T+4}" font-size="11" fill="#e65d5d">${fmt(qmx)}</text><text x="${W-R+6}" y="${H-B}" font-size="11" fill="#e65d5d">${fmt(qmn)}</text><text x="${L}" y="${H-12}" font-size="11" fill="#647087">${dates[0]}</text><text x="${W-R}" y="${H-12}" text-anchor="end" font-size="11" fill="#647087">${dates.at(-1)}</text>`;const line=(arr,Y,c,dash)=>{let pts=arr.map((v,i)=>v==null?null:`${X(i)},${Y(v)}`).filter(Boolean);return pts.length>1?`<polyline points="${pts.join(' ')}" fill="none" stroke="${c}" stroke-width="3" ${dash?'stroke-dasharray="6 4"':''}/>`+arr.map((v,i)=>v==null?'':`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${c}"><title>${dates[i]} ${fmt(v)}</title></circle>`).join(''):''};h+=line(prices,YP,'#2563eb')+line(qtys,YQ,'#e65d5d')+line(imps,YQ,'#7c3aed',true);svg.innerHTML=h})();
  // scatter
  (function(){const svg=$('rg-scatter'),W=900,H=430,L=80,R=40,T=20,B=55;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);let pmn=Math.min(...prices),pmx=Math.max(...prices),qmn=Math.min(...qtys),qmx=Math.max(...qtys);const pp=(pmx-pmn||pmx*.1)*.08,qp=(qmx-qmn||qmx*.1)*.08;pmn-=pp;pmx+=pp;qmn-=qp;qmx+=qp;const X=v=>L+(W-L-R)*(v-pmn)/(pmx-pmn),Y=v=>T+(H-T-B)*(1-(v-qmn)/(qmx-qmn));let h=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#cbd4e2"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#cbd4e2"/><text x="${L}" y="${H-18}" font-size="11" fill="#647087">가격 ${fmt(pmn)}원</text><text x="${W-R}" y="${H-18}" text-anchor="end" font-size="11" fill="#647087">${fmt(pmx)}원</text><text x="${L-6}" y="${T+4}" text-anchor="end" font-size="11" fill="#647087">${fmt(qmx)}</text>`;if(reg)h+=`<line x1="${X(pmn)}" y1="${Y(reg.intercept+reg.slope*pmn)}" x2="${X(pmx)}" y2="${Y(reg.intercept+reg.slope*pmx)}" stroke="#e65d5d" stroke-width="3"/>`;h+=rows.map(r=>`<circle cx="${X(r.price)}" cy="${Y(r.qty)}" r="5" fill="#2563eb" opacity=".75"><title>${r.date} ${fmt(r.price)}원 ${fmt(r.qty)}개</title></circle>`).join('');svg.innerHTML=h})();
- // forecast 14d
- (function(){const recent=rows.slice(-30),treg=ols(recent.map((_,i)=>i),recent.map(r=>r.price));const last=new Date(rows.at(-1).date+'T00:00:00Z');const fdates=[],fqty=[],flo=[],fhi=[];for(let i=1;i<=14;i++){const d=new Date(last);d.setUTCDate(d.getUTCDate()+i);fdates.push(dstr(d));const fp=treg?treg.intercept+treg.slope*(recent.length-1+i):rows.at(-1).price;const q=reg?Math.max(0,reg.intercept+reg.slope*fp):0;fqty.push(q);flo.push(Math.max(0,q-1.96*(reg?reg.sd:0)));fhi.push(q+1.96*(reg?reg.sd:0))}const svg=$('rg-forecast'),W=900,H=430,L=70,R=40,T=20,B=45;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);let mn=Math.min(...flo),mx=Math.max(...fhi);if(mn===mx){mn*=.9;mx*=1.1}const X=i=>L+(W-L-R)*i/13,Y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn));let band=fhi.map((v,i)=>`${X(i)},${Y(v)}`).join(' ')+' '+flo.map((v,i)=>`${X(13-i)},${Y(flo[13-i])}`).join(' ');svg.innerHTML=`<polygon points="${band}" fill="#2563eb" opacity=".15"/><polyline points="${fqty.map((v,i)=>`${X(i)},${Y(v)}`).join(' ')}" fill="none" stroke="#2563eb" stroke-width="3"/>`+fqty.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="#2563eb"><title>${fdates[i]} 예상 ${fmt(v)}개 (${fmt(flo[i])}~${fmt(fhi[i])})</title></circle>`).join('')+`<text x="${L}" y="${H-12}" font-size="11" fill="#647087">${fdates[0]}</text><text x="${W-R}" y="${H-12}" text-anchor="end" font-size="11" fill="#647087">${fdates.at(-1)}</text><text x="${L-6}" y="${T+4}" text-anchor="end" font-size="11" fill="#647087">${fmt(mx)}</text>`})();
+ // forecast: 8-week SOP discount scenario, competitor price fixed at current level
+ (function(){
+  const list=LIST_PRICES[model];
+  const frows=forecastRows(model,seller);
+  const lastDate=frows.length?frows.at(-1).date:(rows.at(-1)||{}).date;
+  const currentSop=lastDate?sopPriceOn(model,seller,lastDate):null;
+  const comp=lastDate?competitorMinOn(model,lastDate,14):null;
+  const currentRate=list&&currentSop?(1-currentSop/list)*100:0;
+  const key=model+'|'+seller;
+  if(key!==scenarioKey){scenarioKey=key;scenarioEdited=false}
+  const rates=ensureDiscountInputs(currentRate);
+  const hist=frows.map(r=>{
+    const sop=sopPriceOn(model,seller,r.date),c=competitorMinOn(model,r.date);
+    if(!sop||!c||!list)return null;
+    return {...r,sop,comp:c.price,gap:(sop/c.price-1)*100,discount:(1-sop/list)*100};
+  }).filter(Boolean);
+  // Two bounded log-quantity regressions; pick the better-fitting one.
+  // 1) ln(qty) on ln(SOP/competitor): slope = relative-price elasticity in [-3,0].
+  // 2) ln(qty) on discount rate (%p): slope in [0,0.08], only if historical
+  //    discount range exceeds 1%p (otherwise extrapolation is unreliable).
+  // Weak fits are shrunk toward zero slope so noise does not create large forecasts.
+  const ly=hist.map(r=>Math.log(Math.max(1,r.qty)));
+  const fitLog=(xs,lo,hi)=>{
+    if(hist.length<3)return null;
+    const range=Math.max(...xs)-Math.min(...xs);
+    const raw=ols(xs,ly);
+    if(!raw)return null;
+    let slope=Math.max(lo,Math.min(hi,raw.slope));
+    const t=Math.abs(raw.r)*Math.sqrt(Math.max(1,hist.length-2))/Math.sqrt(Math.max(1e-9,1-raw.r2));
+    slope*= (t*t)/(t*t+4);
+    const intercept=raw.my-slope*raw.mx;
+    const resid=ly.map((y,i)=>y-(intercept+slope*xs[i]));
+    const sd=Math.sqrt(resid.reduce((a,b)=>a+b*b,0)/Math.max(1,ly.length-2));
+    const syy=ly.reduce((a,y)=>a+(y-raw.my)**2,0);
+    const sse=resid.reduce((a,b)=>a+b*b,0);
+    return {reg:{...raw,slope,intercept,sd,r2:syy?Math.max(0,1-sse/syy):0},range};
+  };
+  const gapFit=fitLog(hist.map(r=>Math.log(r.sop/r.comp)),-3,0);
+  const discFit=fitLog(hist.map(r=>r.discount),0,0.08);
+  const candidates=[];
+  if(gapFit&&gapFit.range>0.02)candidates.push({kind:'logGap',label:'경쟁 최저가 대비 상대가격(로그회귀)',...gapFit});
+  if(discFit&&discFit.range>1)candidates.push({kind:'logDiscount',label:'출고가 대비 할인율(로그회귀)',...discFit});
+  if(!candidates.length&&gapFit)candidates.push({kind:'logGap',label:'경쟁 최저가 대비 상대가격(로그회귀)',...gapFit});
+  candidates.sort((a,b)=>b.reg.r2-a.reg.r2);
+  const chosen=candidates[0]||null;
+  const target=SOP_SELLERS.includes(seller)?seller:'SOP 합계';
+  $('rg-scenario-meta').textContent=list&&comp?`${model} 출고가 ${fmt(list)}원 · 현재 SOP 가격 ${fmt(currentSop)}원(할인율 ${currentRate.toFixed(1)}%) · 고정 경쟁 최저가 ${fmt(comp.price)}원(${comp.channel} ${comp.seller}, ${comp.date} 관측) · 예측 대상 ${target}${sample?' · 샘플 판매량':''}`:'출고가 또는 현재 경쟁 최저가를 확인할 수 없습니다.';
+  if(!list||!comp||!chosen){
+    $('rg-forecast-summary').innerHTML='';
+    $('rg-forecast').innerHTML='';
+    $('rg-forecast-table').innerHTML='<p class="notice">예측에 필요한 과거 판매량·SOP 가격·경쟁 최저가 연계 데이터가 부족합니다.</p>';
+    return;
+  }
+  const weeks=rates.map((rate,i)=>{
+    const price=list*(1-rate/100);
+    const gap=(price/comp.price-1)*100;
+    const daily=Math.exp(chosen.reg.intercept+chosen.reg.slope*(chosen.kind==='logGap'?Math.log(price/comp.price):rate));
+    const lo=daily*Math.exp(-1.96*chosen.reg.sd),hi=daily*Math.exp(1.96*chosen.reg.sd);
+    return {week:i+1,rate,price,gap,daily,weekly:daily*7,lo:lo*7,hi:hi*7};
+  });
+  const total=weeks.reduce((a,w)=>a+w.weekly,0),totalLo=weeks.reduce((a,w)=>a+w.lo,0),totalHi=weeks.reduce((a,w)=>a+w.hi,0);
+  $('rg-forecast-summary').innerHTML=[
+    ['회귀 기준',chosen.label],
+    ['회귀 R²',chosen.reg.r2.toFixed(3)],
+    ['가격탄력성/할인민감도(추정)',chosen.reg.slope.toFixed(2)],
+    ['8주 예상 판매량',fmt(total)+'개'],
+    ['8주 약 95% 구간',fmt(totalLo)+'~'+fmt(totalHi)+'개']
+  ].map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="metric">${x[1]}</div></div>`).join('');
+  $('rg-forecast-table').innerHTML='<table><thead><tr><th>주차</th><th class="num">SOP 할인율</th><th class="num">SOP 가격</th><th class="num">경쟁 최저가(고정)</th><th class="num">상대 차액률</th><th class="num">예상 일판매량</th><th class="num">예상 주판매량</th><th class="num">주판매량 약 95% 구간</th></tr></thead><tbody>'+
+    weeks.map(w=>`<tr><td>${w.week}주차</td><td class="num">${w.rate.toFixed(1)}%</td><td class="num">${fmt(w.price)}원</td><td class="num">${fmt(comp.price)}원</td><td class="num">${w.gap>=0?'+':''}${w.gap.toFixed(1)}%</td><td class="num">${fmt(w.daily)}개</td><td class="num">${fmt(w.weekly)}개</td><td class="num">${fmt(w.lo)}~${fmt(w.hi)}개</td></tr>`).join('')+
+    `<tr><td><strong>8주 합계</strong></td><td></td><td></td><td></td><td></td><td class="num"><strong>${fmt(total/56)}개/일</strong></td><td class="num"><strong>${fmt(total)}개</strong></td><td class="num"><strong>${fmt(totalLo)}~${fmt(totalHi)}개</strong></td></tr></tbody></table>`;
+  const svg=$('rg-forecast'),W=900,H=430,L=80,R=40,T=30,B=55;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let mn=0,mx=Math.max(...weeks.map(w=>w.hi));
+  if(!mx)mx=1;
+  mx*=1.08;
+  const X=i=>L+(W-L-R)*(i+.5)/8,Y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn));
+  const bw=(W-L-R)/8*.52;
+  let h=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#cbd4e2"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#cbd4e2"/><text x="${L-6}" y="${T+4}" text-anchor="end" font-size="11" fill="#647087">${fmt(mx)}개</text><text x="${L-6}" y="${H-B}" text-anchor="end" font-size="11" fill="#647087">0</text>`;
+  weeks.forEach((w,i)=>{
+    const x=X(i);
+    h+=`<rect x="${x-bw/2}" y="${Y(w.hi)}" width="${bw}" height="${Math.max(1,Y(w.lo)-Y(w.hi))}" fill="#93c5fd" opacity=".55"><title>${w.week}주차 구간 ${fmt(w.lo)}~${fmt(w.hi)}개</title></rect>`;
+    h+=`<rect x="${x-bw/2}" y="${Y(w.weekly)}" width="${bw}" height="${Math.max(1,Y(0)-Y(w.weekly))}" fill="#2563eb"><title>${w.week}주차 할인율 ${w.rate.toFixed(1)}% · 예상 ${fmt(w.weekly)}개 (일 ${fmt(w.daily)}개)</title></rect>`;
+    h+=`<text x="${x}" y="${Y(w.weekly)-6}" text-anchor="middle" font-size="11" fill="#1f2937">${fmt(w.weekly)}</text>`;
+    h+=`<text x="${x}" y="${H-28}" text-anchor="middle" font-size="11" fill="#647087">${w.week}주차</text>`;
+    h+=`<text x="${x}" y="${H-12}" text-anchor="middle" font-size="11" fill="#647087">${w.rate.toFixed(1)}%</text>`;
+  });
+  svg.innerHTML=h;
+ })();
 }
 function makeSample(){
  const latest=PRICES.map(r=>String(r.observed_at).slice(0,10)).sort().at(-1)||'2027-01-01';
@@ -1500,10 +1640,11 @@ function apply(save=true){
 }
 document.querySelectorAll('#masterTabs button').forEach(b=>b.addEventListener('click',()=>{$('tab-regression').hidden=b.dataset.tab!=='regression';if(b.dataset.tab==='regression')draw()}));
 $('rg-model').onchange=draw;$('rg-seller').onchange=draw;
+$('rg-discount-reset').onclick=()=>{scenarioEdited=false;draw()};
 $('rg-apply').onclick=()=>apply(true);$('rg-import-apply').onclick=()=>apply(true);
 $('rg-sample').onclick=()=>makeSample();
 $('rg-download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff날짜,모델,판매처,수량\n'+$('rg-sales-input').value],{type:'text/csv'}));a.download='sales_volume.csv';a.click()};
-fetch('../data/combined.json?v='+Date.now()).then(r=>r.json()).then(d=>{PRICES=d.prices||[];MODELS=(d.models||[]).map(m=>m.short_name||m.model_name);KEY2NAME=Object.fromEntries((d.models||[]).map(m=>[m.product_key,m.short_name||m.model_name]));$('rg-model').innerHTML=MODELS.map(m=>`<option>${m}</option>`).join('');$('rg-seller').innerHTML=SELLERS.map(s=>`<option>${s}</option>`).join('');$('rg-model').value='버즈 온';$('rg-seller').value='쿠팡';const saved=localStorage.getItem('rg-sales');if(saved){$('rg-sales-input').value=saved;$('rg-import-input').value=localStorage.getItem('rg-imports')||'';sample=false;apply(false)}else makeSample()}).catch(()=>{$('rg-status').textContent='가격 데이터를 불러오지 못했습니다.'});
+fetch('../data/combined.json?v='+Date.now()).then(r=>r.json()).then(d=>{PRICES=d.prices||[];MODELS=(d.models||[]).map(m=>m.short_name||m.model_name);KEY2NAME=Object.fromEntries((d.models||[]).map(m=>[m.product_key,m.short_name||m.model_name]));$('rg-model').innerHTML=MODELS.map(m=>`<option>${m}</option>`).join('');$('rg-seller').innerHTML=SELLERS.map(s=>`<option>${s}</option>`).join('');$('rg-model').value='버즈4 프로';$('rg-seller').value='포디아이';const saved=localStorage.getItem('rg-sales');if(saved){$('rg-sales-input').value=saved;$('rg-import-input').value=localStorage.getItem('rg-imports')||'';sample=false;apply(false)}else makeSample()}).catch(()=>{$('rg-status').textContent='가격 데이터를 불러오지 못했습니다.'});
 })();
 </script>
 </body></html>
