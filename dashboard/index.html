@@ -1438,14 +1438,15 @@ fetch("../data/combined.json?v="+Date.now()).then(r=>r.json()).then(d=>{
 <div id="rg-stats" class="cards" style="margin-top:16px"></div>
 <h3>SOP 총량·가격 추이 (이중축)</h3><svg id="rg-trend" class="chart" role="img" aria-label="가격 판매량 이중축 추이"></svg>
 <div class="legend"><span><i style="background:#2563eb"></i>가격(왼쪽 축)</span><span><i style="background:#e65d5d"></i>SOP 총 판매량(오른쪽 축)</span><span><i style="background:#7c3aed"></i>직구 일평균 유입·결제 주차 기준(오른쪽 축)</span></div>
-<h3>미래 8주 SOP 할인율 시나리오 예상 판매량</h3>
-<p class="notice" style="font-weight:700">전제: 경쟁 유통(쿠팡·삼성닷컴·해외직구·비인증점)은 현재 가격을 유지합니다. SOP 가격만 아래 출고가 대비 할인율로 바꿔 모델별 SOP 총량을 계산합니다. 주차는 월요일~일요일 한 주이며, 1주차는 마지막 판매일 다음 월요일부터 시작합니다.</p>
+<h3>과거 4주 실적 · 미래 8주 SOP 할인율 시나리오 예상 셀아웃</h3>
+<p class="notice" style="font-weight:700">전제: 경쟁 유통(쿠팡·삼성닷컴·해외직구·비인증점)은 현재 가격을 유지합니다. SOP 가격만 아래 출고가 대비 할인율로 바꿔 모델별 SOP 총량을 계산합니다. 주차는 월요일~일요일 한 주이며, 과거 4주는 미래 1주차 직전 4주, 미래 1주차는 마지막 판매일 다음 월요일부터 시작합니다.</p>
+<p class="notice"><strong>가격 경쟁 지수</strong> = SOP 가격 ÷ 경쟁 최저가(쿠팡·삼성닷컴·비인증점·해외직구 중 최저) × 100. 100이면 동가, 100 초과면 SOP가 경쟁 최저가보다 비쌉니다.</p>
 <div id="rg-scenario-meta" class="notice"></div>
 <div class="controls" id="rg-discount-inputs" style="flex-wrap:wrap;gap:10px"></div>
 <div class="controls" style="margin-top:10px"><button id="rg-discount-reset" type="button">현재 할인율로 초기화</button><span class="label">할인율을 바꾸면 그래프와 표가 즉시 다시 계산됩니다.</span></div>
 <div id="rg-forecast-summary" class="cards" style="margin-top:16px"></div>
-<svg id="rg-forecast" class="chart" role="img" aria-label="미래 8주 주차별 예상 판매량과 예상 구간"></svg>
-<div class="legend"><span><i style="background:#2563eb"></i>주차별 예상 판매량</span><span><i style="background:#93c5fd"></i>예상 구간</span></div>
+<svg id="rg-forecast" class="chart" role="img" aria-label="과거 4주 실적과 미래 8주 주차별 예상 판매량, 가격 경쟁 지수"></svg>
+<div class="legend"><span><i style="background:#64748b"></i>과거 4주 실적</span><span><i style="background:#2563eb"></i>미래 8주 예상 판매량</span><span><i style="background:#93c5fd"></i>예상 구간</span><span><i style="background:#f97316"></i>가격 경쟁 지수(오른쪽 축, 100=동가)</span></div>
 <div id="rg-forecast-table" class="tablewrap" style="margin-top:14px"></div>
 <p class="notice">과거 판매량과 가격의 관계를 바탕으로 산출합니다. 경쟁 가격은 현재값으로 고정하며, 프로모션·요일·재고·광고 노출 변화는 반영되지 않습니다.</p>
 </section>
@@ -1592,34 +1593,77 @@ function draw(){
   const weeks=rates.map((rate,i)=>{
     const price=list*(1-rate/100);
     const gap=(price/comp.price-1)*100;
+    const index=price/comp.price*100;
     const daily=Math.exp(chosen.reg.intercept+chosen.reg.slope*(chosen.kind==='logGap'?Math.log(price/comp.price):rate));
     const lo=daily*Math.exp(-1.96*chosen.reg.sd),hi=daily*Math.exp(1.96*chosen.reg.sd);
-    return {week:i+1,start:weekStarts[i],label:weekRange(weekStarts[i]),rate,price,gap,daily,weekly:daily*7,lo:lo*7,hi:hi*7};
+    return {week:i+1,start:weekStarts[i],label:weekRange(weekStarts[i]),rate,price,gap,index,daily,weekly:daily*7,lo:lo*7,hi:hi*7};
   });
+  // Past 4 complete Mon-Sun weeks immediately before future week 1.
+  const pastWeeks=Array.from({length:4},(_,i)=>{
+    const start=new Date(firstMonday);start.setUTCDate(start.getUTCDate()-(4-i)*7);
+    const end=new Date(start);end.setUTCDate(end.getUTCDate()+6);
+    const startDs=dstr(start),endDs=dstr(end);
+    const dayRows=frows.filter(r=>r.date>=startDs&&r.date<=endDs);
+    const qty=dayRows.reduce((a,r)=>a+r.qty,0);
+    const sopVals=[],compVals=[];
+    for(let d=0;d<7;d++){
+      const day=new Date(start);day.setUTCDate(day.getUTCDate()+d);
+      const ds=dstr(day),sop=sopPriceOn(model,ds),c=competitorMinOn(model,ds);
+      if(sop)sopVals.push(sop);
+      if(c)compVals.push(c.price);
+    }
+    const sop=median(sopVals),compPrice=median(compVals);
+    return {week:i-3,start,label:weekRange(start),qty,daily:qty/7,sop,comp:compPrice,
+      rate:sop&&list?(1-sop/list)*100:null,
+      index:sop&&compPrice?sop/compPrice*100:null,
+      days:dayRows.length};
+  });
+  const pastTotal=pastWeeks.reduce((a,w)=>a+w.qty,0);
   const total=weeks.reduce((a,w)=>a+w.weekly,0),totalLo=weeks.reduce((a,w)=>a+w.lo,0),totalHi=weeks.reduce((a,w)=>a+w.hi,0);
   $('rg-forecast-summary').innerHTML=[
-    ['8주 예상 판매량',fmt(total)+'개'],
-    ['8주 예상 구간',fmt(totalLo)+'~'+fmt(totalHi)+'개']
+    ['과거 4주 실적 합계',fmt(pastTotal)+'개'],
+    ['미래 8주 예상 판매량',fmt(total)+'개'],
+    ['미래 8주 예상 구간',fmt(totalLo)+'~'+fmt(totalHi)+'개'],
+    ['현재 가격 경쟁 지수',currentSop&&comp?(currentSop/comp.price*100).toFixed(1):'-']
   ].map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="metric">${x[1]}</div></div>`).join('');
-  $('rg-forecast-table').innerHTML='<table><thead><tr><th>주차</th><th class="num">SOP 할인율</th><th class="num">SOP 가격</th><th class="num">경쟁 최저가(고정)</th><th class="num">상대 차액률</th><th class="num">예상 일판매량</th><th class="num">예상 주판매량</th><th class="num">주판매량 예상 구간</th></tr></thead><tbody>'+
-    weeks.map(w=>`<tr><td>${w.week}주차 (${w.label})</td><td class="num">${w.rate.toFixed(1)}%</td><td class="num">${fmt(w.price)}원</td><td class="num">${fmt(comp.price)}원</td><td class="num">${w.gap>=0?'+':''}${w.gap.toFixed(1)}%</td><td class="num">${fmt(w.daily)}개</td><td class="num">${fmt(w.weekly)}개</td><td class="num">${fmt(w.lo)}~${fmt(w.hi)}개</td></tr>`).join('')+
-    `<tr><td><strong>8주 합계</strong></td><td></td><td></td><td></td><td></td><td class="num"><strong>${fmt(total/56)}개/일</strong></td><td class="num"><strong>${fmt(total)}개</strong></td><td class="num"><strong>${fmt(totalLo)}~${fmt(totalHi)}개</strong></td></tr></tbody></table>`;
-  const svg=$('rg-forecast'),W=900,H=430,L=80,R=40,T=30,B=55;
+  const pastRows=pastWeeks.map(w=>`<tr><td>과거 ${w.week+4}주차 (${w.label})</td><td>실적</td><td class="num">${w.rate==null?'-':w.rate.toFixed(1)+'%'}</td><td class="num">${w.sop?fmt(w.sop)+'원':'-'}</td><td class="num">${w.comp?fmt(w.comp)+'원':'-'}</td><td class="num">${w.index==null?'-':w.index.toFixed(1)}</td><td class="num">${fmt(w.daily)}개</td><td class="num">${fmt(w.qty)}개</td><td class="num">-</td></tr>`).join('');
+  $('rg-forecast-table').innerHTML='<table><thead><tr><th>주차</th><th>구분</th><th class="num">SOP 할인율</th><th class="num">SOP 가격</th><th class="num">경쟁 최저가</th><th class="num">가격 경쟁 지수</th><th class="num">일판매량</th><th class="num">주판매량</th><th class="num">주판매량 예상 구간</th></tr></thead><tbody>'+
+    pastRows+
+    `<tr><td><strong>과거 4주 합계</strong></td><td><strong>실적</strong></td><td></td><td></td><td></td><td></td><td class="num"><strong>${fmt(pastTotal/28)}개/일</strong></td><td class="num"><strong>${fmt(pastTotal)}개</strong></td><td></td></tr>`+
+    weeks.map(w=>`<tr><td>미래 ${w.week}주차 (${w.label})</td><td>예상</td><td class="num">${w.rate.toFixed(1)}%</td><td class="num">${fmt(w.price)}원</td><td class="num">${fmt(comp.price)}원(고정)</td><td class="num">${w.index.toFixed(1)}</td><td class="num">${fmt(w.daily)}개</td><td class="num">${fmt(w.weekly)}개</td><td class="num">${fmt(w.lo)}~${fmt(w.hi)}개</td></tr>`).join('')+
+    `<tr><td><strong>미래 8주 합계</strong></td><td><strong>예상</strong></td><td></td><td></td><td></td><td></td><td class="num"><strong>${fmt(total/56)}개/일</strong></td><td class="num"><strong>${fmt(total)}개</strong></td><td class="num"><strong>${fmt(totalLo)}~${fmt(totalHi)}개</strong></td></tr></tbody></table>`;
+  const svg=$('rg-forecast'),W=900,H=430,L=80,R=70,T=30,B=55;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  let mn=0,mx=Math.max(...weeks.map(w=>w.hi));
+  const bars=[
+    ...pastWeeks.map(w=>({label:`과거 ${w.week+4}주 ${w.label}`,short:`과거${w.week+4}`,qty:w.qty,lo:w.qty,hi:w.qty,index:w.index,past:true,rate:w.rate})),
+    ...weeks.map(w=>({label:`미래 ${w.week}주 ${w.label}`,short:`미래${w.week}`,qty:w.weekly,lo:w.lo,hi:w.hi,index:w.index,past:false,rate:w.rate}))
+  ];
+  let mn=0,mx=Math.max(...bars.map(w=>w.hi));
   if(!mx)mx=1;
   mx*=1.08;
-  const X=i=>L+(W-L-R)*(i+.5)/8,Y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn));
-  const bw=(W-L-R)/8*.52;
+  const idxVals=bars.map(w=>w.index).filter(v=>v!=null&&isFinite(v));
+  let imn=idxVals.length?Math.min(100,...idxVals):90,imx=idxVals.length?Math.max(100,...idxVals):110;
+  if(imn===imx){imn-=5;imx+=5}
+  const ipad=(imx-imn)*.15;imn-=ipad;imx+=ipad;
+  const X=i=>L+(W-L-R)*(i+.5)/bars.length,Y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn)),YI=v=>T+(H-T-B)*(1-(v-imn)/(imx-imn));
+  const bw=(W-L-R)/bars.length*.52;
   let h=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#cbd4e2"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#cbd4e2"/><text x="${L-6}" y="${T+4}" text-anchor="end" font-size="11" fill="#647087">${fmt(mx)}개</text><text x="${L-6}" y="${H-B}" text-anchor="end" font-size="11" fill="#647087">0</text>`;
-  weeks.forEach((w,i)=>{
+  h+=`<text x="${W-R+6}" y="${T+4}" font-size="11" fill="#f97316">${imx.toFixed(0)}</text><text x="${W-R+6}" y="${H-B}" font-size="11" fill="#f97316">${imn.toFixed(0)}</text>`;
+  if(100>=imn&&100<=imx)h+=`<line x1="${L}" y1="${YI(100)}" x2="${W-R}" y2="${YI(100)}" stroke="#f97316" stroke-dasharray="4 4" opacity=".55"/><text x="${W-R+6}" y="${YI(100)+4}" font-size="11" fill="#f97316">100</text>`;
+  // divider between past actuals and future forecast
+  const divX=L+(W-L-R)*4/bars.length;
+  h+=`<line x1="${divX}" y1="${T}" x2="${divX}" y2="${H-B}" stroke="#94a3b8" stroke-dasharray="5 4"/>`;
+  bars.forEach((w,i)=>{
     const x=X(i);
-    h+=`<rect x="${x-bw/2}" y="${Y(w.hi)}" width="${bw}" height="${Math.max(1,Y(w.lo)-Y(w.hi))}" fill="#93c5fd" opacity=".55"><title>${w.week}주차 구간 ${fmt(w.lo)}~${fmt(w.hi)}개</title></rect>`;
-    h+=`<rect x="${x-bw/2}" y="${Y(w.weekly)}" width="${bw}" height="${Math.max(1,Y(0)-Y(w.weekly))}" fill="#2563eb"><title>${w.week}주차 할인율 ${w.rate.toFixed(1)}% · 예상 ${fmt(w.weekly)}개 (일 ${fmt(w.daily)}개)</title></rect>`;
-    h+=`<text x="${x}" y="${Y(w.weekly)-6}" text-anchor="middle" font-size="11" fill="#1f2937">${fmt(w.weekly)}</text>`;
-    h+=`<text x="${x}" y="${H-28}" text-anchor="middle" font-size="11" fill="#647087">${w.week}주차 ${w.label}</text>`;
-    h+=`<text x="${x}" y="${H-12}" text-anchor="middle" font-size="11" fill="#647087">${w.rate.toFixed(1)}%</text>`;
+    if(!w.past)h+=`<rect x="${x-bw/2}" y="${Y(w.hi)}" width="${bw}" height="${Math.max(1,Y(w.lo)-Y(w.hi))}" fill="#93c5fd" opacity=".55"><title>${w.label} 구간 ${fmt(w.lo)}~${fmt(w.hi)}개</title></rect>`;
+    h+=`<rect x="${x-bw/2}" y="${Y(w.qty)}" width="${bw}" height="${Math.max(1,Y(0)-Y(w.qty))}" fill="${w.past?'#64748b':'#2563eb'}"><title>${w.label} ${w.past?'실적':'예상'} ${fmt(w.qty)}개 · 가격 경쟁 지수 ${w.index==null?'-':w.index.toFixed(1)}</title></rect>`;
+    h+=`<text x="${x}" y="${Y(w.qty)-6}" text-anchor="middle" font-size="10" fill="#1f2937">${fmt(w.qty)}</text>`;
+    h+=`<text x="${x}" y="${H-28}" text-anchor="middle" font-size="10" fill="#647087">${w.short}</text>`;
+    h+=`<text x="${x}" y="${H-12}" text-anchor="middle" font-size="10" fill="#647087">${w.label.split(' ').at(-1)}</text>`;
   });
+  const idxPts=bars.map((w,i)=>w.index==null?null:`${X(i)},${YI(w.index)}`).filter(Boolean);
+  if(idxPts.length>1)h+=`<polyline points="${idxPts.join(' ')}" fill="none" stroke="#f97316" stroke-width="3"/>`;
+  bars.forEach((w,i)=>{if(w.index!=null)h+=`<circle cx="${X(i)}" cy="${YI(w.index)}" r="3.5" fill="#f97316"><title>${w.label} 가격 경쟁 지수 ${w.index.toFixed(1)}</title></circle>`});
   svg.innerHTML=h;
  })();
 }
